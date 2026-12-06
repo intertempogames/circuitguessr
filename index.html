@@ -55,6 +55,17 @@ pre{background:#0d0e10;padding:12px;border-radius:6px;white-space:pre-wrap;font:
 .how{color:var(--mute);font-size:14px;margin-top:18px}
 .how b{color:var(--ink)}
 .mapboxgl-ctrl-bottom-left,.mapboxgl-ctrl-bottom-right{opacity:.6}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+.feed.shake{animation:shake .5s}
+.feed::after{content:'';position:absolute;inset:0;border:6px solid transparent;border-radius:8px;pointer-events:none;z-index:3;transition:border-color .3s}
+.feed.good::after{border-color:var(--grn)}.feed.badf::after{border-color:var(--red)}
+.pop{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) scale(.6);font:800 clamp(40px,9vw,72px)/1 'Barlow Condensed';z-index:4;opacity:0;pointer-events:none;text-shadow:0 3px 12px rgba(0,0,0,.8)}
+.pop.go{animation:pop 1.3s ease-out}
+@keyframes pop{15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-75%) scale(1)}}
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.flag{height:18px;margin:-18px -18px 14px;border-radius:8px 8px 0 0;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/18px 18px}
+.rank{font:800 24px 'Barlow Condensed';margin:4px 0 0}
+@media(prefers-reduced-motion:reduce){.feed.shake,.pop.go{animation:none}.pop.go{opacity:1}}
 @media(max-width:600px){.feed{aspect-ratio:1/1}.meta{margin-left:0;width:100%}}
 </style>
 </head>
@@ -66,6 +77,7 @@ pre{background:#0d0e10;padding:12px;border-radius:6px;white-space:pre-wrap;font:
   <div id="map"></div>
   <div class="tag" id="tag">TRACK <i>1</i> OF 5</div>
   <div class="worth" id="worth">1000</div>
+  <canvas id="fx"></canvas><div class="pop" id="pop"></div>
   <div class="reveal" id="reveal"><h2 id="rname"></h2><p id="rinfo"></p></div>
 </div>
 <form id="f" autocomplete="off">
@@ -77,8 +89,8 @@ pre{background:#0d0e10;padding:12px;border-radius:6px;white-space:pre-wrap;font:
 </form>
 <p class="wrong" id="wrong"></p>
 <div class="panel" id="end">
-  <h3>Today's result</h3>
-  <div class="big" id="score"></div>
+  <div class="flag"></div><h3>Today's result</h3>
+  <div class="big" id="score"></div><p class="rank" id="rank"></p>
   <pre id="share"></pre>
   <div class="row"><button id="copy">COPY RESULT</button><button class="ghost" id="practice">PRACTICE ROUND</button></div>
   <p class="wrong" id="copied"></p>
@@ -90,6 +102,7 @@ pre{background:#0d0e10;padding:12px;border-radius:6px;white-space:pre-wrap;font:
 if(!window.mapboxgl){document.querySelector('.feed').innerHTML='<p style="padding:20px">The map couldn\'t load here. This page is blocking outside content, which happens inside Claude\'s file preview. Download the file and open it in your web browser instead.</p>';throw new Error('mapboxgl blocked')}
 {
 const TOKEN='pk.eyJ1IjoiYW5keWJyb3duNzUiLCJhIjoiY214Yno4NXhnMTkyNDJ5cXd4NHEweHRrbiJ9.x9J6NcLeDs0ibuYjls23qw';
+const CORNERS=/*CORNERS*/{"Silverstone":[[-1.01205,52.07146,"The Loop"],[-1.0222,52.06656,"Vale"],[-1.02058,52.07583,"Luffield"],[-1.0196,52.07127,"Abbey"],[-1.01748,52.06353,"Stowe"],[-1.01176,52.07883,"Copse"]],"Brands Hatch":[[0.26734,51.35861,""],[0.26405,51.35796,"Druids Bend"],[0.26301,51.35994,"Graham Hill Bend"],[0.26252,51.35597,"Stirlings Bend"]],"Donington Park":[[-1.37628,52.82912,"Goddards"],[-1.38483,52.83066,"Redgate"],[-1.36709,52.83178,"McLeans"],[-1.36474,52.82911,"Coppice"],[-1.37543,52.83287,"Old Hairpin"]],"Oulton Park":[[-2.61048,53.17065,"Shell Oils Corner"],[-2.6128,53.18283,"Lodge Corner"],[-2.61945,53.17457,"Foster's"],[-2.62162,53.17588,"Hislop's"],[-2.61603,53.17101,"Britten's"],[-2.6121,53.17747,"Old Hall Corner"]],"Snetterton":[[0.93808,52.46679,"Montreal"],[0.94026,52.46428,"Oggies"],[0.94674,52.46541,"Agostini"],[0.95159,52.46407,"Murrays"],[0.95343,52.46673,"Nelson"],[0.95627,52.46571,"Bomb Hole"]],"Thruxton":[[-1.60572,51.21308,"Campbell"],[-1.60654,51.2063,"Club"],[-1.60305,51.21418,"Segrave"]],"Knockhill":[[-3.51243,56.13101,"Taylor's Hairpin"],[-3.5009,56.1296,""],[-3.50529,56.12904,""],[-3.50097,56.12766,"Arnold Clark Chicane"]],"Croft":[[-1.55547,54.45444,""],[-1.55466,54.45178,"Tower Bend"],[-1.5519,54.45881,"Hawthorn"],[-1.56445,54.45626,"Sunny In"],[-1.55878,54.45419,"Complex"],[-1.55316,54.45708,""]],"Cadwell Park":[[-0.05952,53.31306,"The Hairpin"],[-0.06394,53.3063,"Mansfield"],[-0.07016,53.30859,"Park"],[-0.06126,53.30951,"The Mountain"],[-0.06147,53.30484,"Charlies"],[-0.06588,53.30774,"The Gooseneck"]],"Goodwood":[[-0.7678,50.86346,"Lavant"],[-0.75296,50.86053,""],[-0.75262,50.85482,"Madgwick"],[-0.76476,50.86107,"St. Marys"]],"Spa-Francorchamps":[[5.96338,50.44622,"La Source"],[5.97749,50.43131,"Les Combes"],[5.96189,50.42876,"Campus"],[5.96463,50.43071,"Fagnes"]],"Monza":[[9.28448,45.62047,"Raccordo Junior"],[9.29629,45.63118,"Lesmo 1"],[9.28335,45.61204,"Curva Alboreto"]],"Suzuka":[[136.52966,34.8435,""],[136.53579,34.84588,""]],"Interlagos":[[-46.69953,-23.69848,"Bico de Pato"],[-46.69989,-23.70057,"Esse"],[-46.69899,-23.70641,"S do Senna"],[-46.69414,-23.69964,"Descida do Lago"],[-46.69616,-23.69748,"Junção"],[-46.69863,-23.70239,"Ferradura"]],"Nürburgring":[[6.93751,50.32846,"Müllenbachschleife"],[6.9408,50.33222,"Variante 24h-Rennen"],[6.93466,50.32394,"Goodyear-Kehre"],[6.94049,50.32739,"Ford-Kurve"],[6.94989,50.33752,""]],"Zandvoort":[[4.5423,52.38746,"Hans Ernst chicane"],[4.54337,52.39182,"Tarzanbocht"],[4.55094,52.38574,"Mastersbocht"],[4.55305,52.38809,"Scheivlak"]],"Imola":[[11.70211,44.33665,"Tosa"],[11.71803,44.34381,"Variante Bassa"],[11.71087,44.3409,"Acque Minerali"],[11.72515,44.34398,"Rivazza"],[11.70959,44.33662,"Piratella"],[11.70457,44.33852,"Variante Villeneuve"]],"Mugello":[[11.3757,44.00327,"Curva San Donato"],[11.37012,43.99426,""],[11.37038,43.9993,"Curva Correntaio"],[11.3669,43.99258,"Curva Bucine"],[11.37729,44.00054,"Curva Poggio Secco"]],"Red Bull Ring":[[14.76052,47.21914,""],[14.76464,47.22553,"Schlossgold"],[14.75745,47.22365,""],[14.77061,47.22135,""],[14.76027,47.22207,"Würth Kurve"],[14.76973,47.22306,"Rindt"]],"Hungaroring":[[19.25037,47.57983,""],[19.2423,47.58236,""],[19.25293,47.57865,""],[19.24798,47.58082,""],[19.25549,47.58475,""],[19.25011,47.58815,""]],"Barcelona-Catalunya":[[2.25735,41.56604,""],[2.25545,41.56474,""],[2.26114,41.57475,""]],"Laguna Seca":[[-121.7545,36.58868,""],[-121.75713,36.58251,"Andretti Hairpin"],[-121.75692,36.58478,""],[-121.74899,36.58479,"The Corkscrew"],[-121.75275,36.58647,""],[-121.75428,36.58009,""]],"Circuit of the Americas":[[-97.62457,30.13942,"Turn 11"],[-97.6368,30.1301,"Turn 1"],[-97.63773,30.13658,"Turn 16"],[-97.6353,30.13551,""],[-97.64345,30.13443,"Turn 20"],[-97.63374,30.13762,""]],"Indianapolis":[[-86.2326,39.79967,""],[-86.23603,39.78857,""],[-86.23878,39.79912,""],[-86.23489,39.79229,""],[-86.23528,39.79789,""],[-86.23126,39.79154,""]],"PF International":[[-0.66053,53.03983,""],[-0.66262,53.03711,""],[-0.66196,53.037,""],[-0.66042,53.03911,""]],"Whilton Mill":[[-1.08784,52.27627,"Ashby"],[-1.09055,52.27589,""],[-1.08643,52.27836,""],[-1.08681,52.27746,"Christmas Corner"],[-1.08959,52.27645,""],[-1.08674,52.27806,""]],"Shenington":[[-1.47517,52.07976,""],[-1.47626,52.08111,""],[-1.47444,52.08008,""],[-1.47544,52.08166,""]]}/*END*/;
 const TRACKS=[
 ["Silverstone","UK","easy",-1.0218,52.0690,["silverstone circuit"]],
 ["Brands Hatch","UK","medium",0.2550,51.3584,["brands"]],
@@ -120,7 +133,7 @@ const TRACKS=[
 ["PF International","UK","hard",-0.6600,53.0389,["pfi"]],
 ["Whilton Mill","UK","hard",-1.0884,52.2756,["whilton"]],
 ["Shenington","UK","hard",-1.4770,52.0814,[]]
-].map(([name,country,tier,lon,lat,al])=>({name,country,tier,lon,lat,al}));
+].map(([name,country,tier,lon,lat,al])=>({name,country,tier,lon,lat,al,c:CORNERS[name]||[]}));
 const ZOOMS=[16.6,15.6,14.8,14.0,13.2], POINTS=[1000,700,450,250,100], FINAL=13.2;
 const $=id=>document.getElementById(id);
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -131,7 +144,7 @@ const ukDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).for
 const today=ukDate();
 const dayNo=Math.floor((Date.parse(today)-Date.parse('2026-12-06'))/864e5)+1;
 function rng(seed){let h=1779033703^seed.length;for(const c of seed){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
-function pickSet(seed){const r=rng(seed),by=t=>TRACKS.filter(x=>x.tier===t).map(x=>[r(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const e=by('easy'),m=by('medium'),h=by('hard');return[e[0],m[0],e[1],m[1],h[0]].map(t=>({t,off:[(r()-.5)*.004,(r()-.5)*.003]}))}
+function pickSet(seed){const r=rng(seed),by=t=>TRACKS.filter(x=>x.tier===t).map(x=>[r(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const e=by('easy'),m=by('medium'),h=by('hard');return[e[0],m[0],e[1],m[1],h[0]].map(t=>{const c=t.c.length?t.c[Math.floor(r()*t.c.length)]:null;return{t,off:c?[c[0]-t.lon,c[1]-t.lat]:[0,0],corner:c&&c[2]||''}})}
 
 let mode='daily', set=pickSet('cg-'+today), state=store.get('cg-day',null);
 if(!state||state.date!==today)state={date:today,i:0,miss:0,res:[],done:false};
@@ -156,13 +169,22 @@ function show(){
   $('g').disabled=$('go').disabled=$('skip').disabled=solved;
   $('next').style.display=solved&&!state.done?'':'none';
   $('next').textContent=state.i===4?'SEE RESULT':'NEXT TRACK';
-  if(solved){const c=cur().t,p=state.res[state.i];$('rname').textContent=c.name;$('rinfo').textContent=`${c.country} · ${p>0?'+'+p+' points':'no points'}`}
+  if(solved){const c=cur().t,p=state.res[state.i];$('rname').textContent=c.name;$('rinfo').textContent=`${cur().corner?cur().corner+' · ':''}${c.country} · ${p>0?'+'+p+' points':'no points'}`}
   if(state.done)finish();
 }
 function save(){if(mode==='daily')store.set('cg-day',state)}
-function resolve(points){state.res[state.i]=points;view(FINAL,true);if(state.i===4)state.done=state.res.length===5;save();show();if(!state.done)$('next').focus()}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function flash(cls){const f=document.querySelector('.feed');f.classList.remove('good','badf','shake');void f.offsetWidth;f.classList.add(cls);if(cls==='badf'&&!reduce)f.classList.add('shake');setTimeout(()=>f.classList.remove(cls,'shake'),900)}
+function pop(text,col){const p=$('pop');p.textContent=text;p.style.color=col;p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}
+function confetti(n){if(reduce)return;const cv=$('fx'),x=cv.getContext('2d'),W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight;const cols=['#ffd400','#e10600','#ffffff','#2ecc71','#111'];const P=Array.from({length:n},()=>({x:W/2,y:H*.45,vx:(Math.random()-.5)*W/40,vy:-Math.random()*H/45-4,s:4+Math.random()*6,c:cols[Math.random()*5|0],r:Math.random()*6}));let t=0;(function f(){x.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++t<110)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})()}
+const CHEERS={1000:'PURPLE SECTOR!',700:'GREAT SPOT!',450:'NICE ONE',250:'GOT THERE',100:'PHEW!'};
+function resolve(points){
+  if(points>0){flash('good');pop('+'+points,'#ffd400');confetti(points>=700?160:points>=450?90:40);$('wrong').textContent=CHEERS[points]||''}
+  else{flash('badf');pop('DNF','#ff6b6b')}
+state.res[state.i]=points;view(FINAL,true);if(state.i===4)state.done=state.res.length===5;save();show();if(!state.done)$('next').focus()}
 function miss(label){
   state.miss++;
+  if(state.miss<5){flash('badf');pop(label?'WRONG':'ZOOM OUT',label?'#ff6b6b':'#fff')}
   if(label)$('wrong').innerHTML+=(($('wrong').innerHTML)?' · ':'')+`<s></s>`,$('wrong').lastChild.textContent=label;
   if(state.miss>=5){resolve(0);return}
   view(ZOOMS[state.miss],true);save();show();
@@ -182,6 +204,8 @@ $('next').onclick=()=>{if(state.i===4){state.done=true;save();show();return}stat
 function finish(){
   const total=state.res.reduce((a,b)=>a+b,0);
   $('end').classList.add('show');$('score').textContent=total.toLocaleString('en-GB')+' / 5,000';
+  $('rank').textContent=total>=4000?'🏆 Pole position':total>=3000?'🍾 Podium finish':total>=1500?'Points finish':total>0?'Back of the grid':'Retired';
+  if(!finish.shown){finish.shown=true;if(total>=3000)setTimeout(()=>confetti(260),300)}
   const row=state.res.map(p=>p===0?'🟥':['🟩','🟨','🟧','🟫','⬜'][POINTS.indexOf(p)]).join('');
   const lines=state.res.map((p,i)=>(p===0?'🟥':'⬛'.repeat(POINTS.indexOf(p))+'🟩')).join('\n');
   const title=mode==='daily'?`Circuit Guesser #${dayNo} 🏁`:'Circuit Guesser practice 🏁';
@@ -193,7 +217,7 @@ function finish(){
     $('streak').textContent=stats.streak;$('total').textContent=stats.total.toLocaleString('en-GB');}
 }
 $('copy').onclick=async()=>{const t=$('share').textContent;try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied. Paste it in your group chat.'}catch(e){const r=document.createRange();r.selectNodeContents($('share'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copied').textContent='Selected. Copy it with your keyboard or long-press.'}};
-$('practice').onclick=()=>{mode='practice';set=pickSet('p-'+Math.random());state={date:'practice',i:0,miss:0,res:[],done:false};$('end').classList.remove('show');$('wrong').textContent='';view(ZOOMS[0],false);show();$('g').focus()};
+$('practice').onclick=()=>{finish.shown=false;mode='practice';set=pickSet('p-'+Math.random());state={date:'practice',i:0,miss:0,res:[],done:false};$('end').classList.remove('show');$('wrong').textContent='';view(ZOOMS[0],false);show();$('g').focus()};
 
 map.on('load',()=>{view(state.res.length>state.i?FINAL:ZOOMS[state.miss],false)});
 show();
