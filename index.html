@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuit Guesser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.css" rel="stylesheet">
+<style>
+/*
+VOICE: pit wall timing screen, terse and competitive
+IDEA: a TV timing tower beside an aerial camera shot
+PICTURE: the satellite view itself, framed like a broadcast feed
+COLOUR and TYPE: tarmac #16181b, kerb red #e10600 with white, timing yellow #ffd400; Barlow Condensed + Barlow
+LAYOUT: header strip, big map, guess bar under it, round dots like a timing tower
+*/
+:root{--bg:#16181b;--panel:#202328;--line:#33373e;--ink:#f2f2f2;--mute:#9aa0a8;--red:#e10600;--yel:#ffd400;--grn:#2ecc71}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:960px;margin:0 auto;padding:12px max(3vw,12px) 32px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 0 12px;border-bottom:4px solid;border-image:repeating-linear-gradient(90deg,var(--red) 0 18px,#fff 18px 36px) 1}
+h1{font:800 clamp(28px,5vw,40px)/1 'Barlow Condensed',sans-serif;margin:0;letter-spacing:.5px}
+h1 span{color:var(--red)}
+.meta{margin-left:auto;color:var(--mute);font-size:14px;display:flex;gap:14px}
+.meta b{color:var(--ink)}
+.dots{display:flex;gap:8px;margin:14px 0 10px;align-items:center}
+.dot{flex:1;height:34px;border-radius:4px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font:600 15px 'Barlow Condensed';color:var(--mute)}
+.dot.on{border-color:var(--yel);color:var(--yel)}
+.dot.ok{background:var(--grn);color:#062;border-color:var(--grn)}
+.dot.bad{background:var(--red);color:#fff;border-color:var(--red)}
+.feed{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3;max-height:70vh;width:100%;background:#000}
+#map{position:absolute;inset:0}
+.tag{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.72);padding:4px 10px;border-radius:4px;font:600 15px 'Barlow Condensed';letter-spacing:.5px;z-index:2}
+.tag i{color:var(--red);font-style:normal}
+.worth{position:absolute;right:10px;top:10px;background:var(--yel);color:#000;padding:4px 10px;border-radius:4px;font:800 18px 'Barlow Condensed';z-index:2}
+.reveal{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;background:linear-gradient(transparent,rgba(0,0,0,.9) 40%);z-index:2;display:none}
+.reveal.show{display:block}
+.reveal h2{margin:0;font:800 30px/1.1 'Barlow Condensed'}
+.reveal p{margin:2px 0 0;color:#ddd}
+form{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+input{flex:1 1 220px;font:16px Barlow;padding:12px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:48px}
+input:focus,button:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+button{font:800 18px 'Barlow Condensed';letter-spacing:.5px;padding:0 20px;min-height:48px;border-radius:6px;border:0;background:var(--red);color:#fff;cursor:pointer}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+.wrong{color:var(--mute);font-size:14px;margin:8px 0 0;min-height:21px}
+.wrong s{color:#ff6b6b}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-top:16px;display:none}
+.panel.show{display:block}
+.panel h3{margin:0 0 6px;font:800 28px 'Barlow Condensed'}
+.big{font:800 clamp(44px,9vw,64px)/1 'Barlow Condensed';color:var(--yel)}
+pre{background:#0d0e10;padding:12px;border-radius:6px;white-space:pre-wrap;font:15px/1.4 ui-monospace,monospace;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.how{color:var(--mute);font-size:14px;margin-top:18px}
+.how b{color:var(--ink)}
+.mapboxgl-ctrl-bottom-left,.mapboxgl-ctrl-bottom-right{opacity:.6}
+@media(max-width:600px){.feed{aspect-ratio:1/1}.meta{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CIRCUIT <span>GUESSER</span></h1><div class="meta"><span id="no">Daily #1</span><span>Streak <b id="streak">0</b></span><span>Total <b id="total">0</b></span></div></header>
+<div class="dots" id="dots"></div>
+<div class="feed">
+  <div id="map"></div>
+  <div class="tag" id="tag">TRACK <i>1</i> OF 5</div>
+  <div class="worth" id="worth">1000</div>
+  <div class="reveal" id="reveal"><h2 id="rname"></h2><p id="rinfo"></p></div>
+</div>
+<form id="f" autocomplete="off">
+  <input id="g" list="names" placeholder="Name the circuit…" aria-label="Your guess">
+  <datalist id="names"></datalist>
+  <button id="go">GUESS</button>
+  <button type="button" class="ghost" id="skip">ZOOM OUT</button>
+  <button type="button" id="next" style="display:none">NEXT TRACK</button>
+</form>
+<p class="wrong" id="wrong"></p>
+<div class="panel" id="end">
+  <h3>Today's result</h3>
+  <div class="big" id="score"></div>
+  <pre id="share"></pre>
+  <div class="row"><button id="copy">COPY RESULT</button><button class="ghost" id="practice">PRACTICE ROUND</button></div>
+  <p class="wrong" id="copied"></p>
+</div>
+<p class="how"><b>How to play:</b> five tracks a day, seen from above. Each one starts zoomed right in. Every wrong guess (or zoom out) pulls the camera back and lowers the points: 1000, 700, 450, 250, 100. Same tracks for everyone, new set at midnight UK time. Post your result to your mates.</p>
+</div>
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.js"></script>
+<script>
+if(!window.mapboxgl){document.querySelector('.feed').innerHTML='<p style="padding:20px">The map couldn\'t load here. This page is blocking outside content, which happens inside Claude\'s file preview. Download the file and open it in your web browser instead.</p>';throw new Error('mapboxgl blocked')}
+{
+const TOKEN='pk.eyJ1IjoiYW5keWJyb3duNzUiLCJhIjoiY214Yno4NXhnMTkyNDJ5cXd4NHEweHRrbiJ9.x9J6NcLeDs0ibuYjls23qw';
+const TRACKS=[
+["Silverstone","UK","easy",-1.0218,52.0690,["silverstone circuit"]],
+["Brands Hatch","UK","medium",0.2550,51.3584,["brands"]],
+["Donington Park","UK","medium",-1.3815,52.8293,["donington"]],
+["Oulton Park","UK","medium",-2.6166,53.1812,["oulton"]],
+["Snetterton","UK","medium",0.9456,52.4637,[]],
+["Thruxton","UK","medium",-1.6133,51.2052,[]],
+["Knockhill","UK","medium",-3.5089,56.1316,[]],
+["Croft","UK","medium",-1.5561,54.4555,[]],
+["Cadwell Park","UK","medium",-0.0617,53.3111,["cadwell"]],
+["Goodwood","UK","medium",-0.7533,50.8589,["goodwood motor circuit"]],
+["Spa-Francorchamps","Belgium","easy",5.9683,50.4438,["spa","francorchamps"]],
+["Monza","Italy","easy",9.2811,45.6177,[]],
+["Monaco","Monaco","easy",7.4206,43.7347,["monte carlo"]],
+["Suzuka","Japan","easy",136.5389,34.8417,[]],
+["Interlagos","Brazil","medium",-46.6972,-23.7011,["jose carlos pace","sao paulo"]],
+["Nürburgring","Germany","medium",6.9475,50.3356,["nurburgring","nuerburgring"]],
+["Zandvoort","Netherlands","medium",4.5420,52.3896,[]],
+["Imola","Italy","medium",11.7179,44.3444,["enzo e dino ferrari"]],
+["Mugello","Italy","medium",11.3719,43.9975,[]],
+["Red Bull Ring","Austria","medium",14.7650,47.2200,["spielberg","a1 ring","osterreichring"]],
+["Hungaroring","Hungary","medium",19.2529,47.5861,[]],
+["Barcelona-Catalunya","Spain","medium",2.2611,41.5700,["barcelona","catalunya","montmelo"]],
+["Laguna Seca","USA","medium",-121.7528,36.5847,[]],
+["Circuit of the Americas","USA","medium",-97.6405,30.1328,["cota","austin"]],
+["Mount Panorama (Bathurst)","Australia","medium",149.5581,-33.4395,["bathurst","mount panorama"]],
+["Indianapolis","USA","easy",-86.2349,39.7954,["indy","brickyard"]],
+["PF International","UK","hard",-0.6600,53.0389,["pfi"]],
+["Whilton Mill","UK","hard",-1.0884,52.2756,["whilton"]],
+["Shenington","UK","hard",-1.4770,52.0814,[]]
+].map(([name,country,tier,lon,lat,al])=>({name,country,tier,lon,lat,al}));
+const ZOOMS=[16.6,15.6,14.8,14.0,13.2], POINTS=[1000,700,450,250,100], FINAL=13.2;
+const $=id=>document.getElementById(id);
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// UK date for the daily set
+const ukDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date());
+const today=ukDate();
+const dayNo=Math.floor((Date.parse(today)-Date.parse('2026-12-06'))/864e5)+1;
+function rng(seed){let h=1779033703^seed.length;for(const c of seed){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function pickSet(seed){const r=rng(seed),by=t=>TRACKS.filter(x=>x.tier===t).map(x=>[r(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const e=by('easy'),m=by('medium'),h=by('hard');return[e[0],m[0],e[1],m[1],h[0]].map(t=>({t,off:[(r()-.5)*.004,(r()-.5)*.003]}))}
+
+let mode='daily', set=pickSet('cg-'+today), state=store.get('cg-day',null);
+if(!state||state.date!==today)state={date:today,i:0,miss:0,res:[],done:false};
+$('no').textContent=dayNo>0?'Daily #'+dayNo:'Preview';
+const stats=store.get('cg-stats',{streak:0,last:null,total:0});
+$('streak').textContent=stats.streak;$('total').textContent=stats.total.toLocaleString('en-GB');
+
+$('names').innerHTML=TRACKS.map(t=>`<option value="${t.name}">`).join('');
+
+mapboxgl.accessToken=TOKEN;
+const map=new mapboxgl.Map({container:'map',style:{version:8,sources:{sat:{type:'raster',tiles:['https://api.mapbox.com/styles/v1/mapbox/satellite-v9/tiles/512/{z}/{x}/{y}@2x?access_token='+TOKEN],tileSize:512,maxzoom:19,attribution:'© Mapbox © OpenStreetMap © Maxar'}},layers:[{id:'sat',type:'raster',source:'sat'}]},center:[set[0].t.lon,set[0].t.lat],zoom:ZOOMS[0],interactive:false,attributionControl:true});
+
+function cur(){return set[state.i]}
+function view(z,anim){const c=cur(),k=state.res.length>state.i?0:1-(ZOOMS.indexOf(z)<0?1:ZOOMS.indexOf(z)/4);const center=[c.t.lon+c.off[0]*k,c.t.lat+c.off[1]*k];anim?map.flyTo({center,zoom:z,duration:1400,essential:true}):map.jumpTo({center,zoom:z})}
+function dots(){$('dots').innerHTML=set.map((_,i)=>{const r=state.res[i];const cls=r==null?(i===state.i&&!state.done?'on':''):(r>0?'ok':'bad');return`<div class="dot ${cls}">${r==null?i+1:r}</div>`}).join('')}
+function show(){
+  dots();
+  const solved=state.res.length>state.i;
+  $('tag').innerHTML=`${mode==='daily'?'TRACK':'PRACTICE'} <i>${state.i+1}</i> OF 5`;
+  $('worth').textContent=solved?'':POINTS[state.miss];$('worth').style.display=solved?'none':'';
+  $('reveal').classList.toggle('show',solved);
+  $('g').disabled=$('go').disabled=$('skip').disabled=solved;
+  $('next').style.display=solved&&!state.done?'':'none';
+  $('next').textContent=state.i===4?'SEE RESULT':'NEXT TRACK';
+  if(solved){const c=cur().t,p=state.res[state.i];$('rname').textContent=c.name;$('rinfo').textContent=`${c.country} · ${p>0?'+'+p+' points':'no points'}`}
+  if(state.done)finish();
+}
+function save(){if(mode==='daily')store.set('cg-day',state)}
+function resolve(points){state.res[state.i]=points;view(FINAL,true);if(state.i===4)state.done=state.res.length===5;save();show();if(!state.done)$('next').focus()}
+function miss(label){
+  state.miss++;
+  if(label)$('wrong').innerHTML+=(($('wrong').innerHTML)?' · ':'')+`<s></s>`,$('wrong').lastChild.textContent=label;
+  if(state.miss>=5){resolve(0);return}
+  view(ZOOMS[state.miss],true);save();show();
+}
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();const v=norm($('g').value);if(!v)return;
+  const c=cur().t,ok=[c.name,...c.al].some(n=>norm(n)===v);
+  const known=TRACKS.some(t=>[t.name,...t.al].some(n=>norm(n)===v));
+  if(!known){$('wrong').textContent='Not a track in the list. Pick one from the suggestions.';return}
+  if($('wrong').textContent.startsWith('Not a'))$('wrong').textContent='';
+  $('g').value='';
+  ok?resolve(POINTS[state.miss]):miss(TRACKS.find(t=>[t.name,...t.al].some(n=>norm(n)===v)).name);
+});
+$('skip').onclick=()=>miss('');
+$('next').onclick=()=>{if(state.i===4){state.done=true;save();show();return}state.i++;state.miss=0;$('wrong').textContent='';save();view(ZOOMS[0],false);show();$('g').focus()};
+
+function finish(){
+  const total=state.res.reduce((a,b)=>a+b,0);
+  $('end').classList.add('show');$('score').textContent=total.toLocaleString('en-GB')+' / 5,000';
+  const row=state.res.map(p=>p===0?'🟥':['🟩','🟨','🟧','🟫','⬜'][POINTS.indexOf(p)]).join('');
+  const lines=state.res.map((p,i)=>(p===0?'🟥':'⬛'.repeat(POINTS.indexOf(p))+'🟩')).join('\n');
+  const title=mode==='daily'?`Circuit Guesser #${dayNo} 🏁`:'Circuit Guesser practice 🏁';
+  $('share').textContent=`${title}\n${total.toLocaleString('en-GB')}/5,000  ${row}\n${lines}\n${location.href.split('#')[0]}`;
+  $('next').style.display='none';
+  if(mode==='daily'&&!state.counted){state.counted=true;save();
+    const y=new Date(Date.parse(today)-864e5).toISOString().slice(0,10);
+    stats.streak=stats.last===y?stats.streak+1:(stats.last===today?stats.streak:1);stats.last=today;stats.total+=total;store.set('cg-stats',stats);
+    $('streak').textContent=stats.streak;$('total').textContent=stats.total.toLocaleString('en-GB');}
+}
+$('copy').onclick=async()=>{const t=$('share').textContent;try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied. Paste it in your group chat.'}catch(e){const r=document.createRange();r.selectNodeContents($('share'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copied').textContent='Selected. Copy it with your keyboard or long-press.'}};
+$('practice').onclick=()=>{mode='practice';set=pickSet('p-'+Math.random());state={date:'practice',i:0,miss:0,res:[],done:false};$('end').classList.remove('show');$('wrong').textContent='';view(ZOOMS[0],false);show();$('g').focus()};
+
+map.on('load',()=>{view(state.res.length>state.i?FINAL:ZOOMS[state.miss],false)});
+show();
+}
+</script>
+</body>
+</html>
