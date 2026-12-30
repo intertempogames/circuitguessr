@@ -12,4 +12,4 @@ Satellite imagery © Mapbox © Maxar. Track data in `circuits.json`.
 - `tap-data.js`: country shapes (Natural Earth, public domain), and circuit laps and corners (© OpenStreetMap contributors, ODbL).
 - `THEMES` in `tap.html` gives a date its own title and questions.
 
-The corner round uses Mapbox satellite pictures. If they can't load, it draws the circuit instead.
+The corner round draws the circuit from the OpenStreetMap shapes, so this game needs no map service.
