@@ -239,18 +239,20 @@ const shuffle=(a,seed)=>{const r=rng(seed);return a.map(x=>[r(),x]).sort((p,q)=>
 // The pack is two fixed halves, each shuffled on its own, so the last few of one pack can't open the next.
 const deal=(a,n,seed)=>{const k=n%a.length,half=Math.ceil(a.length/2),all=shuffle(a,seed),part=k<half?all.slice(0,half):all.slice(half);
   return shuffle(part,seed+Math.floor(n/a.length)+(k<half?'x':'y'))[k<half?k:k-half]};
-// Deals day by day from the first day. Each round picks at random from the half of its questions that have waited longest,
-// skipping any place or person already used that day, so nothing comes back until about half the others have had a turn.
+// Deals day by day from the first day. Each round picks at random from the third of its questions that have waited longest,
+// skipping any place or person already used that day, so nothing comes back until most of the others have had a turn.
+// It also avoids places used in the last six days and people used in the last two, where it can.
 function pickSet(n,seed){
   const last=new Map(),pool=(...levels)=>ASK.filter(t=>t.daily&&levels.includes(t.level));
   const find=pool(1,2),people=pool('people'),driver=pool('driver'),moment=pool('moment'),calendar=pool('calendar'),obscure=pool(3);
   let rounds;
   for(let d=0;d<=n;d++){
-    const used=new Set(),r=rng(seed+'mix'+d),clash=t=>used.has(t.at)||(t.who&&used.has('who '+t.who));
+    const used=new Set(),r=rng(seed+'mix'+d),clash=t=>used.has(t.at)||(t.who&&used.has('who '+t.who)),recent=(k,days)=>d-(last.get(k)??-99)<=days;
     const take=p=>{
-      const free=p.filter(t=>!clash(t)),wait=(free.length?free:p).map(t=>[last.get(t.id)??-1,r(),t]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-      const q=wait[Math.floor(r()*Math.max(1,Math.min(wait.length,Math.ceil(p.length/2))))][2];
-      last.set(q.id,d);used.add(q.at);if(q.who)used.add('who '+q.who);return q};
+      const free=p.filter(t=>!clash(t)),fresh=free.filter(t=>!recent('at '+t.at,6)&&!(t.who&&recent('who '+t.who,2)));
+      const wait=(fresh.length?fresh:free.length?free:p).map(t=>[last.get(t.id)??-1,r(),t]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+      const q=wait[Math.floor(r()*Math.ceil(wait.length/3))][2];
+      last.set(q.id,d);last.set('at '+q.at,d);used.add(q.at);if(q.who){last.set('who '+q.who,d);used.add('who '+q.who)}return q};
     // One circuit to find, then people, a driver's milestone, a moment, and records or the calendar. Every seventh day the circuit
     // is an obscure one, moves to the last round, and a second people question opens. The smallest packs pick first, as they have least choice.
     const far=d%7===6,end=take(far?obscure:calendar.length?calendar:moment),v=take(driver),m=take(moment),w=take(people),open=take(far?people:find);
