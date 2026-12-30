@@ -2,225 +2,643 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Circuit Guesser</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
-<link href="https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.css" rel="stylesheet">
+<title>TrackMap</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:search" content="TrackMap, a daily motorsport map game. Five questions about circuits, people and places, answered by pressing and holding on a spinning globe, with a score out of 1,000. Dark screens with purple, green and yellow. Has a track garage, track walks, friend challenges and leagues.">
+<meta name="description" content="Five motorsport places. One globe. A new set every day.">
+<meta name="theme-color" content="#15131c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Can you beat me at TrackMap?">
+<meta property="og:description" content="Five motorsport places. One globe. The same five for everyone, and no sign-up.">
+<meta property="og:url" content="https://intertempogames.github.io/circuitguessr/">
+<meta property="og:image" content="https://intertempogames.github.io/circuitguessr/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TrackMap: Can you beat me? Five motorsport places. One globe.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="fonts/archivo.css">
 <style>
-/*
-VOICE: pit wall timing screen, terse and competitive
-IDEA: a TV timing tower beside an aerial camera shot
-PICTURE: the satellite view itself, framed like a broadcast feed
-COLOUR and TYPE: tarmac #16181b, kerb red #e10600 with white, timing yellow #ffd400; Barlow Condensed + Barlow
-LAYOUT: header strip, big map, guess bar under it, round dots like a timing tower
-*/
-:root{--bg:#16181b;--panel:#202328;--line:#33373e;--ink:#f2f2f2;--mute:#9aa0a8;--red:#e10600;--yel:#ffd400;--grn:#2ecc71}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:960px;margin:0 auto;padding:12px max(3vw,12px) 32px}
-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 0 12px;border-bottom:4px solid;border-image:repeating-linear-gradient(90deg,var(--red) 0 18px,#fff 18px 36px) 1}
-h1{font:800 clamp(28px,5vw,40px)/1 'Barlow Condensed',sans-serif;margin:0;letter-spacing:.5px}
-h1 span{color:var(--red)}
-.meta{margin-left:auto;color:var(--mute);font-size:14px;display:flex;gap:14px}
-.meta b{color:var(--ink)}
-.dots{display:flex;gap:8px;margin:14px 0 10px;align-items:center}
-.dot{flex:1;height:34px;border-radius:4px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font:600 15px 'Barlow Condensed';color:var(--mute)}
-.dot.on{border-color:var(--yel);color:var(--yel)}
-.dot.ok{background:var(--grn);color:#062;border-color:var(--grn)}
-.dot.bad{background:var(--red);color:#fff;border-color:var(--red)}
-.feed{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3;max-height:70vh;width:100%;background:#000}
-#map{position:absolute;inset:0}
-.tag{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.72);padding:4px 10px;border-radius:4px;font:600 15px 'Barlow Condensed';letter-spacing:.5px;z-index:2}
-.tag i{color:var(--red);font-style:normal}
-.worth{position:absolute;right:10px;top:10px;background:var(--yel);color:#000;padding:4px 10px;border-radius:4px;font:800 18px 'Barlow Condensed';z-index:2}
-.reveal{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;background:linear-gradient(transparent,rgba(0,0,0,.9) 40%);z-index:2;display:none}
-.reveal.show{display:block}
-.reveal h2{margin:0;font:800 30px/1.1 'Barlow Condensed'}
-.reveal p{margin:2px 0 0;color:#ddd}
-form{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-input{flex:1 1 220px;font:16px Barlow;padding:12px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:48px}
-input:focus,button:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
-button{font:800 18px 'Barlow Condensed';letter-spacing:.5px;padding:0 20px;min-height:48px;border-radius:6px;border:0;background:var(--red);color:#fff;cursor:pointer}
-button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
-button:disabled{opacity:.4;cursor:default}
-.wrong{color:var(--mute);font-size:14px;margin:8px 0 0;min-height:21px}
-.wrong s{color:#ff6b6b}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-top:16px;display:none}
-.panel.show{display:block}
-.panel h3{margin:0 0 6px;font:800 28px 'Barlow Condensed'}
-.big{font:800 clamp(44px,9vw,64px)/1 'Barlow Condensed';color:var(--yel)}
-pre{background:#0d0e10;padding:12px;border-radius:6px;white-space:pre-wrap;font:15px/1.4 ui-monospace,monospace;margin:12px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.how{color:var(--mute);font-size:14px;margin-top:18px}
-.how b{color:var(--ink)}
-.mapboxgl-ctrl-bottom-left,.mapboxgl-ctrl-bottom-right{opacity:.6}
-@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
-.feed.shake{animation:shake .5s}
-.feed::after{content:'';position:absolute;inset:0;border:6px solid transparent;border-radius:8px;pointer-events:none;z-index:3;transition:border-color .3s}
-.feed.good::after{border-color:var(--grn)}.feed.badf::after{border-color:var(--red)}
-.pop{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) scale(.6);font:800 clamp(40px,9vw,72px)/1 'Barlow Condensed';z-index:4;opacity:0;pointer-events:none;text-shadow:0 3px 12px rgba(0,0,0,.8)}
-.pop.go{animation:pop 1.3s ease-out}
-@keyframes pop{15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-75%) scale(1)}}
-#fx{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
-.flag{height:18px;margin:-18px -18px 14px;border-radius:8px 8px 0 0;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/18px 18px}
-.rank{font:800 24px 'Barlow Condensed';margin:4px 0 0}
-@media(prefers-reduced-motion:reduce){.feed.shake,.pop.go{animation:none}.pop.go{opacity:1}}
-@media(max-width:600px){.feed{aspect-ratio:1/1}.meta{margin-left:0;width:100%}}
+:root{color-scheme:dark;--bg:#15131c;--card:#24212f;--deep:#0d0b13;--line:#423d54;--ink:#faf8ff;--mute:#bdb8cc;--pur:#b975ff;--dark:#1a0630;--grn:#43d67a;--yel:#ffd84a;--kerb:repeating-linear-gradient(90deg,var(--pur) 0 26px,var(--ink) 26px 52px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Archivo,Arial,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.big,button.main{font-stretch:125%;font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}
+#app{height:100vh;height:100dvh;max-width:600px;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,.btn{font:700 16px/1.15 Archivo,Arial,sans-serif;color:inherit;border:0;border-radius:6px;cursor:pointer;touch-action:manipulation;min-height:44px;padding:0 18px;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button.main{width:100%;min-height:54px;font-size:18px;background:var(--pur);color:var(--dark)}
+button.main.alt,.out{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+button:disabled{opacity:.55;cursor:default}
+.link{padding:0;min-height:44px;color:var(--pur);text-decoration:underline;text-underline-offset:4px;text-align:left}
+a{color:var(--pur)}
+.kerb{height:12px;flex:none;background:var(--kerb)}
+.quiet{color:var(--mute)}.fine{color:var(--mute);font-size:13px;line-height:1.4}.fine a{color:inherit}
+header{display:flex;align-items:center;gap:12px;padding:10px 18px 8px;flex:none}
+#home{display:flex;align-items:center;gap:8px;padding:0;font-size:21px;font-stretch:125%;font-weight:800;letter-spacing:-.02em}
+#home svg{width:32px;height:32px}
+#meta{margin-left:auto;font-size:14px;font-weight:700;text-align:right}
+.screen{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+.screen>*{flex:none}
+.pad{padding:16px 20px 18px;display:flex;flex-direction:column;gap:12px}
+.pad.grow{flex:1 0 auto}
+.end{margin-top:auto;display:grid;gap:10px}
+.card{background:var(--card);border-radius:6px;padding:11px 14px;display:flex;align-items:center;gap:14px}
+.card>div:first-of-type{flex:1}.card b{display:block;font-size:17px;line-height:1.25}.card small{display:block;font-size:14px;color:var(--mute)}
+.card .place{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:6px;background:var(--pur);color:var(--dark);font-size:30px;font-weight:800;font-stretch:125%}
+nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);background:var(--deep);border-top:1px solid var(--line)}
+nav button{min-height:62px;padding:6px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;color:var(--mute);border-radius:0}
+nav button[aria-current]{color:var(--pur)}nav svg{width:22px;height:22px;fill:currentColor}
+/* Today */
+.hero{position:relative;height:clamp(150px,34vh,288px);overflow:hidden;background:#2b2440}
+.hero svg{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%);min-width:100%}
+.today h2{font-size:26px}
+/* Playing */
+#play{overflow:hidden}
+.dots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:0 18px}
+.dot{height:32px;border-radius:6px;background:var(--card);display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--mute)}
+.dot.on{background:none;box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}
+.b0{background:var(--pur);color:var(--dark)}.b1{background:var(--grn);color:#04200e}.b2{background:var(--yel);color:#1b1500}
+.ask{display:flex;align-items:flex-start;gap:12px;padding:14px 18px 10px}
+.ask>div:first-child{flex:1}
+.ask h2{font-size:clamp(21px,6.6vw,28px)}
+.ask p{margin-top:4px;color:var(--mute);font-size:14px}
+.mult{flex:none;background:var(--pur);color:var(--dark);border-radius:6px;padding:8px 10px;font-size:19px;font-weight:800;font-stretch:125%;line-height:1}
+.shape{display:flex;gap:10px;align-items:stretch;justify-content:center;padding:0 18px 10px}
+.shape svg{flex:0 1 min(300px,38vh);aspect-ratio:2;background:#2b2440;border-radius:6px}
+.shape>div{flex:0 0 104px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.shape button{min-height:56px;padding:4px 8px}.shape button small{display:block;margin-top:3px;color:var(--mute);font-weight:500;font-size:13px}
+.shape a{color:var(--mute);font-size:12px;line-height:1.25;overflow-wrap:anywhere;margin-top:auto}
+.feed{position:relative;flex:1 1 0!important;min-height:170px;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#cv:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:8px}
+.zoom button{width:44px;padding:0;background:rgba(36,33,47,.9);font-size:24px}
+.credit{position:absolute;left:8px;bottom:6px;font-size:13px}.credit a{color:var(--ink);text-shadow:0 0 3px #000,0 0 3px #000}
+.chip{position:absolute;left:18px;top:14px;background:var(--ink);color:var(--bg);padding:7px 12px;border-radius:6px;font-weight:700;font-size:15px}
+.pop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:800 clamp(52px,16vw,90px)/1 Archivo,sans-serif;font-stretch:125%;opacity:0;pointer-events:none;text-shadow:0 3px 14px #000;white-space:nowrap}
+.pop.go{animation:pop 1.5s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1;transform:translate(-50%,-60%)}100%{opacity:0;transform:translate(-50%,-80%)}}
+#info{padding:10px 18px 14px;color:var(--mute);text-align:center;font-size:15px;min-height:50px}
+.answered .ask,.answered .dots,.answered #info,.answered .zoom{display:none}
+.answered .shape{padding-top:4px}
+.sheet{flex:0 1 auto!important;background:var(--ink);color:var(--bg);max-height:62%;overflow-y:auto}
+.sheet .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.sheet .top{display:flex;align-items:flex-end;gap:14px}.sheet .top>div:first-child{flex:1}.sheet .top>div:last-child{text-align:right}
+.sheet small{display:block;color:#5a5468;font-size:15px}
+.sheet h2{font-size:clamp(23px,7.4vw,34px);margin-top:3px;overflow-wrap:anywhere}.sheet .big{font-size:44px}
+.sheet p{font-size:17px;line-height:1.45}
+.sheet .end{position:sticky;bottom:0;background:var(--ink);grid-template-columns:1fr 1.4fr;margin:0 -18px -18px;padding:8px 18px 16px}.sheet .end button:only-child,.sheet .end button[hidden]+button{grid-column:1/-1}.sheet button.alt{color:var(--bg);box-shadow:inset 0 0 0 2px var(--bg)}
+.sheet button:focus-visible{outline-color:#5b1fa0}
+/* Result */
+.score{position:relative;overflow:hidden;background:var(--pur);color:var(--dark);padding:18px 20px 16px;font-weight:700}
+.score .big{font-size:clamp(72px,24vw,98px);margin:6px 0 2px}.score h2{font-size:24px;margin-top:12px;max-width:250px}
+.score svg{position:absolute;right:-30px;top:50px;width:150px;height:150px}
+.res{display:grid;gap:2px}
+.res button,.res div{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:10px;align-items:center;min-height:36px;padding:0;text-align:left;font-weight:500;width:100%}
+.res button{min-height:44px}.res button span:first-child{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--pur)}
+.res i{height:10px;background:var(--deep);display:block}.res i u{display:block;height:10px}.res b{text-align:right;font-variant-numeric:tabular-nums}
+.card svg.trk{flex:none;width:64px;height:42px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--deep);border-radius:6px;padding:12px;margin:0;font:500 15px/1.5 Archivo,Arial,sans-serif;-webkit-user-select:text;user-select:text}
+/* Challenge */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair div{background:var(--card);border-radius:6px;padding:12px 14px;font-weight:700;overflow-wrap:anywhere}.pair div:first-child{background:var(--pur);color:var(--dark)}.pair .big{display:block;font-size:clamp(38px,12vw,50px)}
+.vs>div{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:10px;align-items:center;min-height:46px;border-bottom:1px solid var(--line);text-align:center}
+.vs b{font-size:18px;padding:5px 0;border-radius:6px;color:var(--mute)}.vs b.me{background:var(--pur);color:var(--dark)}.vs b.them{background:var(--ink);color:var(--dark)}
+/* Leagues */
+.head{padding:8px 20px 16px;display:grid;gap:8px}.head h1{font-size:32px;overflow-wrap:anywhere}
+.tag{justify-self:start;background:var(--grn);color:#04200e;border-radius:6px;padding:4px 10px;font-weight:700;font-size:14px}.tag.y{background:var(--yel);color:#1b1500}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.seg button{background:var(--card);padding:0 8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick button{background:var(--card)}.pick button[aria-pressed=true]{background:var(--pur);color:var(--dark)}
+.table{display:grid;gap:6px;list-style:none;margin:0;padding:0}
+.table li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:56px;padding:0 14px;background:var(--card);border-radius:6px;margin-right:22px;font-weight:700;font-size:18px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.table li:nth-child(even){margin:0 0 0 22px}.table li.me{background:var(--pur);color:var(--dark)}.table li>:first-child{font-size:23px;font-stretch:125%;font-weight:800}
+label{font-weight:700;display:grid;gap:6px}
+input{font:500 17px Archivo,Arial,sans-serif;min-height:52px;width:100%;border-radius:6px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+.err{color:var(--yel);font-weight:700;min-height:1.4em}
+/* Garage */
+.count{display:flex;align-items:baseline;gap:10px;font-size:18px;font-weight:700}.count .big{font-size:60px;color:var(--pur)}
+.meter{height:10px;background:var(--deep);box-shadow:0 0 0 1px var(--line)}.meter i{display:block;height:10px;background:var(--pur)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tiles>*{display:grid;justify-items:center;align-content:space-between;gap:6px;min-height:100px;padding:10px 6px 8px;border-radius:6px;background:var(--card);font-size:14px;font-weight:700;line-height:1.15;text-align:center;width:100%}
+.tiles>.no{background:none;box-shadow:inset 0 0 0 2px var(--card);color:var(--mute)}
+.tiles svg{width:88px;height:50px;max-width:100%}
+.rows{display:grid;gap:2px}.rows div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.rows b{text-align:right}
+details{border-top:1px solid var(--line);padding-top:4px}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}details p{color:var(--mute);margin-bottom:10px}
+/* Track walk */
+.walk{position:fixed;inset:0;z-index:7;background:var(--deep);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wbox{height:100%;max-width:600px;margin:auto;display:flex;flex-direction:column}
+.whead{padding:12px 18px 6px}
+.wtop{display:flex;gap:12px;align-items:flex-start}.wtop>div{flex:1}.wtop h2{font-size:27px}.wtop p{margin-top:3px;color:var(--mute);font-size:15px}
+#wclose{width:44px;padding:0;flex:none;background:var(--card);border-radius:22px}
+.wmap svg{display:block;width:100%;height:clamp(110px,22vh,180px)}
+.wtext{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 18px 22px;display:flex;flex-direction:column;gap:14px}
+.wtext>*{flex:none}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.figs div{display:flex;flex-direction:column-reverse;justify-content:flex-end}.figs span{color:var(--mute);font-size:14px}.figs b{font-size:20px;font-weight:800;font-stretch:115%;line-height:1.15}
+.sector{font-size:17px;line-height:1.5}.sector h3{margin:0 0 8px;font-size:22px;display:flex;gap:10px;align-items:center}.sector h3 span{flex:none;background:var(--c);color:var(--dark);border-radius:4px;padding:5px 9px;font:700 15px Archivo,sans-serif;letter-spacing:0}.sector p{margin:0 0 12px}
+.talk{background:var(--card);border-radius:6px;padding:12px 14px}.talk b{display:block;color:var(--yel)}
+@media(prefers-reduced-motion:reduce){.pop.go{animation:none}}
+@media(max-height:720px){.score{padding:12px 20px 10px}.score .big{font-size:72px;margin:2px 0 0}.score h2{font-size:20px;margin-top:6px}.score svg{top:24px;width:120px;height:120px}#result .res button,#result .res div{min-height:40px}#result .pad{padding-top:10px;gap:10px}}
+@media(max-height:620px){header{padding-block:6px}.dot{height:26px}.ask{padding-block:8px 6px}#info{padding-block:6px;min-height:36px}.sheet .in{padding-block:12px;gap:8px}.sheet .big{font-size:36px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header><h1>CIRCUIT <span>GUESSER</span></h1><div class="meta"><span id="no">Daily #1</span><span>Streak <b id="streak">0</b></span><span>Total <b id="total">0</b></span></div></header>
-<div class="dots" id="dots"></div>
-<div class="feed">
-  <div id="map"></div>
-  <div class="tag" id="tag">TRACK <i>1</i> OF 5</div>
-  <div class="worth" id="worth">1000</div>
-  <canvas id="fx"></canvas><div class="pop" id="pop"></div>
-  <div class="reveal" id="reveal"><h2 id="rname"></h2><p id="rinfo"></p></div>
+<div id="app">
+  <header><button id="home" aria-label="TrackMap, go to today"><svg class="pin" viewBox="-5 -7 110 112" aria-hidden="true"></svg>TrackMap</button><div id="meta"></div></header>
+  <main class="screen today" id="today" hidden>
+    <div class="hero"><svg id="hero" viewBox="0 0 390 288" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div><div class="kerb"></div>
+    <div class="pad grow">
+      <p class="tag y" id="theme" hidden></p>
+      <h2 id="hhead">Five places. One&nbsp;globe.</h2>
+      <button class="main" id="begin">Play today’s five</button>
+      <button class="card" id="hleague" hidden></button>
+      <div class="card"><div><small>Any time, just for fun</small><b>Practice questions</b></div><button class="out practice">Play</button></div>
+      <div class="card"><div><small>New idea to try</small><b>Circuit close-ups</b></div><button class="out closeups">Play</button></div>
+      <div class="card" id="hsample" hidden><div><small>See what a mate would get</small><b>Sample challenge</b></div><button class="out" id="sample">Open</button></div>
+      <p class="fine" style="margin-top:auto">TrackMap is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA 1, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.</p>
+    </div>
+  </main>
+  <main class="screen" id="play" hidden>
+    <div class="dots" id="dots"></div>
+    <div class="ask"><div><h2 id="q" aria-live="polite"></h2><p id="sub"></p></div><div class="mult" id="mult"></div></div>
+    <div class="shape" id="shape" hidden><svg id="ssvg" role="img" aria-label="A close-up of part of a circuit, seen from above with north at the top"></svg><div><button class="out" id="wide">Zoom out<small>Half points</small></button><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div></div>
+    <div class="feed">
+      <canvas id="cv" tabindex="0" aria-label="Map. Press and hold to drop your pin. With a keyboard, use the arrow keys to move, plus and minus to zoom, and space to drop a pin in the middle."></canvas>
+      <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+      <div class="credit" id="credit"></div><div class="chip" id="chip" hidden></div><div class="pop" id="pop" aria-hidden="true"></div>
+    </div>
+    <p id="info" aria-live="polite"></p>
+    <div class="sheet" id="sheet" hidden><div class="kerb"></div><div class="in" aria-live="polite">
+      <div class="top"><div><small id="line"></small><h2 id="where"></h2></div><div><small id="sum"></small><div class="big" id="pts"></div></div></div>
+      <p id="fact"></p><small id="total"></small>
+      <div class="end"><button class="main alt" id="walkgo">Track walk</button><button class="main" id="go">Next</button></div>
+    </div></div>
+  </main>
+  <main class="screen" id="result" hidden>
+    <div class="score"><svg class="pin dark" viewBox="-5 -7 110 112" aria-hidden="true"></svg><span id="rdate"></span><div class="big" id="score"></div>out of 1,000<h2 id="rank"></h2></div><div class="kerb"></div>
+    <div class="pad grow">
+      <div class="res" id="res"></div>
+      <p class="fine" id="wnote">Tap an underlined name for its track walk.</p>
+      <button class="main" id="share">Challenge a mate</button><form class="card" id="nickask" style="display:grid" hidden><label>What do your mates call you?<input name="nick" maxlength="16" autocomplete="nickname" autocapitalize="words" spellcheck="false"></label><small>It goes in the message, so they know who to beat. You can leave it empty.</small><button class="main">Send the challenge</button></form><p class="quiet" id="copied" aria-live="polite" hidden></p><pre id="msg" hidden></pre>
+      <div id="finds" style="display:grid;gap:8px"></div>
+      <div class="card" id="bcard"><div><b id="bname"></b><small id="bnote"></small></div><button class="out" id="bonus">Try it</button></div>
+      <p class="quiet" id="count"></p>
+      <div class="end"><button class="main alt" id="rleague">See the league</button><div class="card" id="rmore"><div><b>Play on</b></div><button class="out practice">Practice</button><button class="out closeups">Close-ups</button></div><button class="main alt" id="again" hidden>Play another five</button></div>
+    </div>
+  </main>
+  <main class="screen" id="challenge" hidden></main>
+  <main class="screen" id="league" hidden></main>
+  <main class="screen" id="you" hidden></main>
+  <nav id="nav" aria-label="Main"><button data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"/></svg>Today</button><button data-tab="league"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-8h5v8zM10 20V5h5v15zM16 20v-5h5v5z"/></svg>League</button><button data-tab="you"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7z"/></svg>You</button></nav>
 </div>
-<form id="f" autocomplete="off">
-  <input id="g" list="names" placeholder="Name the circuit…" aria-label="Your guess">
-  <datalist id="names"></datalist>
-  <button id="go">GUESS</button>
-  <button type="button" class="ghost" id="skip">ZOOM OUT</button>
-  <button type="button" id="next" style="display:none">NEXT TRACK</button>
-</form>
-<p class="wrong" id="wrong"></p>
-<div class="panel" id="end">
-  <div class="flag"></div><h3>Today's result</h3>
-  <div class="big" id="score"></div><p class="rank" id="rank"></p>
-  <pre id="share"></pre>
-  <div class="row"><button id="copy">COPY RESULT</button><button class="ghost" id="practice">PRACTICE ROUND</button></div>
-  <p class="wrong" id="copied"></p>
-</div>
-<p class="how"><b>How to play:</b> five tracks a day, seen from above. Each one starts zoomed right in. Every wrong guess (or zoom out) pulls the camera back and lowers the points: 1000, 700, 450, 250, 100. Same tracks for everyone, new set at midnight UK time. Post your result to your mates.</p>
-</div>
-<script src="https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.js"></script>
+<div class="walk" id="walk" role="dialog" aria-modal="true" aria-labelledby="wname" hidden><div class="wbox">
+  <div class="whead"><div class="wtop"><div><h2 id="wname"></h2><p id="wplace"></p></div><button id="wclose" aria-label="Close the track walk">✕</button></div>
+    <div class="wmap"><svg id="wsvg" viewBox="0 0 320 150" aria-hidden="true"></svg></div></div><div class="kerb"></div>
+  <div class="wtext" id="wtext" tabindex="0"></div>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="questions.js"></script>
+<script src="walks.js"></script>
+<script src="leagues.js"></script>
 <script>
-if(!window.mapboxgl){document.querySelector('.feed').innerHTML='<p style="padding:20px">The map couldn\'t load here. This page is blocking outside content, which happens inside Claude\'s file preview. Download the file and open it in your web browser instead.</p>';throw new Error('mapboxgl blocked')}
 {
-const TOKEN='pk.eyJ1IjoiYW5keWJyb3duNzUiLCJhIjoiY214Yno4NXhnMTkyNDJ5cXd4NHEweHRrbiJ9.x9J6NcLeDs0ibuYjls23qw';
-const CORNERS=/*CORNERS*/{"Silverstone":[[-1.01205,52.07146,"The Loop"],[-1.0222,52.06656,"Vale"],[-1.02058,52.07583,"Luffield"],[-1.0196,52.07127,"Abbey"],[-1.01748,52.06353,"Stowe"],[-1.01176,52.07883,"Copse"]],"Brands Hatch":[[0.26734,51.35861,""],[0.26405,51.35796,"Druids Bend"],[0.26301,51.35994,"Graham Hill Bend"],[0.26252,51.35597,"Stirlings Bend"]],"Donington Park":[[-1.37628,52.82912,"Goddards"],[-1.38483,52.83066,"Redgate"],[-1.36709,52.83178,"McLeans"],[-1.36474,52.82911,"Coppice"],[-1.37543,52.83287,"Old Hairpin"]],"Oulton Park":[[-2.61048,53.17065,"Shell Oils Corner"],[-2.6128,53.18283,"Lodge Corner"],[-2.61945,53.17457,"Foster's"],[-2.62162,53.17588,"Hislop's"],[-2.61603,53.17101,"Britten's"],[-2.6121,53.17747,"Old Hall Corner"]],"Snetterton":[[0.93808,52.46679,"Montreal"],[0.94026,52.46428,"Oggies"],[0.94674,52.46541,"Agostini"],[0.95159,52.46407,"Murrays"],[0.95343,52.46673,"Nelson"],[0.95627,52.46571,"Bomb Hole"]],"Thruxton":[[-1.60572,51.21308,"Campbell"],[-1.60654,51.2063,"Club"],[-1.60305,51.21418,"Segrave"]],"Knockhill":[[-3.51243,56.13101,"Taylor's Hairpin"],[-3.5009,56.1296,""],[-3.50529,56.12904,""],[-3.50097,56.12766,"Arnold Clark Chicane"]],"Croft":[[-1.55547,54.45444,""],[-1.55466,54.45178,"Tower Bend"],[-1.5519,54.45881,"Hawthorn"],[-1.56445,54.45626,"Sunny In"],[-1.55878,54.45419,"Complex"],[-1.55316,54.45708,""]],"Cadwell Park":[[-0.05952,53.31306,"The Hairpin"],[-0.06394,53.3063,"Mansfield"],[-0.07016,53.30859,"Park"],[-0.06126,53.30951,"The Mountain"],[-0.06147,53.30484,"Charlies"],[-0.06588,53.30774,"The Gooseneck"]],"Goodwood":[[-0.7678,50.86346,"Lavant"],[-0.75296,50.86053,""],[-0.75262,50.85482,"Madgwick"],[-0.76476,50.86107,"St. Marys"]],"Spa-Francorchamps":[[5.96338,50.44622,"La Source"],[5.97749,50.43131,"Les Combes"],[5.96189,50.42876,"Campus"],[5.96463,50.43071,"Fagnes"]],"Monza":[[9.28448,45.62047,"Raccordo Junior"],[9.29629,45.63118,"Lesmo 1"],[9.28335,45.61204,"Curva Alboreto"]],"Suzuka":[[136.52966,34.8435,""],[136.53579,34.84588,""]],"Interlagos":[[-46.69953,-23.69848,"Bico de Pato"],[-46.69989,-23.70057,"Esse"],[-46.69899,-23.70641,"S do Senna"],[-46.69414,-23.69964,"Descida do Lago"],[-46.69616,-23.69748,"Junção"],[-46.69863,-23.70239,"Ferradura"]],"Nürburgring":[[6.93751,50.32846,"Müllenbachschleife"],[6.9408,50.33222,"Variante 24h-Rennen"],[6.93466,50.32394,"Goodyear-Kehre"],[6.94049,50.32739,"Ford-Kurve"],[6.94989,50.33752,""]],"Zandvoort":[[4.5423,52.38746,"Hans Ernst chicane"],[4.54337,52.39182,"Tarzanbocht"],[4.55094,52.38574,"Mastersbocht"],[4.55305,52.38809,"Scheivlak"]],"Imola":[[11.70211,44.33665,"Tosa"],[11.71803,44.34381,"Variante Bassa"],[11.71087,44.3409,"Acque Minerali"],[11.72515,44.34398,"Rivazza"],[11.70959,44.33662,"Piratella"],[11.70457,44.33852,"Variante Villeneuve"]],"Mugello":[[11.3757,44.00327,"Curva San Donato"],[11.37012,43.99426,""],[11.37038,43.9993,"Curva Correntaio"],[11.3669,43.99258,"Curva Bucine"],[11.37729,44.00054,"Curva Poggio Secco"]],"Red Bull Ring":[[14.76052,47.21914,""],[14.76464,47.22553,"Schlossgold"],[14.75745,47.22365,""],[14.77061,47.22135,""],[14.76027,47.22207,"Würth Kurve"],[14.76973,47.22306,"Rindt"]],"Hungaroring":[[19.25037,47.57983,""],[19.2423,47.58236,""],[19.25293,47.57865,""],[19.24798,47.58082,""],[19.25549,47.58475,""],[19.25011,47.58815,""]],"Barcelona-Catalunya":[[2.25735,41.56604,""],[2.25545,41.56474,""],[2.26114,41.57475,""]],"Laguna Seca":[[-121.7545,36.58868,""],[-121.75713,36.58251,"Andretti Hairpin"],[-121.75692,36.58478,""],[-121.74899,36.58479,"The Corkscrew"],[-121.75275,36.58647,""],[-121.75428,36.58009,""]],"Circuit of the Americas":[[-97.62457,30.13942,"Turn 11"],[-97.6368,30.1301,"Turn 1"],[-97.63773,30.13658,"Turn 16"],[-97.6353,30.13551,""],[-97.64345,30.13443,"Turn 20"],[-97.63374,30.13762,""]],"Indianapolis":[[-86.2326,39.79967,""],[-86.23603,39.78857,""],[-86.23878,39.79912,""],[-86.23489,39.79229,""],[-86.23528,39.79789,""],[-86.23126,39.79154,""]],"PF International":[[-0.66053,53.03983,""],[-0.66262,53.03711,""],[-0.66196,53.037,""],[-0.66042,53.03911,""]],"Whilton Mill":[[-1.08784,52.27627,"Ashby"],[-1.09055,52.27589,""],[-1.08643,52.27836,""],[-1.08681,52.27746,"Christmas Corner"],[-1.08959,52.27645,""],[-1.08674,52.27806,""]],"Shenington":[[-1.47517,52.07976,""],[-1.47626,52.08111,""],[-1.47444,52.08008,""],[-1.47544,52.08166,""]]}/*END*/;
-const TRACKS=[
-["Silverstone","UK","easy",-1.0218,52.0690,["silverstone circuit"]],
-["Brands Hatch","UK","medium",0.2550,51.3584,["brands"]],
-["Donington Park","UK","medium",-1.3815,52.8293,["donington"]],
-["Oulton Park","UK","medium",-2.6166,53.1812,["oulton"]],
-["Snetterton","UK","medium",0.9456,52.4637,[]],
-["Thruxton","UK","medium",-1.6133,51.2052,[]],
-["Knockhill","UK","medium",-3.5089,56.1316,[]],
-["Croft","UK","medium",-1.5561,54.4555,[]],
-["Cadwell Park","UK","medium",-0.0617,53.3111,["cadwell"]],
-["Goodwood","UK","medium",-0.7533,50.8589,["goodwood motor circuit"]],
-["Spa-Francorchamps","Belgium","easy",5.9683,50.4438,["spa","francorchamps"]],
-["Monza","Italy","easy",9.2811,45.6177,[]],
-["Monaco","Monaco","easy",7.4206,43.7347,["monte carlo"]],
-["Suzuka","Japan","easy",136.5389,34.8417,[]],
-["Interlagos","Brazil","medium",-46.6972,-23.7011,["jose carlos pace","sao paulo"]],
-["Nürburgring","Germany","medium",6.9475,50.3356,["nurburgring","nuerburgring"]],
-["Zandvoort","Netherlands","medium",4.5420,52.3896,[]],
-["Imola","Italy","medium",11.7179,44.3444,["enzo e dino ferrari"]],
-["Mugello","Italy","medium",11.3719,43.9975,[]],
-["Red Bull Ring","Austria","medium",14.7650,47.2200,["spielberg","a1 ring","osterreichring"]],
-["Hungaroring","Hungary","medium",19.2529,47.5861,[]],
-["Barcelona-Catalunya","Spain","medium",2.2611,41.5700,["barcelona","catalunya","montmelo"]],
-["Laguna Seca","USA","medium",-121.7528,36.5847,[]],
-["Circuit of the Americas","USA","medium",-97.6405,30.1328,["cota","austin"]],
-["Mount Panorama (Bathurst)","Australia","medium",149.5581,-33.4395,["bathurst","mount panorama"]],
-["Indianapolis","USA","easy",-86.2349,39.7954,["indy","brickyard"]],
-["PF International","UK","hard",-0.6600,53.0389,["pfi"]],
-["Whilton Mill","UK","hard",-1.0884,52.2756,["whilton"]],
-["Shenington","UK","hard",-1.4770,52.0814,[]]
-].map(([name,country,tier,lon,lat,al])=>({name,country,tier,lon,lat,al,c:CORNERS[name]||[]}));
-const ZOOMS=[16.6,15.6,14.8,14.0,13.2], POINTS=[1000,700,450,250,100], FINAL=13.2;
 const $=id=>document.getElementById(id);
-const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const FIRST=CONFIG.first;
+
+// Themed days. Give a UK date its own title, five questions (ids from
+// questions.js) and corner (names from data.js).
+// Any date that isn't listed, or that has a name that doesn't match, gets the normal set.
+// '2027-07-04':{title:'Silverstone weekend',ask:['Silverstone','horner-born','Knockhill','first-gp','Rowrah'],corner:['Silverstone','Copse']}
+const THEMES={
+  // The first five with full track walks
+  '2026-12-30':{title:'',ask:['Circuit Gilles Villeneuve','wolff-born','Zandvoort','sainz-first-win','Istanbul Park'],corner:['Zandvoort','Tarzanbocht']},
+};
+
+const spots=new Map(PLACES.map(([name,place,lat,lon])=>[name,{name,place,lat,lon}]));
+const ASK=QUESTIONS.map(q=>({...q,...spots.get(q.at),q:q.q||(q.zoom?'Where is this circuit?':`Where is ${q.at}?`),fact:q.fact||(q.zoom&&QUESTIONS.find(t=>t.id===q.at)?.fact)}));
+const MULT=[1,1,2,3,3], BONUS=5; // five scoring rounds, then the optional corner, which has its own score
+
+// ---------- storage, dates and the daily set ----------
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-
-// UK date for the daily set
 const ukDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date());
-const today=ukDate();
-const dayNo=Math.floor((Date.parse(today)-Date.parse('2026-12-06'))/864e5)+1;
+const today=ukDate(), dayNo=Math.round((Date.parse(today)-Date.parse(FIRST))/864e5)+1;
 function rng(seed){let h=1779033703^seed.length;for(const c of seed){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
-function pickSet(seed){const r=rng(seed),by=t=>TRACKS.filter(x=>x.tier===t).map(x=>[r(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const e=by('easy'),m=by('medium'),h=by('hard');return[e[0],m[0],e[1],m[1],h[0]].map(t=>{const c=t.c.length?t.c[Math.floor(r()*t.c.length)]:null;return{t,off:c?[c[0]-t.lon,c[1]-t.lat]:[0,0],corner:c&&c[2]||''}})}
-
-let mode='daily', set=pickSet('cg-'+today), state=store.get('cg-day',null);
-if(!state||state.date!==today)state={date:today,i:0,miss:0,res:[],done:false};
-$('no').textContent=dayNo>0?'Daily #'+dayNo:'Preview';
-const stats=store.get('cg-stats',{streak:0,last:null,total:0});
-$('streak').textContent=stats.streak;$('total').textContent=stats.total.toLocaleString('en-GB');
-
-$('names').innerHTML=TRACKS.map(t=>`<option value="${t.name}">`).join('');
-
-mapboxgl.accessToken=TOKEN;
-const map=new mapboxgl.Map({container:'map',style:{version:8,sources:{sat:{type:'raster',tiles:['https://api.mapbox.com/styles/v1/mapbox/satellite-v9/tiles/512/{z}/{x}/{y}@2x?access_token='+TOKEN],tileSize:512,maxzoom:19,attribution:'© Mapbox © OpenStreetMap © Maxar'}},layers:[{id:'sat',type:'raster',source:'sat'}]},center:[set[0].t.lon,set[0].t.lat],zoom:ZOOMS[0],interactive:false,attributionControl:true});
-
-function cur(){return set[state.i]}
-function view(z,anim){const c=cur(),k=state.res.length>state.i?0:1-(ZOOMS.indexOf(z)<0?1:ZOOMS.indexOf(z)/4);const center=[c.t.lon+c.off[0]*k,c.t.lat+c.off[1]*k];anim?map.flyTo({center,zoom:z,duration:1400,essential:true}):map.jumpTo({center,zoom:z})}
-function dots(){$('dots').innerHTML=set.map((_,i)=>{const r=state.res[i];const cls=r==null?(i===state.i&&!state.done?'on':''):(r>0?'ok':'bad');return`<div class="dot ${cls}">${r==null?i+1:r}</div>`}).join('')}
-function show(){
-  dots();
-  const solved=state.res.length>state.i;
-  $('tag').innerHTML=`${mode==='daily'?'TRACK':'PRACTICE'} <i>${state.i+1}</i> OF 5`;
-  $('worth').textContent=solved?'':POINTS[state.miss];$('worth').style.display=solved?'none':'';
-  $('reveal').classList.toggle('show',solved);
-  $('g').disabled=$('go').disabled=$('skip').disabled=solved;
-  $('next').style.display=solved&&!state.done?'':'none';
-  $('next').textContent=state.i===4?'SEE RESULT':'NEXT TRACK';
-  if(solved){const c=cur().t,p=state.res[state.i];$('rname').textContent=c.name;$('rinfo').textContent=`${cur().corner?cur().corner+' · ':''}${c.country} · ${p>0?'+'+p+' points':'no points'}`}
-  if(state.done)finish();
+const shuffle=(a,seed)=>{const r=rng(seed);return a.map(x=>[r(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])};
+// Deals from a shuffled pack, so nothing comes round again until the whole pack has been used.
+// The pack is two fixed halves, each shuffled on its own, so the last few of one pack can't open the next.
+const deal=(a,n,seed)=>{const k=n%a.length,half=Math.ceil(a.length/2),all=shuffle(a,seed),part=k<half?all.slice(0,half):all.slice(half);
+  return shuffle(part,seed+Math.floor(n/a.length)+(k<half?'x':'y'))[k<half?k:k-half]};
+function pickSet(n,seed){
+  const used=new Set(),[track,corner]=pickCorner(n,seed);
+  // Takes card i from the shuffled pack for a level. If its answer has already come up today, takes the card that's furthest from its own turn.
+  const take=(level,i,key)=>{
+    const p=ASK.filter(t=>t.daily&&t.level===level),at=j=>j<0?null:deal(p,j,seed+key);let q=at(i);
+    if(used.has(q.at)){const gap=t=>{let d=1;while(d<p.length&&at(i+d)!==t&&at(i-d)!==t)d++;return d};
+      q=p.filter(t=>!used.has(t.at)).sort((s,t)=>gap(t)-gap(s))[0]}
+    used.add(q.at);return q};
+  // Round 5 takes turns: an obscure circuit one day, a second trivia question the next. So trivia uses three cards every two days.
+  const pair=Math.floor(n/2),odd=n%2,people=take('people',n,'p160'),quiz=take('trivia',pair*3+odd,'q');
+  const last=odd?take('trivia',pair*3+2,'q'):take(3,pair,'c'),mid=take(2,n,'b'),easy=take(1,n,'a');
+  return{title:'',rounds:[easy,people,mid,quiz,last],track,corner};
 }
-function save(){if(mode==='daily')store.set('cg-day',state)}
+function pickCorner(n,seed){const names=Object.keys(LAPS),track=deal(names,n,seed+'d');return[track,deal(Object.keys(LAPS[track].corners),Math.floor(n/names.length),seed+track)]}
+function dailySet(day){
+  const s=pickSet(Math.max(0,Math.round((Date.parse(day)-Date.parse(FIRST))/864e5)),'ttt'),th=THEMES[day];
+  if(!th)return s;
+  const r=th.ask.map(id=>ASK.find(t=>t.id===id)),[track,corner]=th.corner;
+  return r.length===5&&r.every(Boolean)&&LAPS[track]?.corners[corner]?{title:th.title,rounds:r,track,corner}:s;
+}
+let mode='daily',set=dailySet(today),state={v:4,date:today,res:[]};
+// Each day keeps its five rounds (out of 100) and corner, for leagues and challenges. found is the track garage.
+const stats=Object.assign({streak:0,last:null,best:0,days:{},found:[]},store.get('ttt-stats',{}));
+
+// ---------- drawing ----------
+const cv=$('cv'),x=cv.getContext('2d');
+let W=0,H=0,D=1,view=null,pin=null,answer=null,queued=false,anim=0;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function flash(cls){const f=document.querySelector('.feed');f.classList.remove('good','badf','shake');void f.offsetWidth;f.classList.add(cls);if(cls==='badf'&&!reduce)f.classList.add('shake');setTimeout(()=>f.classList.remove(cls,'shake'),900)}
-function pop(text,col){const p=$('pop');p.textContent=text;p.style.color=col;p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}
-function confetti(n){if(reduce)return;const cv=$('fx'),x=cv.getContext('2d'),W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight;const cols=['#ffd400','#e10600','#ffffff','#2ecc71','#111'];const P=Array.from({length:n},()=>({x:W/2,y:H*.45,vx:(Math.random()-.5)*W/40,vy:-Math.random()*H/45-4,s:4+Math.random()*6,c:cols[Math.random()*5|0],r:Math.random()*6}));let t=0;(function f(){x.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++t<110)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})()}
-const CHEERS={1000:'PURPLE SECTOR!',700:'GREAT SPOT!',450:'NICE ONE',250:'GOT THERE',100:'PHEW!'};
-function resolve(points){
-  if(points>0){flash('good');pop('+'+points,'#ffd400');confetti(points>=700?160:points>=450?90:40);$('wrong').textContent=CHEERS[points]||''}
-  else{flash('badf');pop('DNF','#ff6b6b')}
-state.res[state.i]=points;view(FINAL,true);if(state.i===4)state.done=state.res.length===5;save();show();if(!state.done)$('next').focus()}
-function miss(label){
-  state.miss++;
-  if(state.miss<5){flash('badf');pop(label?'WRONG':'ZOOM OUT',label?'#ff6b6b':'#fff')}
-  if(label)$('wrong').innerHTML+=(($('wrong').innerHTML)?' · ':'')+`<s></s>`,$('wrong').lastChild.textContent=label;
-  if(state.miss>=5){resolve(0);return}
-  view(ZOOMS[state.miss],true);save();show();
-}
-$('f').addEventListener('submit',e=>{
-  e.preventDefault();const v=norm($('g').value);if(!v)return;
-  const c=cur().t,ok=[c.name,...c.al].some(n=>norm(n)===v);
-  const known=TRACKS.some(t=>[t.name,...t.al].some(n=>norm(n)===v));
-  if(!known){$('wrong').textContent='Not a track in the list. Pick one from the suggestions.';return}
-  if($('wrong').textContent.startsWith('Not a'))$('wrong').textContent='';
-  $('g').value='';
-  ok?resolve(POINTS[state.miss]):miss(TRACKS.find(t=>[t.name,...t.al].some(n=>norm(n)===v)).name);
-});
-$('skip').onclick=()=>miss('');
-$('next').onclick=()=>{if(state.i===4){state.done=true;save();show();return}state.i++;state.miss=0;$('wrong').textContent='';save();view(ZOOMS[0],false);show();$('g').focus()};
+const draw=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;paint()})}};
+function size(){const r=cv.parentNode.getBoundingClientRect();W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*D);cv.height=Math.round(H*D);if(!view)return;view.resize();paint()}
+function paint(){if(!view||!W)return;x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);view.paint();if(ringT)ring(ringAt)}
+function marker(p,col,ring){if(!p)return;const[a,b]=p;
+  x.beginPath();x.moveTo(a,b);x.lineTo(a-9,b-20);x.arc(a,b-25,10.5,Math.PI*.85,Math.PI*.15);x.lineTo(a,b);x.closePath();
+  x.fillStyle=col;x.strokeStyle='#fff';x.lineWidth=2;x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=5;x.fill();x.shadowBlur=0;x.stroke();
+  x.beginPath();x.arc(a,b-25,4,0,7);x.fillStyle=ring||'#fff';x.fill()}
+function flagAt(p){if(!p)return;const[a,b]=p;x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.moveTo(a,b);x.lineTo(a,b-36);x.stroke();
+  for(let i=0;i<5;i++)for(let j=0;j<3;j++){x.fillStyle=(i+j)%2?'#fff':'#111';x.fillRect(a+1.5+i*5,b-36+j*5,5,5)}
+  x.beginPath();x.arc(a,b,4,0,7);x.fillStyle='#FAF8FF';x.fill()}
+function tween(from,to,ms,step){cancelAnimationFrame(anim);if(reduce||document.hidden){step(1);paint();return}const t0=performance.now();(function f(t){const u=Math.max(0,Math.min(1,(t-t0)/ms)),e=u<.5?2*u*u:1-(2-2*u)**2/2;step(e);paint();if(u<1)anim=requestAnimationFrame(f)})(t0)}
+const mix=(a,b,e)=>a+(b-a)*e, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
+// Globe
+const land=topojson.feature(WORLD,WORLD.objects.countries),borders=topojson.mesh(WORLD,WORLD.objects.countries,(a,b)=>a!==b),grid=d3.geoGraticule10();
+const globe={
+  lon:5,lat:28,k:1,up:0,proj:d3.geoOrthographic().precision(.5),
+  R(){return Math.min(W,H)/2-10},
+  set(){this.proj.translate([W/2,H/2-this.up]).scale(this.R()*this.k).rotate([-this.lon,-this.lat]).clipExtent([[-4,-4],[W+4,H+4]])},
+  resize(){this.set()},reset(){this.lon=5;this.lat=28;this.k=1;this.up=0},
+  pan(dx,dy){const s=180/Math.PI/(this.R()*this.k);this.lat=clamp(this.lat+dy*s,-85,85);this.lon-=dx*s/Math.max(.25,Math.cos(this.lat*Math.PI/180))},
+  zoom(f,px,py){const k=clamp(this.k*f,.8,40),q=this.at(px,py);this.k=k;if(q){const p=this.xy(q);if(p)this.pan(px-p[0],py-p[1])}},
+  at(px,py){this.set();if(Math.hypot(px-W/2,py-H/2+this.up)>this.R()*this.k)return null;const q=this.proj.invert([px,py]);return q&&isFinite(q[0])?q:null},
+  xy(q){this.set();return d3.geoDistance(q,[this.lon,this.lat])<1.57?this.proj(q):null},
+  paint(){this.set();const p=d3.geoPath(this.proj,x),sea=()=>{x.beginPath();x.arc(W/2,H/2-this.up,this.R()*this.k,0,7)};
+    sea();x.fillStyle='#0D0B13';x.fill();
+    x.beginPath();p(grid);x.strokeStyle='rgba(250,248,255,.09)';x.lineWidth=1;x.stroke();
+    x.beginPath();p(land);x.fillStyle='#8F86AD';x.fill();
+    x.beginPath();p(borders);x.strokeStyle='#15131C';x.lineWidth=this.k>3?1.2:.7;x.stroke();
+    sea();x.strokeStyle='#B975FF';x.lineWidth=1.5;x.stroke();
+    if(answer&&pin){x.beginPath();p({type:'LineString',coordinates:[pin,answer]});x.strokeStyle='#15131C';x.lineWidth=5;x.stroke();x.strokeStyle='#FAF8FF';x.lineWidth=2.5;x.setLineDash([8,6]);x.stroke();x.setLineDash([])}
+    if(pin)marker(this.xy(pin),'#B975FF');if(answer)flagAt(this.xy(answer))},
+  show(a,b){const up=0,far=d3.geoDistance(a,b),m=d3.geoInterpolate(a,b)(.5),s=[this.lon,this.lat,this.k];
+    const k=clamp(.62/Math.max(Math.sin(Math.min(far/2,1.5)),.02),.8,18);let dl=((m[0]-s[0]+540)%360+360)%360-180;
+    tween(0,1,900,e=>{this.lon=s[0]+dl*e;this.lat=mix(s[1],clamp(m[1],-85,85),e);this.up=up*e;this.k=Math.exp(mix(Math.log(s[2]),Math.log(k),e))})}
+};
+
+// Circuit from above
+const decode=a=>{const o=[];let p=0,q=0;for(let i=0;i<a.length;i+=2)o.push([(p+=a[i])/1e5,(q+=a[i+1])/1e5]);return o};
+const merc=([lon,lat])=>[(lon+180)/360,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2];
+const unmerc=([a,b])=>[a*360-180,Math.atan(Math.sinh(Math.PI*(1-2*b)))*180/Math.PI];
+const track={
+  load(name,corner){this.lap=decode(LAPS[name].lap).map(merc);this.segs=LAPS[name].corners[corner].map(s=>decode(s).map(merc));
+    const X=this.lap.map(p=>p[0]),Y=this.lap.map(p=>p[1]);this.box=[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)];this.fit()},
+  fit(){const[a,b,c,d]=this.box;this.cx=(a+c)/2;this.cy=(b+d)/2;this.min=Math.min((W-56)/(c-a),(H-64)/(d-b));this.s=this.min},
+  resize(){this.fit()},
+  hold(){const[a,b,c,d]=this.box;this.cx=clamp(this.cx,a,c);this.cy=clamp(this.cy,b,d)},
+  pan(dx,dy){this.cx-=dx/this.s;this.cy-=dy/this.s;this.hold()},
+  zoom(f,px,py){const s=clamp(this.s*f,this.min*.8,this.min*9);this.cx+=(px-W/2)*(1/this.s-1/s);this.cy+=(py-H/2)*(1/this.s-1/s);this.s=s;this.hold()},
+  px(m){return[(m[0]-this.cx)*this.s+W/2,(m[1]-this.cy)*this.s+H/2]},
+  at(px,py){return unmerc([(px-W/2)/this.s+this.cx,(py-H/2)/this.s+this.cy])},
+  xy(q){return this.px(merc(q))},
+  line(l){x.beginPath();l.forEach((m,i)=>{const p=this.px(m);i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])})},
+  paint(){
+    x.lineJoin=x.lineCap='round';
+    x.fillStyle='#2B2440';x.fillRect(0,0,W,H);const w=clamp(this.s/this.min*7,7,26);
+      this.line(this.lap);x.strokeStyle='#FAF8FF';x.lineWidth=w+3;x.stroke();x.strokeStyle='#0D0B13';x.lineWidth=w;x.stroke();
+    if(answer){for(const s of this.segs){this.line(s);x.strokeStyle='#15131C';x.lineWidth=11;x.stroke();x.strokeStyle='#B975FF';x.lineWidth=7;x.stroke()}
+      if(pin){const a=this.xy(pin),b=this.xy(answer);x.beginPath();x.moveTo(...a);x.lineTo(...b);x.strokeStyle='#FAF8FF';x.lineWidth=2.5;x.setLineDash([7,6]);x.stroke();x.setLineDash([])}}
+    if(pin)marker(this.xy(pin),'#B975FF')},
+  show(){const s=[this.cx,this.cy,this.s],[a,b,c,d]=this.box;tween(0,1,700,e=>{this.cx=mix(s[0],(a+c)/2,e);this.cy=mix(s[1],(b+d)/2,e);this.s=mix(s[2],this.min,e)})}
+};
+const lapOf=name=>LAPS[name.replace(/^the /,'')]?.lap||OUTLINES[name];
+// A close-up of a lap, for "Where is this circuit?". zoom is the part to show, as fractions of the lap; past 1 it runs on over the start of the lap.
+const shape={
+  open(t){this.t=t;$('shape').hidden=!t?.zoom;if(!t?.zoom)return;
+    const m=decode(lapOf(t.at)).map(merc),X=m.map(q=>q[0]),Y=m.map(q=>q[1]),x0=Math.min(...X),y0=Math.min(...Y),k=1000/Math.max(Math.max(...X)-x0,Math.max(...Y)-y0),pts=m.map(q=>[(q[0]-x0)*k,(q[1]-y0)*k]);
+    let run=0;const along=pts.map((q,i)=>run+=i?Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]):0),[a,b]=t.zoom,part=[...pts,...pts].filter((_,i)=>{const f=along[i%pts.length]/run+(i<pts.length?0:1);return f>=a&&f<=b});
+    this.near=this.box(part,.16);this.far=this.box(pts,.07);
+    // Curves through the midpoints, so a coarse shape still looks smooth close up
+    const f=(...v)=>v.map(n=>n.toFixed(1)).join(),d=l=>'M'+f(...l[0])+l.slice(1,-1).map((q,i)=>'Q'+f(...q,(q[0]+l[i+2][0])/2,(q[1]+l[i+2][1])/2)).join('')+'L'+f(...l.at(-1)),path=(l,c,w)=>`<path d="${d(l)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    $('ssvg').innerHTML=path(pts,'#FAF8FF',11)+path(pts,'#0D0B13',7)+path(part,'#B975FF',5);this.lit=$('ssvg').lastChild;this.lit.setAttribute('visibility','hidden');this.view(this.near);
+    $('wide').hidden=false;if(state.wide?.includes(round))this.out(true)},
+  // A box twice as wide as it's tall, to match the picture, so every screen shows the same amount of track
+  box(l,pad){const X=l.map(q=>q[0]),Y=l.map(q=>q[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),h=Math.max(y1-y0,(x1-x0)/2)*(1+2*pad);return[(x0+x1)/2-h,(y0+y1)/2-h/2,2*h,h]},
+  view(v){$('ssvg').setAttribute('viewBox',v.map(n=>n.toFixed(1)).join(' '))},
+  out(now){$('wide').hidden=true;const t0=performance.now(),t=this.t,step=n=>{if(this.t!==t)return;const u=now||reduce||document.hidden?1:clamp((n-t0)/700,0,1),e=u*u*(3-2*u);this.view(this.near.map((v,i)=>v+(this.far[i]-v)*e));if(u<1)requestAnimationFrame(step)};step(t0)},
+  answer(){if(!this.t?.zoom)return;this.lit.removeAttribute('visibility');if(!$('wide').hidden)this.out()}
+};
+$('wide').onclick=()=>{if(answer)return;(state.wide??=[]).push(round);save();shape.out()};
+
+// Metres from a tap to the nearest bit of tarmac that belongs to the corner, and that nearest point
+function toCorner(q,segs){const m=merc(q),scale=40075017*Math.cos(q[1]*Math.PI/180);let best=[1/0,q];
+  for(const s of segs)for(let i=1;i<s.length;i++){const[a,b]=s[i-1],[c,d]=s[i],l=(c-a)**2+(d-b)**2,t=l?clamp(((m[0]-a)*(c-a)+(m[1]-b)*(d-b))/l,0,1):0,p=[a+(c-a)*t,b+(d-b)*t],e=Math.hypot(m[0]-p[0],m[1]-p[1])*scale;if(e<best[0])best=[e,unmerc(p)]}
+  return best}
+
+// ---------- touch, mouse and keyboard ----------
+const fingers=new Map();let moved=false;
+const spot=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{if(e.button>0)return;cancelAnimationFrame(anim);try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  const p=spot(e);if(!fingers.size)moved=false;else{moved=true;disarm()}fingers.set(e.pointerId,{p,start:p});
+  if(fingers.size===1&&ready&&!answer&&view.at(...p))press(p)});
+cv.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f||!view)return;const p=spot(e);
+  if(fingers.size===1){if(!moved&&Math.hypot(p[0]-f.start[0],p[1]-f.start[1])<9)return;
+    if(!moved){moved=true;disarm();f.p=p;return}
+    view.pan(p[0]-f.p[0],p[1]-f.p[1]);f.p=p}
+  else if(fingers.size===2){const o=[...fingers.values()].find(g=>g!==f).p,was=Math.hypot(f.p[0]-o[0],f.p[1]-o[1]),now=Math.hypot(p[0]-o[0],p[1]-o[1]);
+    view.pan((p[0]-f.p[0])/2,(p[1]-f.p[1])/2);if(was>10)view.zoom(now/was,(p[0]+o[0])/2,(p[1]+o[1])/2);f.p=p}
+  draw()});
+const lift=(e,up)=>{if(!fingers.delete(e.pointerId))return;const early=ringT&&up&&!moved;disarm();if(early)$('info').textContent='Keep your finger down until the ring closes.'};
+cv.addEventListener('pointerup',e=>lift(e,true));cv.addEventListener('pointercancel',e=>lift(e,false));
+cv.addEventListener('wheel',e=>{e.preventDefault();if(!view)return;disarm();cancelAnimationFrame(anim);view.zoom(Math.exp(-clamp(e.deltaY,-120,120)*.003),...spot(e));draw()},{passive:false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault());
+cv.addEventListener('keydown',e=>{const s=50,k={ArrowLeft:[s,0],ArrowRight:[-s,0],ArrowUp:[0,s],ArrowDown:[0,-s]}[e.key];
+  if(e.key!==' ')disarm();
+  if(k)view.pan(...k);else if(e.key==='+'||e.key==='=')view.zoom(1.4,W/2,H/2);else if(e.key==='-')view.zoom(1/1.4,W/2,H/2);else if(e.key===' ')drop([W/2,H/2]);else return;e.preventDefault();draw()});
+const zoomBy=f=>{if(!view)return;disarm();cancelAnimationFrame(anim);view.zoom(f,W/2,H/2);draw()};
+$('zin').onclick=()=>zoomBy(1.8);$('zout').onclick=()=>zoomBy(1/1.8);
+// Press and hold: a ring closes round a still finger, then the pin drops where the finger first landed.
+// Lifting early, moving or adding a second finger cancels it, so spinning and zooming never play a shot.
+const HOLD=600,WAIT=120;let ringT=0,ringId=0,ringAt=null;
+function press(at){cancelAnimationFrame(ringId);ringT=performance.now()+WAIT;ringAt=at;const step=()=>{if(!ringT)return;if(performance.now()-ringT<HOLD){paint();ringId=requestAnimationFrame(step);return}ringT=0;drop(ringAt)};ringId=requestAnimationFrame(step)}
+function disarm(){if(!ringT)return;ringT=0;cancelAnimationFrame(ringId);draw()}
+function drop([a,b]){if(answer||!ready)return;const q=view.at(a,b);if(!q)return;pin=q;lock()}
+function ring(p){const u=(performance.now()-ringT)/HOLD;if(!p||u<0||u>1)return;x.beginPath();x.arc(p[0],p[1],84-52*u,0,7);x.strokeStyle='#15131C';x.lineWidth=7;x.stroke();x.strokeStyle='#FAF8FF';x.lineWidth=4;x.stroke()}
+
+// ---------- the game ----------
+let round=0,ready=false,after=null,rival=null;
+const band=p=>p>=90?0:p>=80?1:2; // purple, green, yellow
+const sumOf=ps=>ps.reduce((t,p,i)=>t+p*MULT[i],0),sum=()=>sumOf(state.res.map(r=>r.p));
+const fmt=n=>n.toLocaleString('en-GB');
+const far=(r,i)=>i<BONUS?(r.d<1?'under 1 km':fmt(Math.round(r.d))+' km'):(r.d<10?'spot on':fmt(Math.round(r.d))+' m');
+const plain=s=>s.replace(/^the /,''),cap=s=>s[0].toUpperCase()+s.slice(1);
+const save=()=>{if(mode==='daily')store.set('ttt-day',state)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nice=(d,o={weekday:'long',day:'numeric',month:'long'})=>new Intl.DateTimeFormat('en-GB',{...o,timeZone:'UTC'}).format(new Date(d+'T12:00Z')).replace(',','');
+const OSM='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';
+const trial=/claude/.test(location.hostname); // the private trial copy, which has no public links
+
+// One screen at a time. Playing hides the tabs, so nothing gets tapped by accident.
+const SCREENS=['today','play','result','challenge','league','you'];
+function show(id,meta=''){for(const s of SCREENS)$(s).hidden=s!==id;$('meta').textContent=meta;$('nav').hidden=id==='play';$(id).scrollTop=0;
+  for(const b of $('nav').children)b.dataset.tab===({result:'today',challenge:'today'}[id]||id)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
+function dots(){$('dots').innerHTML=MULT.map((m,i)=>{const r=state.res[i];return`<div class="dot ${r?'b'+band(r.p):i===round?'on':''}">${r?r.p*m:i+1}</div>`}).join('')}
+function hint(){$('info').textContent=round===BONUS?'Pinch to zoom, then hold your finger on the corner.':round===0?'Drag to spin, pinch to zoom. Hold your finger on the spot to drop your pin.':'Hold your finger on the spot to drop your pin.'}
+function begin(i){
+  round=i;pin=answer=null;ready=true;$('pop').classList.remove('go');cancelAnimationFrame(anim);dots();
+  const corner=i===BONUS;show('play',corner?'Bonus corner':(mode==='practice'?'Practice: ':'Round ')+(i+1)+' of 5');
+  $('play').classList.remove('answered');$('sheet').hidden=$('chip').hidden=true;
+  $('mult').textContent='x'+MULT[i];$('mult').hidden=corner||MULT[i]===1;after=null;$('dots').hidden=corner;
+  hint();shape.open(corner?null:set.rounds[i]);$('credit').innerHTML='';
+  if(!corner){const t=set.rounds[i];$('q').textContent=t.q;$('sub').textContent=t.kind+(MULT[i]>1?MULT[i]===2?', double points':', triple points':'');globe.reset();view=globe;size();return}
+  $('q').textContent=`Tap ${set.corner}`;$('sub').textContent=set.track;
+  track.load(set.track,set.corner);view=track;$('credit').innerHTML=OSM;size();
+}
+const LINES=[['On the nose','Purple sector','Pole lap'],['Good lap','Green sector','Right on the pace'],['Yellow sector','A bit wide','Lost the back end','Off into the gravel']];
+function lock(){
+  if(!pin||answer)return;
+  ringT=0;
+  let d,p;const bonus=round===BONUS,m=bonus?1:MULT[round];
+  if(!bonus){const t=set.rounds[round];answer=[t.lon,t.lat];d=d3.geoDistance(pin,answer)*6371;
+    p=Math.round(100*Math.exp(-Math.max(0,d-20)/700)*(state.wide?.includes(round)?.5:1));shape.answer();
+    $('where').textContent=cap(plain(t.name));$('fact').textContent=`${t.place}. ${t.fact||''}`;
+    $('walkgo').hidden=!WALKS[t.at];$('walkgo').onclick=()=>openWalk(t.at)}
+  else{[d,answer]=toCorner(pin,track.segs);p=Math.round(100*Math.exp(-Math.max(0,d-25)/250));$('where').textContent=cap(set.corner);$('fact').textContent=`${set.track}. Just for fun: it doesn’t change your ${fmt(sum())}.`;$('walkgo').hidden=true}
+  const r={p,d:Math.round(d*10)/10};if(bonus){state.bonus=r;if(mode==='daily'&&stats.days[today]){stats.days[today].c=p;store.set('ttt-stats',stats);share.sync()}}else state.res[round]=r;save();
+  const out=far(r,round),lines=LINES[band(p)];
+  $('line').textContent=p<30?lines.at(-1):lines[Math.floor(d*7)%(band(p)===2?3:lines.length)];
+  $('chip').textContent=/spot|under/.test(out)?cap(out):out+' out';$('chip').hidden=false;
+  $('sum').textContent=m>1?`${p} x${m}`:'points';$('pts').textContent=p*m;$('total').textContent=bonus?'':`Running total: ${fmt(sum())}`;$('total').hidden=bonus;
+  $('go').textContent=bonus?'Back to result':round>=4?'See your result':`Next: round ${round+2}${MULT[round+1]>1?', x'+MULT[round+1]:''}`;after=round>=4?finish:()=>begin(round+1);
+  const o=$('pop');o.textContent='+'+p*m;o.style.color=['var(--pur)','var(--grn)','var(--yel)'][band(p)];o.classList.remove('go');void o.offsetWidth;o.classList.add('go');
+  const R=globe.R();$('play').classList.add('answered');$('sheet').hidden=false;$('sheet').scrollTop=0;size();
+  if(view===globe)globe.k*=R/globe.R(); // the map gets shorter: keep the globe the same size as it does
+  view.show(pin,answer);
+}
+$('go').onclick=()=>after?.();
+
+// ---------- streak, garage and results ----------
+const dayAdd=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10),weekOf=d=>dayAdd(d,-(new Date(d).getUTCDay()+6)%7);
+// A streak survives one missed day a week, under the safety car
+const saved=()=>stats.last===dayAdd(today,-2)&&stats.safety!==weekOf(dayAdd(today,-1));
+const streak=()=>stats.last===today||stats.last===dayAdd(today,-1)||saved()?stats.streak:0;
+const GARAGE=[...new Set(ASK.filter(t=>t.daily&&[1,2,3].includes(t.level)).map(t=>t.at))];
+const SHORT={'Spa-Francorchamps':'Spa','Circuit Gilles Villeneuve':'Montreal','the Circuit de Barcelona-Catalunya':'Barcelona','the Circuit of the Americas':'Austin','Shanghai International Circuit':'Shanghai','Bahrain International Circuit':'Bahrain','the Jeddah Corniche Circuit':'Jeddah','the Autódromo Hermanos Rodríguez':'Mexico City','Miami International Autodrome':'Miami','the Las Vegas Strip Circuit':'Las Vegas','Baku City Circuit':'Baku','Marina Bay':'Singapore'},short=n=>SHORT[n]||cap(plain(n));
+const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+// A circuit drawn small, laid on its side if it's tall
+function mini(name,col,w=88,h=50){const m=decode(lapOf(name)).map(merc),X=m.map(q=>q[0]),Y=m.map(q=>q[1]),x0=Math.min(...X),y0=Math.min(...Y),wd=Math.max(...X)-x0,ht=Math.max(...Y)-y0,turn=ht>wd*1.2,a=turn?ht:wd,b=turn?wd:ht,k=Math.min((w-8)/a,(h-8)/b);
+  return`<svg class="trk" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="M${m.map(q=>{const u=q[0]-x0-wd/2,v=q[1]-y0-ht/2;return(turn?[w/2+v*k,h/2-u*k]:[w/2+u*k,h/2+v*k]).map(n=>n.toFixed(1)).join()}).join('L')}Z" fill="none" stroke="${col}" stroke-width="3.6" stroke-linejoin="round"/></svg>`}
+function count(){
+  state.counted=true;const ps=state.res.map(r=>r.p),total=sum(),y=dayAdd(today,-1);
+  if(stats.last!==today){if(saved()){stats.safety=weekOf(y);state.safety=true;stats.streak++}else stats.streak=stats.last===y?stats.streak+1:1}
+  stats.last=today;state.record=stats.best>0&&total>stats.best;stats.best=Math.max(stats.best,total);stats.days[today]={p:ps,c:null};
+  state.finds=set.rounds.map(t=>t.at).filter((at,i)=>ps[i]>=80&&GARAGE.includes(at)&&!stats.found.includes(at));stats.found.push(...state.finds);
+  save();store.set('ttt-stats',stats);share.sync()}
 function finish(){
-  const total=state.res.reduce((a,b)=>a+b,0);
-  $('end').classList.add('show');$('score').textContent=total.toLocaleString('en-GB')+' / 5,000';
-  $('rank').textContent=total>=4000?'🏆 Pole position':total>=3000?'🍾 Podium finish':total>=1500?'Points finish':total>0?'Back of the grid':'Retired';
-  if(!finish.shown){finish.shown=true;if(total>=3000)setTimeout(()=>confetti(260),300)}
-  const row=state.res.map(p=>p===0?'🟥':['🟩','🟨','🟧','🟫','⬜'][POINTS.indexOf(p)]).join('');
-  const lines=state.res.map((p,i)=>(p===0?'🟥':'⬛'.repeat(POINTS.indexOf(p))+'🟩')).join('\n');
-  const title=mode==='daily'?`Circuit Guesser #${dayNo} 🏁`:'Circuit Guesser practice 🏁';
-  $('share').textContent=`${title}\n${total.toLocaleString('en-GB')}/5,000  ${row}\n${lines}\n${location.href.split('#')[0]}`;
-  $('next').style.display='none';
-  if(mode==='daily'&&!state.counted){state.counted=true;save();
-    const y=new Date(Date.parse(today)-864e5).toISOString().slice(0,10);
-    stats.streak=stats.last===y?stats.streak+1:(stats.last===today?stats.streak:1);stats.last=today;stats.total+=total;store.set('cg-stats',stats);
-    $('streak').textContent=stats.streak;$('total').textContent=stats.total.toLocaleString('en-GB');}
-}
-$('copy').onclick=async()=>{const t=$('share').textContent;try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied. Paste it in your group chat.'}catch(e){const r=document.createRange();r.selectNodeContents($('share'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copied').textContent='Selected. Copy it with your keyboard or long-press.'}};
-$('practice').onclick=()=>{finish.shown=false;mode='practice';set=pickSet('p-'+Math.random());state={date:'practice',i:0,miss:0,res:[],done:false};$('end').classList.remove('show');$('wrong').textContent='';view(ZOOMS[0],false);show();$('g').focus()};
+  if(mode==='daily'&&!state.counted)count();
+  // A mate's challenge comes first, then the full result
+  if(rival&&rival.day===(mode==='challenge'?rival.day:today)&&mode!=='practice'&&!rival.seen){rival.seen=true;return compare(state.res.map(r=>r.p))}
+  result()}
+function result(){
+  const total=sum(),daily=mode==='daily';show('result',daily&&streak()>1?`${streak()}-day streak`:'');
+  $('rdate').textContent=daily?set.title||nice(today):mode==='practice'?'Practice':nice(rival.day);$('score').textContent=fmt(total);
+  $('rank').textContent=total>=900?'Pole position':total>=750?'On the podium':total>=550?'Quick lap, tidy finish':total>=300?'Solid midfield run':total>0?'Back of the grid':'Did not finish';
+  let walks=false;$('res').innerHTML='';
+  state.res.forEach((r,i)=>{const t=set.rounds[i],w=WALKS[t.at],e=document.createElement(w?'button':'div'),name=t.level==='people'||t.kind==='Trivia'?plain(t.name):short(t.name);
+    e.innerHTML=`<span>${esc(cap(name))}</span><i><u class="b${band(r.p)}" style="width:${r.p}%"></u></i><b>${r.p*MULT[i]}</b>`;e.setAttribute('aria-label',`${cap(name)}, ${r.p*MULT[i]} points, ${far(r,i)} away${w?'. Open its track walk':''}`);
+    if(w){walks=true;e.onclick=()=>openWalk(t.at)}$('res').append(e)});
+  $('wnote').hidden=!walks;
+  const cards=[];
+  if(daily){
+    if(state.safety)cards.push(['','Safety car out',`You missed yesterday, but your ${streak()}-day streak is safe. You get one a week.`]);
+    if(state.record)cards.push(['','New personal best',`${fmt(total)} beats everything you’ve done so far.`]);
+    const f=state.finds||[],n=stats.found.length;
+    if(f.length)cards.push([mini(f[0],'#B975FF',64,42),f.length>1?`${f.slice(0,-1).map(short).join(', ')} and ${short(f.at(-1))} are in your garage`:`${short(f[0])} is in your garage`,`That’s ${n} of ${GARAGE.length} in the modern era`])}
+  $('finds').innerHTML=cards.map(c=>`<div class="card">${c[0]}<div><b>${c[1]}</b><small>${c[2]}</small></div></div>`).join('')+(cards.some(c=>c[0])?`<p class="fine">Circuit shape ${OSM}</p>`:'');
+  const b=state.bonus;$('bname').textContent=`Bonus corner: ${b?`${b.p} out of 100`:cap(set.corner)}`;$('bnote').textContent=b?`${cap(set.corner)}, ${set.track}: ${far(b,BONUS)}${b.d<10?'':' off'}.`:`${set.track}. For fun, doesn’t change your ${fmt(total)}.`;$('bonus').hidden=!!b;
+  $('count').hidden=$('share').hidden=$('rleague').hidden=$('rmore').hidden=!daily;$('again').hidden=daily;$('again').textContent=mode==='practice'?'Play another five':'Go to today’s five';
+  $('copied').hidden=$('msg').hidden=$('nickask').hidden=true;tick()}
+// UK midnight is when the next five arrive
+function tick(){const[h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number),n=1440-h*60-m;$('count').textContent=`The next five arrive in ${n>=60?Math.floor(n/60)+' h ':''}${n%60} min.`}
+setInterval(tick,3e4);
 
-map.on('load',()=>{view(state.res.length>state.i?FINAL:ZOOMS[state.miss],false)});
-show();
+// ---------- sharing and challenges ----------
+const share={
+  boxes:ps=>ps.map(p=>['🟪','🟩','🟨'][band(p)]).join(''),
+  // The nickname rides after the #, which browsers never send to a server
+  link:(day,ps)=>`${CONFIG.site}#c=${day}.${ps.join('-')}${League.nick?'.'+encodeURIComponent(League.nick):''}`,
+  challenge:(day,ps)=>`I scored ${fmt(sumOf(ps))} out of 1,000 on TrackMap${day===today?' today':` on ${nice(day)}`}. Can you beat me? 🏁\n${share.boxes(ps)}`+(trial?'':`\n${share.link(day,ps)}`),
+  async send(text,note,box){
+    const say=t=>{note.textContent=t+(trial&&!/#j=/.test(text)?' Links are added once the game has its own web address.':'');note.hidden=false};
+    if(navigator.share&&matchMedia('(pointer: coarse)').matches)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(text);say('Copied. Paste it into your group chat.')}
+    catch(e){box.textContent=text;box.hidden=false;const r=document.createRange();r.selectNodeContents(box);const s=getSelection();s.removeAllRanges();s.addRange(r);say('Press and hold the message to copy it.')}},
+  // Sends scores to the leagues, and the backup if the player has one. Quiet if it fails: it tries again next time.
+  sync(){if(!League.joined)return;League.sync().then(()=>League.saved&&League.save(stats)).then(()=>{homeLeague();if(!$('league').hidden)league()}).catch(()=>{})}};
+const sendMine=()=>share.send(share.challenge(today,state.res.map(r=>r.p)),$('copied'),$('msg'));
+// The first time, it asks for a nickname. After that it goes straight to sending.
+$('share').onclick=()=>{if(League.nick||store.get('tm-asked',0))return sendMine();$('share').hidden=true;$('nickask').hidden=false;$('nickask').querySelector('input').focus()};
+$('nickask').onsubmit=async e=>{e.preventDefault();const n=new FormData(e.target).get('nick').trim();store.set('tm-asked',1);if(n)await League.rename(n);$('nickask').hidden=true;$('share').hidden=false;sendMine()};
+// "#c=2026-12-30.96-88-71-18-82.Tom%20K" back into a challenge, or null if it's not a real one
+function readChallenge(s){const m=/^(\d{4}-\d\d-\d\d)\.(\d{1,3}(?:-\d{1,3}){4})(?:\.(.*))?$/.exec(s||'');if(!m)return null;const p=m[2].split('-').map(Number);
+  if(p.some(v=>v>100)||isNaN(Date.parse(m[1]))||m[1]>today||m[1]<CONFIG.first)return null;
+  let nick='';try{nick=decodeURIComponent(m[3]||'').replace(/[^\p{L}\p{N} '\-_&.!]/gu,'').trim().slice(0,16)}catch(e){}return{day:m[1],p,nick:nick||'Your mate'}}
+const poss=n=>n==='Your mate'?'your mate’s':n+(/s$/i.test(n)?'’':'’s');
+function landing(){
+  const now=rival.day===today,part=now&&state.res.length;show('challenge',rival.sample?'Sample challenge':'Challenge');
+  $('challenge').innerHTML=`<div class="hero">${heroArt()}</div><div class="kerb"></div><div class="pad grow"><h1 style="font-size:34px">${esc(rival.nick)} scored ${fmt(sumOf(rival.p))}.<br>Can you beat it?</h1><p class="quiet">${now?'Same five places':`These were the five for ${nice(rival.day)}`}, one globe, 1,000 points up for grabs. No sign-up.</p>${rival.sample?'<p class="quiet">This one’s a sample: Tom K is made up.</p>':''}<div class="end"><button class="main">${part?`Carry on: round ${state.res.length+1}`:`Beat ${esc(poss(rival.nick))} score`}</button><button class="main alt">Not now</button></div></div>`;
+  const[a,b]=$('challenge').querySelectorAll('button');
+  a.onclick=()=>{if(now){daily();begin(state.res.length)}else{mode='challenge';set=dailySet(rival.day);state={res:[]};begin(0)}};b.onclick=()=>{rival=null;home()}}
+function compare(mine){
+  const a=sumOf(mine),b=sumOf(rival.p),w=a-b,who=rival.nick,names=dailySet(rival.day).rounds.map(t=>t.level==='people'||t.kind==='Trivia'?cap(plain(t.name)):short(t.name));show('challenge',nice(rival.day,{weekday:'short',day:'numeric',month:'short'}));
+  $('challenge').innerHTML=`<div class="pad"><h1 style="font-size:34px">${w>0?`You beat ${esc(who==='Your mate'?'your mate':who)} by ${fmt(w)}`:w<0?`${esc(who)} wins by ${fmt(-w)}`:`Dead heat with ${esc(who==='Your mate'?'your mate':who)}`}</h1><div class="pair"><div>You<span class="big">${fmt(a)}</span></div><div>${esc(who)}<span class="big">${fmt(b)}</span></div></div></div><div class="kerb"></div><div class="pad grow"><div class="vs">${mine.map((p,i)=>`<div><b class="${p>rival.p[i]?'me':''}">${p*MULT[i]}</b><span>${esc(names[i])}</span><b class="${p<rival.p[i]?'them':''}">${rival.p[i]*MULT[i]}</b></div>`).join('')}</div>${rival.sample?'<p class="quiet">Tom K is made up, so you can see how a challenge ends.</p>':''}<div class="end"><button class="main">${w>0?'Send it back':'Challenge someone else'}</button><p class="quiet" aria-live="polite" hidden></p><pre hidden></pre><button class="main alt">${rival.day===today?'See your full result':'Go to today’s five'}</button></div></div>`;
+  const c=$('challenge'),[s,t]=c.querySelectorAll('button'),day=rival.day;s.onclick=()=>share.send(share.challenge(day,mine),c.querySelector('.end p'),c.querySelector('pre'));
+  t.onclick=()=>{if(day!==today)rival=null;home()}}
+function meet(){const d=stats.days[rival.day];if(d){rival.seen=true;compare(d.p)}else landing()}
+$('sample').onclick=()=>{rival={day:today,p:[97,60,88,35,79],nick:'Tom K',sample:true};meet()};
+
+// ---------- today ----------
+function heroArt(){const r='d="M50 118 L22 55 A33 33 0 1 1 78 55 L50 118" fill="none"';
+  return`<svg viewBox="0 0 390 288" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-400" width="1190" height="372" fill="#2B2440"/><path d="M-400 262Q120 200 790 262V372H-400Z" fill="#15131C"/><g transform="translate(17 -6) scale(3.55)"><path ${r} stroke="#FAF8FF" stroke-width="23"/><path ${r} stroke="#B975FF" stroke-width="23" stroke-dasharray="4 4"/><path ${r} stroke="#0D0B13" stroke-width="19"/><path ${r} stroke="#FAF8FF" stroke-dasharray="5 5"/><g transform="translate(20 27) rotate(-62)"><rect x="-5" y="-2.6" width="10" height="5.2" rx="1.6" fill="#FAF8FF"/><rect x="-1" y="-2" width="3" height="4" rx=".8" fill="#0D0B13"/></g></g><image href="icons/globe-small.webp" x="130" y="54" width="129" height="129"/></svg>`}
+function daily(){mode='daily';set=dailySet(today);const s=store.get('ttt-day',null);state=s?.date===today&&s.v===4?s:{v:4,date:today,res:[]}}
+function home(){
+  daily();if(state.res.length>=5){if(!stats.days[today])count();return result()}
+  show('today',streak()?`${streak()}-day streak`:dayNo>0?'Day '+dayNo:'Preview');
+  $('begin').textContent=state.res.length?`Carry on: round ${state.res.length+1} of 5`:'Play today’s five';$('theme').hidden=!set.title;$('theme').textContent=set.title;homeLeague()}
+function placing(l){const t=League.table(l,'week'),me=t.find(r=>r.me);if(!me)return null;const ahead=t.filter(r=>r.score>me.score).at(-1),level=t.filter(r=>r.pos===me.pos).length>1;
+  return{pos:me.pos,text:!me.played?'You haven’t scored yet this week':ahead?`You’re ${ord(me.pos)}, ${fmt(ahead.score-me.score)} behind ${ahead.nick}`:t.length<2?'Just you so far. Invite a mate':level?'You’re level at the top':`You’re leading by ${fmt(me.score-t.find(r=>!r.me).score)}`,played:me.played}}
+function homeLeague(){const l=League.list[0],p=l&&placing(l);$('hleague').innerHTML=l?`<div style="text-align:left"><small>${esc(l.name)}</small><b>${esc(p.text)}</b></div>${p.played?`<span class="place">${p.pos}</span>`:''}`:'<div style="text-align:left"><small>Free preview</small><b>Start a league with your mates</b></div>';$('hleague').hidden=false}
+$('hleague').onclick=()=>league();$('rleague').onclick=()=>league();
+$('begin').onclick=()=>{begin(state.res.length);cv.focus({preventScroll:true})};
+$('bonus').onclick=()=>begin(BONUS);
+const practice=()=>{mode='practice';set=pickSet(Math.floor(Math.random()*1e6),'practice');state={res:[]};begin(0)};
+const closeups=()=>{const pool=ASK.filter(t=>t.zoom),n=store.get('ttt-close',0);store.set('ttt-close',n+1);
+  const pack=[0,1,2,3,4].map(i=>deal(pool,n*5+i,'close')),rounds=[...new Set([...pack,...pool])].slice(0,5);
+  mode='practice';set={...pickSet(n,'close'),rounds,close:true};state={res:[]};begin(0)};
+$('again').onclick=()=>mode==='practice'?set.close?closeups():practice():(rival=null,home());
+document.querySelectorAll('.practice').forEach(b=>b.onclick=practice);document.querySelectorAll('.closeups').forEach(b=>b.onclick=closeups);
+$('home').onclick=()=>home();for(const b of $('nav').children)b.onclick=()=>({today:home,league,you}[b.dataset.tab]());
+
+// ---------- league ----------
+let lpick=0,lview='week';
+const PREVIEW='Leagues are free for now. When the Season Pass launches, you’ll need one to stay.';
+const nickField=()=>`<label>Your nickname<input name="nick" maxlength="16" autocomplete="nickname" autocapitalize="words" spellcheck="false" value="${esc(League.nick)}"></label><p class="fine">Everyone in the league sees this. No email or password. Pick something that isn’t your full name.</p>`;
+// Runs a form: shows the message if it fails, and stops double taps
+function form(f,go){f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button'),m=f.querySelector('.err');b.disabled=true;m.textContent='';try{await go(Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,v.trim()])))}catch(x){m.textContent=x.message}b.disabled=false}}
+function league(){
+  const el=$('league'),ls=League.list;show('league','');lpick=Math.min(lpick,Math.max(0,ls.length-1));
+  if(!ls.length)return startLeague();
+  const l=ls[lpick],t=League.table(l,lview),p=placing(l),left=6-(new Date(today).getUTCDay()+6)%7;
+  el.innerHTML=`<div class="head">${ls.length>1?`<div class="pick">${ls.map((x,i)=>`<button aria-pressed="${i===lpick}">${esc(x.name)}</button>`).join('')}</div>`:''}<h1>${esc(l.name)}</h1><p class="quiet">${esc(p.text)}. ${left?`${left} day${left>1?'s':''} left this week.`:'Last day of the week.'}</p><span class="tag">${l.sample?'Made-up mates':'Free preview'}</span><p class="fine">${l.sample?'This is a sample, so you can see how a league works. Real leagues switch on when the database is ready.':PREVIEW}</p></div><div class="kerb"></div>
+  <div class="pad grow"><div class="seg">${[['week','This week'],['today','Today'],['corner','Corners']].map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===lview}">${n}</button>`).join('')}</div>
+  <ol class="table">${t.map(r=>`<li class="${r.me?'me':''}"><span>${r.played?r.pos:'–'}</span><span>${esc(r.me?'You':r.nick)}</span><span>${r.played?fmt(r.score):lview==='today'?'Not yet':'0'}</span></li>`).join('')}</ol>
+  <p class="quiet">${lview==='week'?'Monday to Sunday. Your best five days count.':lview==='today'?'Today’s five, out of 1,000.':'This week’s bonus corners, added up. Just for fun.'}</p>
+  ${l.sample?'':'<div class="end"><button class="main" id="linv">Invite a mate</button><p class="quiet" aria-live="polite" hidden></p><pre hidden></pre><button class="main alt" id="lnew">Start another league</button><button class="link" id="lout">Leave this league</button></div>'}</div>`;
+  el.querySelectorAll('.pick button').forEach((b,i)=>b.onclick=()=>{lpick=i;league()});el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{lview=b.dataset.v;league()});
+  if(l.sample)return;
+  const note=el.querySelector('.end p');
+  $('linv').onclick=()=>share.send(`Join my TrackMap league, ${l.name}. Five motorsport places a day, one globe. 🏁\n${CONFIG.site}#j=${l.code}`,note,el.querySelector('pre'));$('lnew').onclick=startLeague;
+  $('lout').onclick=async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again to leave ${l.name}`;return}try{await League.leave(l.code);league()}catch(x){note.textContent=x.message;note.hidden=false}}}
+function startLeague(){
+  show('league','');$('league').innerHTML=`<div class="head"><h1>Start a league</h1><p class="quiet">Your daily score goes in by itself. The table starts again every Monday.</p><span class="tag">Free preview</span><p class="fine">${PREVIEW}</p></div><div class="kerb"></div><form class="pad grow"><label>League name<input name="name" maxlength="24" placeholder="Friday Karters" autocomplete="off"></label>${nickField()}<p class="err" role="alert"></p><div class="end"><button class="main">Start the league</button>${League.list.length?'<button type="button" class="main alt">Back</button>':'<p class="quiet">Been invited? Open the link your mate sent you.</p>'}</div></form>`;
+  const f=$('league').querySelector('form');form(f,async v=>{if(!v.name)throw Error('Give your league a name first.');if(!v.nick)throw Error('Type a nickname first.');await League.create(v.nick,v.name);lpick=League.list.length-1;league()});
+  f.querySelector('.alt')?.addEventListener('click',league)}
+async function joinLeague(code){
+  const el=$('league');show('league','League invite');
+  if(!League.live){league();return}
+  if(League.joined&&League.list.some(l=>l.code===code)){lpick=League.list.findIndex(l=>l.code===code);league();return}
+  el.innerHTML='<div class="head"><p class="quiet">Finding the league…</p></div>';
+  let l,err='That league isn’t there any more. Ask your mate for a new link.';try{l=await League.peek(code)}catch(e){err=e.message}
+  if(!l){el.innerHTML=`<div class="head"><h1>No league found</h1><p class="quiet">${esc(err)}</p></div><div class="pad"><button class="main">Go to today’s five</button></div>`;el.querySelector('button').onclick=home;return}
+  el.innerHTML=`<div class="head"><p class="quiet">You’re invited to</p><h1>${esc(l.name)}</h1><p class="quiet">${l.size===1?'One player':l.size+' players'} so far. Your daily score goes in by itself, and the table starts again every Monday.</p></div><div class="kerb"></div><form class="pad grow">${nickField()}<p class="err" role="alert"></p><div class="end"><button class="main">Join the league</button><p class="fine" style="text-align:center">${PREVIEW}</p></div></form>`;
+  form(el.querySelector('form'),async v=>{if(!v.nick)throw Error('Type a nickname first.');await League.join(v.nick,code);lpick=League.list.findIndex(x=>x.code===code);league()})}
+
+// ---------- you ----------
+function you(){
+  const el=$('you'),n=stats.found.length,played=Object.keys(stats.days).length;show('you','');
+  el.innerHTML=`<div class="pad"><div class="card"><div><b>${esc(League.nick||'No nickname yet')}</b><small>${League.nick?'Your nickname in leagues':'You only need one for a league'}</small></div><div style="text-align:right;flex:none"><b style="font-size:24px">${streak()}</b><small>day streak</small></div></div>
+  <h1 style="font-size:32px;margin-top:6px">Track garage</h1><div class="count"><span class="big">${n}</span> of ${GARAGE.length} modern era circuits</div><div class="meter"><i style="width:${n/GARAGE.length*100}%"></i></div></div><div class="kerb"></div>
+  <div class="pad"><p class="quiet">Get 80 or more out of 100 on a circuit in the daily and it’s yours to keep. Tap one to walk it.</p><div class="tiles">${[...stats.found.filter(g=>GARAGE.includes(g)),...GARAGE.filter(g=>!stats.found.includes(g))].map(g=>stats.found.includes(g)?`<button data-g="${esc(g)}">${mini(g,'#B975FF')}${esc(short(g))}</button>`:`<div class="no">${mini(g,'#423D54')}<span aria-label="Not found yet">?</span></div>`).join('')}</div><p class="fine" style="text-align:center">Circuit shapes ${OSM}</p>
+  <div class="rows"><div>Days played<b>${played}</b></div><div>Best score<b>${stats.best?fmt(stats.best):'–'}</b></div></div>
+  <details><summary>Change your nickname</summary><form style="display:grid;gap:10px;padding-bottom:12px">${nickField()}<p class="err" role="alert"></p><button class="main">Save nickname</button></form></details>
+  <details><summary>Save your progress</summary><p>This phone remembers you by itself. To be safe, or to play on another phone, get a private link and keep it somewhere only you can see. Opening it brings everything back.</p>${League.live?'<button class="main alt" id="ysave">Get my private link</button><p id="ynote" aria-live="polite" style="margin-top:10px"></p><pre id="ybox" hidden></pre>':'<p>This switches on with the leagues.</p>'}</details>
+  <details><summary>What we keep about you</summary><p>Your scores, streak and garage stay on this phone. If you join a league or save your progress, we also store your nickname, scores and that progress in our database. The people in your leagues see your nickname and scores. We don’t ask for your name, email or location, and there are no adverts or trackers.</p><button class="main alt" id="ydel">Delete everything</button><p id="ydnote" aria-live="polite" style="margin-top:10px"></p></details></div>`;
+  el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>WALKS[b.dataset.g]&&openWalk(b.dataset.g));
+  form(el.querySelector('form'),async v=>{if(!v.nick)throw Error('Type a nickname first.');await League.rename(v.nick);you()});
+  if($('ysave'))$('ysave').onclick=async()=>{try{const l=CONFIG.site+await League.save(stats);$('ybox').textContent=l;$('ybox').hidden=false;await share.send(l,$('ynote'),$('ybox'));$('ynote').textContent='Keep this link to yourself: anyone who has it can play as you.'}catch(e){$('ynote').textContent=e.message}};
+  $('ydel').onclick=async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete everything';$('ydnote').textContent='This removes your scores, streak, garage and league places. It can’t be undone.';return}
+    try{await League.wipe();location.reload()}catch(x){$('ydnote').textContent=x.message}}}
+async function restore(key){
+  show('you','');const el=$('you');el.innerHTML=`<div class="pad grow"><h1 style="font-size:32px">Bring your progress here?</h1><p class="quiet">This link brings back your nickname, streak, garage and leagues on this phone.</p><p class="err" role="alert"></p><div class="end"><button class="main">Bring it back</button><button class="main alt">Not now</button></div></div>`;
+  const[a,b]=el.querySelectorAll('button');b.onclick=home;a.onclick=async()=>{a.disabled=true;try{const r=await League.load(key);if(!r)throw Error('That link doesn’t match anyone. Check you copied all of it.');
+    const s=r.data;if(s&&typeof s==='object'){const days={...stats.days,...s.days},found=[...new Set([...s.found||[],...stats.found])].filter(g=>GARAGE.includes(g)),later=s.last>(stats.last||'')?s:stats;
+      Object.assign(stats,{days,found,best:Math.max(stats.best,+s.best||0),last:later.last,streak:+later.streak||0,safety:later.safety});store.set('ttt-stats',stats);
+      // If today's five were already played on the other phone, they can't be played again here
+      const t=days[today];if(t&&!(store.get('ttt-day',null)?.date===today&&store.get('ttt-day',null).res.length>=5)){const q=dailySet(today).rounds;store.set('ttt-day',{v:4,date:today,counted:true,finds:[],res:t.p.map(p=>({p,d:p?Math.round(20-700*Math.log(p/100)):9999})),bonus:t.c==null?undefined:{p:t.c,d:Math.round(25-250*Math.log(Math.max(1,t.c)/100))}})}}
+    you()}catch(e){el.querySelector('.err').textContent=e.message;a.disabled=false}}}
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ukDate()!==today&&(!$('play').hidden?mode==='practice':true))location.reload()});
+addEventListener('hashchange',()=>{if(location.hash.length>2)location.reload()});
+
+// ---------- track walk ----------
+const SECTORS=['#B975FF','#43D67A','#FFD84A'];let backTo=null,car=()=>{};
+// The country a place is in: the piece of land it stands on, then the rest of that country
+function country(spot){const at=[spot.lon,spot.lat];
+  for(const f of land.features){const polys=f.geometry?.type==='Polygon'?[f.geometry.coordinates]:f.geometry?.coordinates||[];
+    const i=polys.findIndex(c=>d3.geoContains({type:'Polygon',coordinates:c},at));if(i>=0)return{main:polys[i][0],rest:polys.filter((_,j)=>j!==i).map(c=>c[0])}}
+  return null}
+function openWalk(name){
+  const w=WALKS[name],spot=spots.get(name);if(!w)return;backTo=document.activeElement;
+  $('wname').textContent=cap(plain(name));$('wplace').textContent=spot.place;
+  $('wtext').innerHTML='<div class="figs">'+w.figures.map(()=>'<div><span></span><b></b></div>').join('')+'</div>'+w.sectors.map((_,i)=>`<section class="sector" style="--c:${SECTORS[i]}"><h3></h3></section>`).join('')+(w.talk?'<div class="talk"><b>One for your mates</b><span></span></div>':'')+(lapOf(name)?'<a class="fine" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Circuit shape © OpenStreetMap contributors</a>':'')+'<button class="main">Back</button>';
+  w.figures.forEach((f,i)=>{const c=$('wtext').firstChild.children[i].children;c[0].textContent=f[0];c[1].textContent=f[1]});
+  const parts=[...$('wtext').querySelectorAll('.sector')];
+  w.sectors.forEach(([title,...text],i)=>{parts[i].firstChild.textContent=`Sector ${i+1}: ${title[0].toLowerCase()+title.slice(1)}`;for(const t of text){const e=document.createElement('p');e.textContent=t;parts[i].append(e)}});
+  if(w.talk)$('wtext').querySelector('.talk span').textContent=w.talk;
+  $('wtext').lastChild.onclick=closeWalk;
+  // The lap is drawn in three coloured sectors. A place that isn't a circuit gets its country's outline and a pin.
+  const lap=lapOf(name),home=lap?null:country(spot);let pts,extra='',mark='';
+  if(lap){const m=decode(lap).map(merc),X=m.map(q=>q[0]),Y=m.map(q=>q[1]),x0=Math.min(...X),y0=Math.min(...Y),wd=Math.max(...X)-x0,ht=Math.max(...Y)-y0,
+    turn=ht>wd*1.2,a=turn?ht:wd,b=turn?wd:ht,k=Math.min(290/a,124/b); // tall circuits are laid on their side to fit
+    pts=m.map(q=>{const u=q[0]-x0,v=q[1]-y0;return turn?[160+(v-ht/2)*k,75-(u-wd/2)*k]:[160+(u-wd/2)*k,75+(v-ht/2)*k]})}
+  else if(home){const m=home.main.map(merc),X=m.map(q=>q[0]),Y=m.map(q=>q[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),k=Math.min(290/(x1-x0),112/(y1-y0)),
+    put=q=>[160+(q[0]-(x0+x1)/2)*k,88+(q[1]-(y0+y1)/2)*k];
+    pts=m.map(put);
+    extra=home.rest.map(r=>`<path d="M${r.map(q=>put(merc(q)).map(v=>v.toFixed(1)).join()).join('L')}Z" fill="#8F86AD" opacity=".35"/>`).join('');
+    const[a,b]=put(merc([spot.lon,spot.lat]));mark=`<path d="M${a} ${b}l-6 -13a7 7 0 1 1 12 0z" fill="#B975FF" stroke="#fff" stroke-width="1.5"/>`}
+  else pts=Array.from({length:73},(_,i)=>[160+58*Math.sin(i*Math.PI/36),75-58*Math.cos(i*Math.PI/36)]);
+  const d='M'+pts.map(q=>q.map(v=>v.toFixed(1)).join()).join('L');
+  $('wsvg').innerHTML=extra+`<path id="wbase" d="${d}" fill="${home?'#8F86AD':'none'}" stroke="#000" stroke-width="9" stroke-linejoin="round"/>`+SECTORS.map((c,i)=>`<path d="${d}" pathLength="300" fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round" stroke-dasharray="100 200" stroke-dashoffset="${-100*i}"/>`).join('')+'<circle r="7" fill="#fff" stroke="#B975FF" stroke-width="4"/>'+mark;
+  const base=$('wbase'),lit=$('wsvg').querySelectorAll('[pathLength]'),dot=$('wsvg').querySelector('circle'),t=$('wtext');
+  $('walk').hidden=false;t.scrollTop=0;const L=base.getTotalLength();
+  car=()=>{const f=clamp(t.scrollTop/Math.max(1,t.scrollHeight-t.clientHeight),0,1),q=base.getPointAtLength(L*f),on=Math.min(2,Math.floor(f*3));dot.setAttribute('cx',q.x);dot.setAttribute('cy',q.y);lit.forEach((e,i)=>e.setAttribute('opacity',i<=on?1:.35))};
+  car();$('wclose').focus({preventScroll:true})}
+function closeWalk(){$('walk').hidden=true;backTo?.focus?.({preventScroll:true})}
+$('wtext').addEventListener('scroll',()=>car(),{passive:true});$('wclose').onclick=closeWalk;
+$('walk').addEventListener('keydown',e=>{if(e.key==='Escape')closeWalk()});
+
+
+// ---------- start ----------
+League.today=today;League.days=()=>stats.days;
+document.querySelectorAll('svg.pin').forEach(s=>{const dark=s.classList.contains('dark'),d='d="M50 94 L22 53 A33 33 0 1 1 78 53 Z" fill="none" stroke-linejoin="round"';
+  s.innerHTML=`<path ${d} stroke="${dark?'#1A0630':'#B975FF'}" stroke-width="15"/><path ${d} stroke="${dark?'#B975FF':'#15131C'}" stroke-width="2.6" stroke-dasharray="7 6"/><circle cx="50" cy="35" r="8" fill="${dark?'#1A0630':'#FAF8FF'}"/>`});
+$('hero').outerHTML=heroArt();$('hsample').hidden=!trial&&location.hash!=='#sample';
+new ResizeObserver(size).observe(cv.parentNode);
+{const h=location.hash,c=readChallenge(h.startsWith('#c=')?h.slice(3):''),j=/^#j=([A-Za-z0-9]{8})$/.exec(h),m=/^#me=([0-9a-f]{32,64})$/.exec(h);
+  if(c||j||m)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  home();if(c){rival=c;meet()}else if(j)joinLeague(j[1].toUpperCase());else if(m&&League.live)restore(m[1]);share.sync()}
 }
 </script>
 </body>
