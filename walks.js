@@ -144,7 +144,7 @@ const WALKS={
 ],
 [
 "The circuit",
-"The track was put together in 1978, mostly by joining up roads the island already had. Almost half the lap runs beside the rowing lake built for the 1976 Olympics.",
+"The track was put together in 1978, mostly by joining up roads the island already had. A long stretch of the lap runs beside the rowing lake built for the 1976 Olympics.",
 "The first race was that October, in about 5°C. It's thought to be the coldest Grand Prix ever held. Gilles Villeneuve, a local who had made his name racing snowmobiles, won it. It was his first win, and the first by any Canadian.",
 "In 1999 the wall at the last chicane caught three world champions in one race: Damon Hill, Michael Schumacher and Gilles's son Jacques. It has been the Wall of Champions ever since."
 ],
@@ -257,7 +257,7 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Enstone is a small Oxfordshire village, named after a standing stone that was part of a prehistoric tomb.",
+"Enstone is a small Oxfordshire village. Its name probably means \"Enna's stone\", and there are still some very old stones here. The Hoar Stone is what's left of a tomb built in prehistoric times.",
 "It was putting on a show long before F1. In 1636 King Charles I and Queen Henrietta Maria came to see Thomas Bushell's water garden. A hermit rose out of the ground to make a speech, and two jets of rose-coloured water each held up a golden ball. The King took one, and found a tiny ivory portrait of the Queen inside."
 ],
 [
@@ -378,14 +378,15 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Monaco has a Grand Prix because it was once told it wasn't a proper motorsport country. In 1928 its car club asked for full national status and was turned down, because its only big event was a rally that ran on other countries' roads.",
-"So Antony Noghès, from the club, came up with a race through the streets of Monte Carlo. It was first held in April 1929, and a driver who entered simply as \"Williams\" won it in a Bugatti."
+"Monaco was already known for the Monte Carlo Rally, but that ran mostly on other countries' roads. Antony Noghès, who had helped to start the rally, wanted a race inside Monaco itself. It's a tiny place. He walked the streets and decided there was only one possible route.",
+"The first race was held in April 1929, and a driver who entered simply as \"Williams\" won it in a Bugatti. The last corner is now named after Noghès."
 ],
 [
 "The circuit",
 "These are ordinary streets for most of the year. It takes six weeks to put up the barriers and stands, and another three to take them away.",
-"The lap climbs 44 metres to Casino Square, then drops to the slowest corner in F1, a hairpin outside a hotel. Next comes a tunnel, where drivers go from bright sun into the dark and back out again at full speed.",
-"The layout has hardly changed since 1950. It's also the shortest race of the year, at about 260 km."
+"The lap climbs steeply to Casino Square, then drops to the slowest corner in F1, a hairpin outside a hotel. Next comes a tunnel, where drivers go from bright sun into the dark and back out again at full speed.",
+"Some corners are named after everyday places. Tabac had a tobacco shop on it, and La Rascasse is a bar named after a fish. The swimming pool section goes round a real pool.",
+"Much of the route is still the one Noghès picked. It's also the shortest race of the year, at about 260 km."
 ],
 [
 "The moments",
@@ -418,7 +419,7 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"The nearby town of Spa has been known for its water for centuries. There are more than 300 cold mineral springs in the area, and the town is now a World Heritage Site.",
+"The nearby town of Spa is where the word \"spa\" comes from. People have been coming for its mineral water since the 1500s. The Russian Tsar Peter the Great came in 1717 and went home cured. It's now part of a World Heritage Site.",
 "This is the Ardennes, a region of hills and forest where the weather changes quickly. It can be raining at one end of the lap and dry at the other.",
 "The little stream called Eau Rouge was the border between Belgium and Germany until 1920. There was a customs post beside it, right where the track now runs."
 ],
@@ -458,13 +459,15 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Interlagos means \"between the lakes\". The circuit is in the south of São Paulo, between two big reservoirs, and the name was borrowed from Interlaken in Switzerland.",
+"Interlagos means \"between the lakes\". The circuit is in the south of São Paulo, between two big reservoirs. A French town planner said the place reminded him of Interlaken in Switzerland, and the name was borrowed from there.",
 "It was supposed to be a housing estate. A property company started planning a smart new suburb here in 1926, with a race track as one of the attractions. Then came the crash of 1929. The suburb stalled, and the track finally opened in 1940."
 ],
 [
 "The circuit",
 "Its official name is the Autódromo José Carlos Pace. Pace, from São Paulo, won his only Grand Prix here in 1975, with Emerson Fittipaldi second. He died in a plane crash two years later.",
-"The corners have wonderful names. There's the Senna S, then the Horseshoe, the Little Orange, the Little Pine Tree and the Duck's Bill."
+"The corners have wonderful names. There's the Horseshoe and the Duck's Bill, named after their shapes. The Little Pine Tree had a pine that drivers used as a landmark.",
+"The Little Orange isn't about fruit. \"Orange\" was slang for a beginner, and beginners often got that corner wrong.",
+"Then there's the Senna S. Ayrton Senna suggested it himself when the track was rebuilt."
 ],
 [
 "The moments",
@@ -498,20 +501,20 @@ const WALKS={
 [
 "The place",
 "Singapore had a Grand Prix long before F1 came. The first was in 1961, on public roads at Thomson Road, as part of a campaign to bring in tourists. It was dangerous, and it stopped after 1973.",
-"The race came back 35 years later on the streets around Marina Bay. The lap goes past the Fullerton Hotel and over the old Anderson Bridge.",
+"The race came back 35 years later on the streets around Marina Bay. The lap goes past some of the city's best-known hotels and buildings.",
 "The city's monitor lizards sometimes join in. One strolled across the track in front of Max Verstappen during practice in 2016."
 ],
 [
 "The circuit",
 "This was F1's first night race. About 1,500 lights line the track, and they're roughly four times brighter than the ones at a sports stadium.",
-"Being dark doesn't make it cool. The heat and humidity make this one of the hardest races of the year on the drivers.",
+"Being dark doesn't make it cool. It's so hot and humid that a driver can sweat out up to four kilos during the race.",
 "The lap got quicker in 2023, when four fiddly corners were replaced by one long straight."
 ],
 [
 "The moments",
 "The first race here turned into a scandal. Fernando Alonso won from 15th after his Renault teammate, Nelson Piquet Jr, crashed and brought out the safety car at just the right time. A year later it came out that Piquet had been told to crash.",
 "Felipe Massa had been leading that night, until his team waved him out of the pits with the fuel hose still attached. He finished 13th. At the end of the year he lost the title by one point.",
-"In 2010 Heikki Kovalainen's car caught fire near the end. He borrowed an extinguisher and put it out himself."
+"In 2010 Heikki Kovalainen's car caught fire near the end. He decided it wasn't safe to bring it into the pits, so he parked on the main straight, took a fire extinguisher from the Williams team, and put it out himself."
 ]
 ],
 "talk": "When Max Verstappen reported a giant lizard on the track in 2016, his engineer asked if he'd come face to face with Godzilla."
@@ -539,12 +542,12 @@ const WALKS={
 [
 "The place",
 "Albert Park is a public park just south of the centre of Melbourne, named after Queen Victoria's husband. The track loops round its lake.",
-"The lake was once a lagoon, part of the old course of the Yarra River. Workers dug it out in the 1870s. Since then the park has been a rubbish tip and an army camp, and today it's known for its black swans."
+"The lake was once a salt lagoon in the middle of a swamp, and was turned into a proper lake in the 1800s. Since then the park has been a rubbish tip and an army camp. Today it's known for its black swans."
 ],
 [
 "The circuit",
-"There was racing here in the 1950s, and Stirling Moss won the Australian Grand Prix on these roads in 1956. The track closed two years later, and the park was quiet for nearly 40 years.",
-"Then Melbourne took the race from Adelaide. Some local people protested, including a group called Save Albert Park, but the first race in 1996 drew around 400,000 people over the weekend.",
+"There was racing here in the 1950s. Stirling Moss won the Australian Grand Prix on these roads in 1956, the year of the Melbourne Olympics. Back then they went round the other way. Local people objected, the racing stopped in 1958, and the park was quiet for nearly 40 years.",
+"Then Melbourne took the race from Adelaide. There were protests again, some of them about the trees being cut down, but the first race in 1996 drew around 400,000 people over the weekend.",
 "In 2022 it was made faster. Two corners were taken out and several others were widened to help drivers overtake."
 ],
 [
@@ -590,6 +593,7 @@ const WALKS={
 [
 "The moments",
 "The 2017 race had everything. Sebastian Vettel drove into Lewis Hamilton behind the safety car, Hamilton lost the lead because his headrest came loose, and Daniel Ricciardo won after running 17th.",
+"Lance Stroll finished third that day, aged 18. He lost second place to Bottas right at the line, by a tenth of a second.",
 "In 2018 the two Red Bulls crashed into each other. Valtteri Bottas looked certain to win, until a tyre burst with two laps to go.",
 "It was Max Verstappen's turn in 2021, when a tyre failed five laps from the end. Hamilton had a chance to take over at the restart, but locked his brakes and went straight on. Sergio Pérez won."
 ]
@@ -619,7 +623,7 @@ const WALKS={
 [
 "The place",
 "Yas Island is largely man-made. Work started in 2006, and the island now covers about 25 square km, with hotels, theme parks and the circuit. It's named after the Bani Yas, a local tribe.",
-"One of its theme parks belongs to Ferrari. The roller coaster there, Formula Rossa, reaches 240 km/h. It was the fastest in the world when it opened in 2010."
+"One of its theme parks belongs to Ferrari. The roller coaster there, Formula Rossa, reaches 240 km/h, so fast that riders are given goggles. It was the fastest in the world when it opened in 2010."
 ],
 [
 "The circuit",
@@ -658,8 +662,9 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"The Las Vegas Strip isn't actually in the city of Las Vegas. It's just outside the limits, in a place called Paradise. In 1950 the mayor tried to bring it into the city, and the casino bosses made sure it didn't happen.",
-"The first big casino resort on the Strip, El Rancho Vegas, opened in 1941. One of the newest sights is the Sphere, a giant round arena. It opened in 2023, a couple of months before the first race here."
+"The Las Vegas Strip isn't actually in the city of Las Vegas. It's just outside the limits, in a place called Paradise. In 1950 the mayor tried to bring it into the city so that he could tax it. The casino owners got Paradise set up as a separate town to stop him.",
+"The first casino resort on the Strip, El Rancho Vegas, opened in 1941, with a neon windmill on top to catch the eye of passing drivers. The windmill was a fake. It hid the air conditioning.",
+"One of the newest sights is the Sphere, a giant round arena. It opened in 2023, a couple of months before the first race here."
 ],
 [
 "The circuit",
@@ -698,12 +703,12 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Maranello is a small town about 16 km south of Modena, where the flat plain meets the hills. The area also makes a lot of Italy's ceramic tiles.",
-"When a Ferrari wins a race, the bells of the parish church are rung."
+"Maranello is a small town about 16 km south of Modena, where the flat plain meets the first hills.",
+"When a Ferrari wins a race, the bells of the parish church are rung. After a win in 2022 the mayor said it was about community, not faith. His only advice was to get outside and join in."
 ],
 [
 "The team",
-"Enzo Ferrari started his racing team in 1929, over a dinner in Bologna. To begin with it entered amateur drivers in races.",
+"Enzo Ferrari started his racing team in November 1929. To begin with it didn't make cars at all. It ran Alfa Romeos for wealthy amateurs who wanted to go racing.",
 "During the Second World War he moved his workshops here from Modena, partly because he was afraid Modena would be bombed. The new factory was laid out a bit like a local farmhouse.",
 "The prancing horse is said to come from the plane of Francesco Baracca, an Italian First World War pilot. Ferrari said Baracca's mother told him it would bring good luck. Some historians doubt it.",
 "One of the factory's best-known buildings is its wind tunnel, designed by the architect Renzo Piano."
@@ -712,7 +717,8 @@ const WALKS={
 "The moments",
 "Ferrari is the only team to have raced in every season of the F1 World Championship.",
 "Its first win came at Silverstone in 1951. José Froilán González beat Juan Manuel Fangio's Alfa Romeo by 51 seconds. Enzo had run Alfa Romeo's racing team before the war, so he was beating his old employers.",
-"Ferrari built its own test track beside the factory in 1972. It's called Fiorano.",
+"Ferrari opened its own test track beside the factory in 1972. It's called Fiorano. It's about 3 km long and shaped like a figure of eight, and it can be soaked with water, so the cars can practise in the wet on a dry day.",
+"Enzo kept a white farmhouse next to it, with a red door and shutters. He watched his F1 cars go round from there until he died in 1988.",
 "There's also a museum in the town, so you can see the cars without having to buy one."
 ]
 ],
@@ -740,20 +746,21 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"In The War of the Worlds, the Martians land just outside Woking and flatten the town. H. G. Wells was living here when he wrote it. There's now a seven-metre steel Martian in the town centre.",
-"Woking has some real firsts too. Britain's first purpose-built crematorium is here, and so is the country's oldest mosque."
+"In The War of the Worlds, the Martians land just outside Woking and flatten the town. H. G. Wells was living here when he wrote it, and rode his bicycle round the area picking out places for them to destroy. The sandpit where they land is real. It's on Horsell Common.",
+"There's now a seven-metre steel Martian in the town centre.",
+"Woking has some real firsts too. Britain's first purpose-built crematorium is here. The first legal cremation in the country took place there in 1885. The country's first purpose-built mosque opened here four years later."
 ],
 [
 "The team",
-"Racing driver Bruce McLaren started the team in 1963. He was killed testing one of his own cars at Goodwood in 1970. The team carried on under his name.",
+"Racing driver Bruce McLaren came from New Zealand. He started the team in 1963, in a rented workshop in New Malden. In 1970 he was killed testing one of his own cars at Goodwood. The team carried on under his name.",
 "The McLaren Technology Centre was designed by Norman Foster, who also did the Gherkin in London. The Queen opened it in 2004.",
 "The lake outside isn't just for show. Its water is used to cool the building and take the heat away from the wind tunnel.",
 "The building stands on the site of an old ostrich farm. The brief to the architects is said to have been \"10% Disney, 90% NASA\", and around 100,000 trees and shrubs were planted around it."
 ],
 [
 "The moments",
-"The team's first Grand Prix win came in Belgium in 1968.",
-"In 1988 its cars won 15 of the 16 races.",
+"The team's first Grand Prix win came in Belgium in 1968, and Bruce McLaren was driving the car himself.",
+"In 1988 Ayrton Senna and Alain Prost won 15 of the 16 races between them.",
 "After some lean years, McLaren won the constructors' title in 2024 and again in 2025. Lando Norris was drivers' champion in 2025.",
 "The building has had a film career as well. It was a spaceport in the Star Wars series Andor, and the headquarters of Brad Pitt's team in the film F1."
 ]
@@ -782,9 +789,9 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Milton Keynes only became a town in 1967. It was planned from scratch on a grid of wide roads about a kilometre apart, with a roundabout at almost every crossing. It officially became a city in 2022.",
-"It's also home to Bletchley Park, where codebreakers read secret enemy messages in the Second World War, and to a famous herd of concrete cows.",
-"One of the machines used at Bletchley was Colossus, an early electronic computer built to help break German messages."
+"Milton Keynes only became a town in 1967. It was planned from scratch on a grid of wide roads, and it has about 130 roundabouts. It officially became a city in 2022.",
+"It's also famous for its concrete cows. A Canadian artist, Liz Leyh, made them in 1978 out of scrap, with help from local schoolchildren.",
+"In the Second World War thousands of people worked in secret here at Bletchley Park, reading enemy messages. One of the machines they used was Colossus, an early electronic computer."
 ],
 [
 "The team",
@@ -795,7 +802,7 @@ const WALKS={
 "The moments",
 "Red Bull put Christian Horner in charge at just 31. The first podium came at Monaco in 2006, when David Coulthard finished third.",
 "The first win came in China in 2009, when Sebastian Vettel finished ahead of his team-mate, Mark Webber.",
-"Vettel then won four titles in a row, from 2010 to 2013. Max Verstappen did the same from 2021 to 2024.",
+"Red Bull has since started building its own engines here. The project began with five people in a small office. The first of its engines raced in 2026, with help from Ford, the company that had sold Red Bull the team.",
 "Red Bull has since started building its own engines here. The first of them raced in 2026, with help from Ford, the company that had sold it the team."
 ]
 ],
@@ -825,11 +832,12 @@ const WALKS={
 "The place",
 "Brackley is a small market town in Northamptonshire that grew rich on wool and lace. Silverstone is not far away.",
 "It nearly had a bigger place in history. In 1215 the rebel barons met King John's men here, before he agreed to Magna Carta at Runnymede.",
+"It was a sporting town early on, too. Richard I allowed knights' tournaments at just five places in England, and Brackley was one of them.",
 "For a long time its market was held on a Sunday. That was changed in 1218."
 ],
 [
 "The team",
-"This team has had a lot of names. A tobacco company bought Tyrrell in 1997 and turned it into BAR, which became Honda, then Brawn, then Mercedes.",
+"This team has had a lot of names. It goes back to Ken Tyrrell, who started out in a shed in Surrey, and whose driver Jackie Stewart was champion in 1971 and 1973. A tobacco company bought Tyrrell and turned it into BAR, based here. BAR became Honda, then Brawn, then Mercedes.",
 "The strangest chapter came after 2008, when Honda pulled out. The team's boss, Ross Brawn, bought it for one pound. Its entry was approved 12 days before the first race.",
 "The cars are built here, but the engines come from another Mercedes factory in Brixworth, also in Northamptonshire."
 ],
@@ -872,14 +880,14 @@ const WALKS={
 "Frank Williams and engineer Patrick Head set the team up in 1977 in an old carpet warehouse in Didcot. By the 1990s they had run out of space, so they moved here in 1996.",
 "The team even took its wind tunnel along, moving it to Grove piece by piece.",
 "The tunnel worked here for almost 30 years before it was switched off for the last time in 2025.",
-"Williams isn't afraid of an odd idea. In the early 1980s it built an F1 car with six wheels. It was banned before it could race."
+"Williams isn't afraid of an odd idea. In the early 1980s it built an F1 car with six wheels, four of them at the back. The big rear tyres of the day caused a lot of drag, and this was a way to use smaller ones. It was banned before it could race.",
+"One of its engineers says that Jacques Laffite, who did most of the testing, loved it and forgot it had six wheels."
 ],
 [
 "The moments",
 "Clay Regazzoni gave Williams its first win, at Silverstone in 1979.",
 "Between 1980 and 1997 the team won nine constructors' titles and seven drivers' titles.",
-"Pastor Maldonado was a surprise winner in Spain in 2012. A few days later the team won a gold medal at the Chelsea Flower Show, for a racing car and pit crew made out of hedge.",
-"After winning the title in 1996, Damon Hill drove his Williams down Main Street at Disneyland Paris. And in 2005 a young Sebastian Vettel had his first go in an F1 car with this team.",
+"Pastor Maldonado was a surprise winner in Spain in 2012. A few days later a garden about the team won gold at the Chelsea Flower Show. It had a full-size F1 car and four pit crew, all made out of hedge. They'd taken three years to grow.",
 "The Williams family sold the team in 2020, but the new owners kept the name."
 ]
 ],
@@ -908,7 +916,7 @@ const WALKS={
 [
 "The place",
 "Faenza has been famous for its painted pottery for hundreds of years. The French and English word \"faience\", for that kind of glazed pottery, comes from the town's name.",
-"There's a big international ceramics museum here. Every June riders from the town's five districts compete in a medieval-style joust."
+"There's a big international ceramics museum here, which includes pieces by Picasso and Matisse. Every June riders from the town's five districts compete in a medieval-style joust."
 ],
 [
 "The team",
@@ -920,9 +928,9 @@ const WALKS={
 [
 "The moments",
 "Webber's debut is still a favourite story. In Melbourne in 2002, at his home race, he finished fifth in a Minardi.",
-"In 2008 a 21-year-old Sebastian Vettel won in the rain at Monza, before the main Red Bull team had ever won a race.",
-"Twelve years later Pierre Gasly won there as well.",
-"Vettel, Max Verstappen, Daniel Ricciardo and Carlos Sainz all drove for this team before moving on to bigger ones.",
+"In 2008 a 21-year-old Sebastian Vettel won in the rain at Monza. He was the youngest winner F1 had ever had, and he'd done it before the main Red Bull team had won a race.",
+"Twelve years later Pierre Gasly won there as well, the first win of his career.",
+"Vettel, Daniel Ricciardo, Carlos Sainz and Max Verstappen all drove for this team before moving on to bigger ones. Verstappen was 17 when he started his first race for it, in 2015.",
 "In 2025 it had another day to remember, when Isack Hadjar finished third in the Netherlands in his first season."
 ]
 ],
@@ -950,7 +958,7 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Kannapolis is a mill town near Charlotte, in North Carolina. It grew up around Cannon Mills, which by 1914 was known as the world's biggest maker of sheets and towels.",
+"Kannapolis is a mill town near Charlotte, in North Carolina. A cotton boss called James Cannon bought the land in 1906 and built the lot: the mill, the houses and the school. Cannon Mills was once the biggest towel maker in the world. It closed in 2003.",
 "This is stock car country. Dale Earnhardt, who won seven NASCAR titles, came from here. There's a bronze statue of him in the middle of town, in jeans and cowboy boots instead of a racing suit."
 ],
 [
@@ -991,7 +999,7 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Hinwil is a village of about 11,000 people in the hills near Zurich. It's an old place. It was first written about in the year 745, and there are Roman remains under the church.",
+"Hinwil is a village of about 11,000 people in the hills near Zurich. It's an old place. The first written record of it is from the year 745.",
 "Today it's an unlikely home for an F1 team, with its own wind tunnel.",
 "It sits on the side of a mountain called the Bachtel."
 ],
@@ -1004,9 +1012,9 @@ const WALKS={
 ],
 [
 "The moments",
-"Sauber was a big name in sports cars before F1. With Mercedes engines, it won Le Mans in 1989.",
-"Its one win in F1 came in Canada in 2008, when it was BMW Sauber. Robert Kubica won.",
-"In 2025, the last season before it became Audi, Nico Hülkenberg finished third at Silverstone."
+"Sauber was a big name in sports cars before F1. With Mercedes engines, its cars finished first and second at Le Mans in 1989. It moved up to F1 in 1993, and finished fifth in its very first race.",
+"Its one win in F1 came in Canada in 2008, when it was BMW Sauber. Robert Kubica won, with his team-mate Nick Heidfeld second. A year earlier Kubica had survived a huge crash at the same track.",
+"In 2025, the last season before it became Audi, Nico Hülkenberg finished third at Silverstone after starting 19th. It was his 239th Grand Prix, and the first time he'd ever finished on the podium."
 ]
 ],
 "talk": "One of F1's longest-running teams started in the cellar of a family house."
@@ -1033,9 +1041,9 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Merano is a spa town in the Alps. It was in Austria until after the First World War, and today about half the people speak German at home and half speak Italian.",
-"Its mild weather made it fashionable in the 1800s. Empress Elisabeth of Austria, known as Sisi, came to stay, and there's a park named after her.",
-"The town has its own Gran Premio, but it's for horses. It's a famous steeplechase, held every September."
+"Merano is a spa town in the Alps. It was in Austria until after the First World War, and both German and Italian are still everyday languages here.",
+"Its mild weather made it fashionable in the 1800s. Empress Elisabeth of Austria, known as Sisi, came in 1870 with two of her daughters, hoping it would do the younger one good. She brought a court of 102 people. There's a park named after her.",
+"The town has its own Gran Premio, but it's for horses. It's a famous steeplechase, first run in 1935 and held every September."
 ],
 [
 "The person",
@@ -1047,10 +1055,10 @@ const WALKS={
 "The moments",
 "The idea for the Haas F1 team was Steiner's. He took it to Gene Haas, who already ran a NASCAR team, and talked him into it.",
 "They finished sixth in their first race in 2016.",
-"Steiner left the team at the end of 2023. By then Drive to Survive had made him one of the best-known people in F1. In 2025 he led a group that bought a MotoGP team."
+"Steiner's time there ended after the 2023 season. By then Drive to Survive had made him one of the best-known people in F1. In 2025 he led a group that bought a MotoGP team."
 ]
 ],
-"talk": "Guenther Steiner grew up in a town where half the people speak German and half speak Italian."
+"talk": "Guenther Steiner grew up in an Italian town where a lot of people speak German at home."
 },
 "Leamington Spa": {
 "figures": [
@@ -1074,7 +1082,7 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"People came to Leamington to drink the water, which was supposed to be good for you. Queen Victoria let the town call itself Royal Leamington Spa in 1838.",
+"People came to Leamington to drink the water, which was supposed to be good for you. When trade began to drop off, the town asked the new Queen, Victoria, for help. In 1838 she let it call itself Royal Leamington Spa.",
 "The world's first lawn tennis club was started here in 1872, a few years before Wimbledon took up the game.",
 "These days the area makes video games. There are so many studios that it's been nicknamed Silicon Spa.",
 "There's a slope down to the river that's known as the Elephant Walk. The story is that circus elephants were washed there. It may not be true. The official record from 1882 only mentions horses and cattle."
@@ -1116,14 +1124,14 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Colchester is said to be Britain's oldest recorded town. It was the first capital of Roman Britain, until Boudica's army destroyed it in about AD 61.",
+"Colchester is said to be Britain's oldest recorded town. It was the first capital of Roman Britain, until Boudica's army destroyed it in about AD 61. It only officially became a city in 2022.",
 "It had racing long before cars. In 2004 archaeologists found a Roman chariot track here, about 450 metres long. It's the only one known in Britain.",
-"The words to Twinkle, Twinkle, Little Star were written here too, by a local writer called Jane Taylor."
+"Jane Taylor, who wrote the words to Twinkle, Twinkle, Little Star, was living here when they came out in 1806. Nobody is sure if she wrote them in her attic room in Colchester or in the family's old home in Suffolk."
 ],
 [
 "The person",
 "Adrian Newey is a vet's son. He went to Repton School at the same time as Jeremy Clarkson, and they were both expelled. In Newey's case it was after he turned the sound up so high at a concert that it cracked the stained glass.",
-"He became the most successful car designer in F1. He's also known for doing a lot of it the old way, with a pencil and a drawing board."
+"He became the most successful car designer in F1, with more than 200 Grand Prix wins. He's also known for doing a lot of it the old way, by hand on a drawing board."
 ],
 [
 "The moments",
@@ -1157,9 +1165,9 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Hasselt is in Flanders, the Dutch-speaking part of Belgium. It's known for jenever, a spirit that's an ancestor of gin. The drink has its own museum here, and a festival every October.",
+"Hasselt is in Flanders, the Dutch-speaking part of Belgium. It's known for jenever, the spirit that gin came from. The drink has its own museum here, and a festival every October. While it's on, one of the town's fountains runs with jenever instead of water.",
 "It also has a Japanese garden that's said to be the largest in Europe.",
-"It once made headlines for its buses. From 1997, the year Max Verstappen was born, until 2013, anyone could ride them for free."
+"It once made headlines for its buses. From July 1997, a few months before Max Verstappen was born, until 2013, anyone could ride them for free."
 ],
 [
 "The driver",
@@ -1198,8 +1206,8 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Bristol has a habit of building things that move. Brunel's great steamship, the SS Great Britain, was built here. The first British Concorde took off from Filton, on the edge of the city, in 1969.",
-"These days the city is known for its hot air balloon fiesta every August, and for Banksy, who is thought to come from here."
+"Bristol has a habit of building things that move. Brunel's great steamship, the SS Great Britain, was launched here in 1843. The first British Concorde took off from Filton, on the edge of the city, in 1969. The last Concorde ever to fly is on show there now.",
+"These days the city is known for making hot air balloons, and for its balloon fiesta every August. It's also known for Banksy, who is thought to come from here and whose work is still on some of its walls."
 ],
 [
 "The driver",
@@ -1238,9 +1246,9 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Stevenage was Britain's first new town, chosen in 1946. Not everyone was pleased. When the minister, Lewis Silkin, came to visit, locals changed the station signs to \"Silkingrad\".",
-"It isn't all new, though. Beside one of the main roads is a row of six grassy mounds, burial places from Roman times.",
-"Its town centre was the first in Britain built just for people on foot. Today the town builds spacecraft, including a rover designed to drive on Mars."
+"Stevenage was Britain's first new town, chosen in 1946. Not everyone was pleased. The minister in charge was called Lewis Silkin, so protesters nicknamed the place \"Silkingrad\".",
+"It isn't all new, though. Beside one of the main roads is a row of six grassy mounds. They're Roman burial places, about 1,900 years old.",
+"Its town centre was the first in Britain built just for people on foot. Today the town builds spacecraft. A rover designed to look for signs of life on Mars was put together here."
 ],
 [
 "The driver",
@@ -1280,8 +1288,8 @@ const WALKS={
 [
 "The place",
 "Bologna has three nicknames: the learned, the fat and the red. It has a university that dates from 1088, some of the best food in Italy, and plenty of red roofs.",
-"You can walk round most of the centre in the rain without an umbrella. About 38 km of its pavements are covered by arches, which are now a World Heritage Site.",
-"This is where ragù comes from. Just don't ask for it with spaghetti, because here it's served with tagliatelle."
+"You can walk round most of the centre in the rain without an umbrella. About 40 km of its pavements are covered by arches, which are now a World Heritage Site.",
+"This is where ragù comes from. Just don't ask for it with spaghetti, because here it's served with tagliatelle. The city takes that seriously. A golden strip of tagliatelle was made in 1972 to set the proper size: 8 mm wide when cooked."
 ],
 [
 "The driver",
@@ -1334,9 +1342,9 @@ const WALKS={
 [
 "The moments",
 "In 1984 Niki Lauda became the only Austrian to win his home Grand Prix. It was his tenth try. The first corner is now named after him.",
-"In 1977 Alan Jones won here and the organisers didn't have the Australian anthem ready, so the band played Happy Birthday.",
+"In 1977 Alan Jones won here. It was his first win, and the organisers didn't have the Australian anthem ready. Jones says that a drunk with a trumpet played Happy Birthday instead.",
 "In 2002 Ferrari told Rubens Barrichello to let Michael Schumacher past on the way to the line. Schumacher put him on the top step of the podium, and Ferrari was fined for it.",
-"In 1987 Stefan Johansson hit a deer in practice, at more than 240 km/h."
+"In 1987 Stefan Johansson hit a deer in practice, at very high speed. He hurt his ribs, but still raced."
 ]
 ],
 "talk": "When Alan Jones won in Austria in 1977, they played Happy Birthday instead of the Australian anthem."
@@ -1363,20 +1371,21 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"The Hungaroring is in a valley about 20 km outside Budapest. The area is known as Three Springs Valley.",
-"Hungary had held a Grand Prix long before this one. In 1936 the great Tazio Nuvolari won a race through a park in Budapest."
+"The Hungaroring is about 20 km outside Budapest. It sits in a natural bowl in the hills, so the ground slopes up around the track like a stadium.",
+"Hungary had held a Grand Prix long before this one. In 1936 the great Tazio Nuvolari won a race through a park in Budapest, in an Alfa Romeo."
 ],
 [
 "The circuit",
 "In the 1980s F1's boss, Bernie Ecclestone, wanted a race in Moscow. When that got stuck, a friend suggested Hungary instead.",
 "The first idea was a street race in Budapest, a bit like Monaco. The government decided to build a new track, and it was ready in about eight months.",
-"Workers found a spring right where the track was meant to go. They had to put in a detour, and it took until 1989 to straighten it out.",
+"Workers found an underground spring right where the track was meant to go. They had to put in a detour of slow bends, and it took until 1989 to get rid of it.",
 "The lap is narrow and twisty, so it's hard to overtake. That's why it's called Monaco without the barriers."
 ],
 [
 "The moments",
 "The first race, in 1986, was the first in the F1 World Championship to be held behind the Iron Curtain. Nearly 200,000 people came, many from other Eastern Bloc countries. Nelson Piquet won it after one of the most famous overtakes in F1, on Ayrton Senna.",
-"In 1997 Damon Hill nearly won in an Arrows. He was more than half a minute ahead when it broke with three laps left, and he finished second.",
+"In 1989 Nigel Mansell started 12th and won, passing Senna on the way.",
+"In 1997 Damon Hill nearly won in an Arrows, one of the slower teams. He was 34 seconds ahead when it broke with three laps left, and he finished second.",
 "It's a good place for a first win. Hill, Fernando Alonso, Jenson Button, Esteban Ocon and Oscar Piastri all got theirs here."
 ]
 ],
@@ -1410,7 +1419,8 @@ const WALKS={
 [
 "The circuit",
 "Building began in 1989, and the track opened in September 1991. F1 turned up about two weeks later.",
-"F1 teams know it better than almost anywhere, because they've done so much testing here. Some people say that's why the races can be a bit quiet.",
+"F1 teams know it better than almost anywhere, because they've done so much testing here. There are long straights, all kinds of corners, and it doesn't rain much. Some people say that's why the races can be a bit quiet.",
+"Pedro de la Rosa, a Spanish driver who tested here for years, says it was designed with motorbikes in mind. That's why so many of the corners are long and sweeping.",
 "The wind is the tricky part. It can change direction during the day, which makes it hard to get the car just right.",
 "A slow chicane was added before the last corner in 2007. F1 stopped using it in 2023."
 ],
@@ -1447,7 +1457,7 @@ const WALKS={
 [
 "The place",
 "The circuit is on the edge of Austin, the capital of Texas. Everyone calls it COTA.",
-"One of its main backers, Red McCombs, wanted to call it Speed City. The first corner has since been named Big Red after him.",
+"The first corner is called Big Red, after Red McCombs. He was a Texan car dealer who had owned the San Antonio Spurs basketball team, and he was one of the first people to put big money into the track.",
 "It's a music venue as well. There's an open-air theatre here that holds about 14,000 people."
 ],
 [
@@ -1455,7 +1465,7 @@ const WALKS={
 "This was the first track in the United States built specially for F1. The idea came from Tavo Hellmund, a promoter, who worked on the layout with the motorbike racer Kevin Schwantz.",
 "The drivers climb a steep hill to the first corner, and they can't see the inside of it until they're nearly there.",
 "After that it's a sort of greatest hits. The fast left and right bends are based on Silverstone, and a slower section is based on the stadium at Hockenheim. There are bits that nod to Istanbul and Interlagos too.",
-"There's also a viewing tower, 77 metres tall. It has 419 stairs."
+"There's also a viewing tower, about 77 metres tall, with a spiral of more than 400 steps. Part of the floor at the top is glass, so you can look straight down."
 ],
 [
 "The moments",
@@ -1464,7 +1474,7 @@ const WALKS={
 "The crowds have been huge. About 440,000 people came over three days in 2022."
 ]
 ],
-"talk": "The track in Austin was nearly called Speed City."
+"talk": "The tower at the Austin track has a glass floor, so you can look straight down 70 metres."
 },
 "the Autódromo Hermanos Rodríguez": {
 "figures": [
@@ -1489,7 +1499,7 @@ const WALKS={
 [
 "The place",
 "This is the highest track in F1, at more than 2,200 metres. The air is so thin that wings don't grip as well and cars struggle to stay cool.",
-"It's in a big public sports park in Mexico City that was used for the 1968 Olympics."
+"It's in a big public sports park in Mexico City. During the 1968 Olympics the park held the cycling, basketball, fencing and some of the hockey."
 ],
 [
 "The circuit",
@@ -1500,7 +1510,7 @@ const WALKS={
 [
 "The moments",
 "In 1970 so many people came that they sat right at the edge of the track. The start was more than an hour late, and Jackie Stewart hit a dog. F1 dropped the race after that.",
-"In 1990 Alain Prost started 13th and won. Behind him, Nigel Mansell went round the outside of Gerhard Berger at the Peraltada to take second.",
+"In 1990 Alain Prost started 13th and won, passing Ayrton Senna with nine laps to go. Behind him, Nigel Mansell went round the outside of Gerhard Berger at the Peraltada to take second. There was only a lap and a bit left.",
 "John Surtees, Graham Hill and Lewis Hamilton all became champion here. So did Kimi Antonelli, in 2026."
 ]
 ],
@@ -1529,13 +1539,13 @@ const WALKS={
 [
 "The place",
 "The track goes round the Hard Rock Stadium, home of the Miami Dolphins American football team. It isn't actually in the city of Miami. It's in Miami Gardens, to the north.",
-"The stadium is a busy place. It has hosted six Super Bowls, a big tennis tournament and matches at the 2026 World Cup."
+"The stadium is a busy place. It has hosted six Super Bowls, a big tennis tournament and seven matches at the 2026 World Cup."
 ],
 [
 "The circuit",
 "F1 first wanted to race downtown, beside the water, with the cars crossing a bridge to the port. People living nearby objected, and the plan was dropped.",
 "Moving to the stadium didn't please everyone either. Some residents of Miami Gardens went to court over it.",
-"The designers looked at as many as 75 different layouts and tested 36 of them on a computer. Much of what you see is put up a few weeks before the race and taken away afterwards.",
+"Much of the track is laid across the stadium's car parks. The stands and barriers go up a few weeks before the race and are taken away afterwards.",
 "Then there's the marina. The yachts are real, but the water is a picture, printed and stuck on top of a flat base."
 ],
 [
@@ -1574,15 +1584,15 @@ const WALKS={
 ],
 [
 "The circuit",
-"This was the first place in the Middle East to hold an F1 race. It took less than two years to build, with more than 3,000 people working on it at the busiest times.",
-"It wasn't quite finished in time. The organisers asked if they could cancel the first race, but Bernie Ecclestone said no.",
+"This was the first place in the Middle East to hold an F1 race. It was built in less than two years.",
+"The first corner is named after Michael Schumacher. He started on pole for the first race here, in 2004, and won it.",
 "The track surface has come a long way. The stone in it was dug out of a quarry in Shropshire.",
 "Since 2014 the race has been run in the evening, under floodlights."
 ],
 [
 "The moments",
 "The first night race, in 2014, was a fight between Lewis Hamilton and his Mercedes team-mate Nico Rosberg. Hamilton won it.",
-"In 2020 Romain Grosjean's car hit a barrier and burst into flames. He was in the fire for about 28 seconds, and climbed out by himself with burns to his hands. He said he wouldn't have been here to talk about it without the halo, the bar over the cockpit.",
+"In 2020 Romain Grosjean's car hit a barrier, broke in two and burst into flames. He was in the fire for about 28 seconds, and climbed out by himself with burns to his hands. He said he wouldn't have been here to talk about it without the halo, the bar over the cockpit.",
 "A week later they raced on a shorter version of the track, where a lap took less than a minute. Sergio Pérez was last at the end of the first lap, and he won."
 ]
 ],
@@ -1622,10 +1632,10 @@ const WALKS={
 ],
 [
 "The moments",
-"That first race was chaos. It was stopped twice, and Max Verstappen slowed in front of Lewis Hamilton, who ran into the back of him.",
+"That first race was chaos. It was stopped twice. Then Max Verstappen was told to give the lead back to Lewis Hamilton. When he slowed down to do it, Hamilton ran into the back of him.",
 "Hamilton still won. The two of them left Jeddah exactly level on points, with one race to go.",
-"In 2022 a missile hit an oil depot about 16 km away during practice. The drivers talked for hours about whether to carry on. In the end they raced.",
-"In 2024 Ferrari's Carlos Sainz had appendicitis. Oliver Bearman, a Formula 2 driver, was called in to replace him, and finished seventh in his first Grand Prix."
+"In 2022 a missile hit an oil depot a few miles away during practice, and the smoke could be seen from the track. The drivers and team bosses talked for hours that night about whether to carry on. In the end they raced.",
+"In 2024 Ferrari's Carlos Sainz had appendicitis. Oliver Bearman, an 18-year-old from Formula 2, was called in to replace him with a day's notice, and finished seventh in his first Grand Prix."
 ]
 ],
 "talk": "After the first race in Jeddah in 2021, Hamilton and Verstappen were exactly level on points with one race left."
@@ -1658,15 +1668,15 @@ const WALKS={
 [
 "The circuit",
 "This track was made for motorbikes. About 1,000 workers built it in roughly a year, in time for a motorcycle Grand Prix in 2004.",
-"Floodlights were added in 2007. At the time it was the biggest permanent lighting job at any sports venue in the world. The next year it held MotoGP's first night race.",
-"F1 didn't come until 2021, in one of the last races of the season. The circuit was done up before the cars returned in 2023, with room for 52,000 people instead of 8,000.",
-"It's hard on tyres. In 2023 drivers weren't allowed to do more than 18 laps on a set."
+"Then came the lights. It took 175 days to put up more than 1,000 of them, ready for MotoGP's first night race in 2008. Casey Stoner won it on a Ducati.",
+"F1 didn't come until 2021, in one of the last races of the season. The pits and paddock were rebuilt before the cars returned in 2023.",
+"It's hard on tyres. In 2023 they were being damaged by the kerbs, so drivers weren't allowed to do more than 18 laps on a set. That meant at least three pit stops."
 ],
 [
 "The moments",
 "Lewis Hamilton won the first F1 race here. Max Verstappen then won the next three.",
 "In 2023 Verstappen won his third title on the Saturday, in the short sprint race. The sprint itself was won by Oscar Piastri, in his first season.",
-"The next day was brutally hot. Esteban Ocon was sick in his car, Lance Stroll said he was passing out in the car, and Logan Sargeant had to stop."
+"The next day was brutally hot. Esteban Ocon was sick in his helmet, Logan Sargeant felt so ill that he had to stop, and Lance Stroll and Alex Albon went to the medical centre afterwards."
 ]
 ],
 "talk": "The grass around the track in Qatar is fake. It's there to help keep the sand off."
@@ -1693,7 +1703,7 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"The circuit is in Jiading, on the north-west side of Shanghai. It was built on marshland that had been used for growing rice, and it took about 40,000 stone pillars to keep it steady.",
+"The circuit is in Jiading, on the north-west side of Shanghai. It was built on marshland that had been used for growing rice. The Mercedes team says it took about 40,000 stone pillars to keep it steady.",
 "The team buildings stand in a lake. They're laid out to look like the Yu Garden, a famous garden in the old city that dates from the 1500s."
 ],
 [
@@ -1706,8 +1716,9 @@ const WALKS={
 "The moments",
 "Rubens Barrichello won the first race for Ferrari in 2004. Michael Schumacher's fastest lap that day was still the race lap record more than 20 years later.",
 "In 2007 Lewis Hamilton arrived leading the championship in his very first season. His tyres were worn right through, and he slid into the gravel on his way into the pits. He was stuck, and he lost the title that year.",
-"In 2019 this was the 1,000th race in the F1 World Championship. Hamilton won it.",
-"In 2026 Kimi Antonelli won his first Grand Prix here, from pole position."
+"Two big teams started something here. Red Bull's first win came in 2009, with Sebastian Vettel. Then in 2012 Nico Rosberg gave Mercedes their first win since coming back to F1 as a full team.",
+"The 2019 race was the 1,000th in the F1 World Championship. Hamilton won it.",
+"In 2026 Kimi Antonelli won his first Grand Prix here, from pole position. He was 19, and only one driver had ever won at a younger age."
 ]
 ],
 "talk": "From above, Shanghai's track is shaped like the first character in the city's name."
@@ -1740,8 +1751,8 @@ const WALKS={
 [
 "The circuit",
 "Part of the lap uses ordinary roads, and part was built specially. The two halves are on opposite sides of a motorway, so the track has to go underneath it.",
-"The corner everyone talks about is La Monumental. It's a huge banked curve about 550 metres long, and it's named after a famous bullring. About 45,000 people can watch from around it.",
-"Another corner is called Bunker, because there are bunkers from the Spanish Civil War close by."
+"The corner everyone talks about is La Monumental. It's a huge banked curve about 550 metres long, shaped like half a bullring. About 45,000 people can watch from around it.",
+"Another corner is called El Búnker, because there are old fortifications from the Spanish Civil War right beside it. A few of the others are named after the parts of Madrid they run past."
 ],
 [
 "The moments",
@@ -1776,7 +1787,7 @@ const WALKS={
 [
 "The place",
 "Imola is a town in northern Italy, in the same region as Ferrari. A river, the Santerno, runs right beside the track.",
-"Enzo Ferrari visited when it was being planned, and liked it. He called it \"a little Nürburgring\"."
+"Enzo Ferrari is said to have called it \"a little Nürburgring\" when he came to see it being planned."
 ],
 [
 "The circuit",
@@ -1787,10 +1798,10 @@ const WALKS={
 ],
 [
 "The moments",
-"In 1989 Gerhard Berger's Ferrari crashed at about 300 km/h and caught fire. He missed only one race.",
+"In 1989 Gerhard Berger's Ferrari went off at about 290 km/h and burst into flames. He had burns and broken ribs, but he missed only one race.",
 "The saddest weekend was in 1994. Roland Ratzenberger was killed in qualifying, and Ayrton Senna the next day. Parts of the track were rebuilt afterwards to slow the cars down.",
-"In 2005 Fernando Alonso and Michael Schumacher fought a famous duel here.",
-"The 2023 race was called off because of floods in the region."
+"In 2005 Fernando Alonso had Michael Schumacher right behind him lap after lap. Schumacher couldn't find a way past, and Alonso won. He went on to be champion that year.",
+"The odd things happen here too. In 2001 Kimi Räikkönen's steering wheel came off during the race. And in 2023 there was no race at all, because of floods in the region."
 ]
 ],
 "talk": "Imola's race was named after San Marino, which is a different country."
@@ -1818,18 +1829,18 @@ const WALKS={
 [
 "The place",
 "The Nürburgring is in the Eifel hills in western Germany. It was built below a castle that's more than 800 years old, and that's where the name comes from.",
-"It was built partly to show off German cars and drivers."
+"Work started in 1925, and at times as many as 3,000 people were building it. It was meant partly to show off German cars and drivers."
 ],
 [
 "The circuit",
 "There are really two tracks. The old one, the Nordschleife, is nearly 21 km long and has more than 150 corners. The modern one was finished in 1984, and it's where F1 raced after that.",
-"You can drive the old one yourself. It has been open to the public since 1927, in ordinary road cars. You're not allowed to race, though, or to time your lap.",
-"People who crash and need a tow are said to have joined the Bongard Club."
+"You can drive the old one yourself, in an ordinary road car. The public have been allowed on it since 1927. You're not supposed to race, or to time your lap.",
+"It pays to be careful. If you crash, you can be charged for the tow and for mending the barrier, and it can cost a fortune."
 ],
 [
 "The moments",
 "Jackie Stewart won here in 1968 in rain and thick fog, by more than four minutes, with a broken bone in his wrist. He gave the place its nickname, the Green Hell.",
-"In 1976 Niki Lauda crashed and was badly burned. Other drivers helped to save him. F1 never raced on the old track again.",
+"In 1975 Niki Lauda got round the old track in under seven minutes in his Ferrari. A year later he crashed there and was badly burned. Other drivers helped to save him. F1 never raced on the old track again.",
 "F1's last visit was in 2020, for a one-off called the Eifel Grand Prix. Lewis Hamilton won it, and matched Michael Schumacher's record of 91 wins. Schumacher's son, Mick, gave him one of his father's helmets."
 ]
 ],
@@ -1857,22 +1868,21 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Hockenheim is a small town in the south-west of Germany. The track was the idea of a young timekeeper called Ernst Christ, and it was approved on Christmas Day in 1931.",
-"It's a big concert venue as well. Michael Jackson, Tina Turner, Pink Floyd and Ed Sheeran have all played here."
+"Hockenheim is a small town in the south-west of Germany. The track was the idea of a young timekeeper called Ernst Christ. He talked the mayor into it, and the council said yes on Christmas Day in 1931."
 ],
 [
 "The circuit",
-"For years the cars blasted through a forest on four long straights, then arrived in a stadium full of people. It was hard to set up a car that was good at both.",
-"In 2002 the forest part was cut out. Trees were planted over the old track, so there's no going back.",
+"For years the cars blasted through a forest at up to 345 km/h, flat out for 20 seconds at a time, then arrived in a stadium full of people. It was hard to set up a car that was good at both.",
+"In 2002 the forest part was cut out. The old track was dug up and planted with trees, so there's no going back. All that's left is a line through the wood.",
 "The stadium was designed by John Hugenholtz, the man behind Suzuka."
 ],
 [
 "The moments",
 "Jim Clark, one of the greatest drivers of all, was killed here in a Formula 2 race in 1968. There's a memorial to him.",
 "In 1986 Alain Prost ran out of fuel near the end, so he got out and pushed. He was still given sixth place.",
-"In 2000 Rubens Barrichello started 18th and won for the first time in his career. A man had broken in through the forest during the race, and the safety car had to come out.",
-"In 2018 Sebastian Vettel was leading his home race when it rained, and he slid into the barriers. A year later he started last and finished second.",
-"That 2019 race was wild. Mercedes was celebrating 125 years in motorsport, but one of Lewis Hamilton's pit stops took 50 seconds. Max Verstappen won."
+"In 2000 Rubens Barrichello started 18th and won for the first time in his career. It poured with rain in the stadium while the forest stayed dry. A spectator had also got onto the track during the race, and the safety car had to come out.",
+"In 2018 Sebastian Vettel was leading his home race when it rained, and he slid into the barriers. Lewis Hamilton won from 14th. A year later Vettel started last and finished second.",
+"That 2019 race was wild. Mercedes was celebrating 125 years in motorsport, with the team dressed up in old-fashioned clothes. Then almost everything went wrong for them in the rain, and Max Verstappen won."
 ]
 ],
 "talk": "Trees now grow where F1 cars used to race flat out at Hockenheim."
@@ -1899,13 +1909,13 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"This circuit is on a high, flat plateau in the south of France, not far from Marseille. It's named after the man who paid for it. Paul Ricard made his fortune from pastis, the aniseed drink.",
-"It even has its own runway, for people who arrive by private jet."
+"This circuit is on a high, flat plateau in the south of France, not far from Marseille. It's named after the man who paid for it. Paul Ricard made his fortune from pastis, the aniseed drink. He wasn't allowed to advertise it in France, so he put his money into sport instead.",
+"He'd already built an airfield next door. It's still there, and people arrive by private plane."
 ],
 [
 "The circuit",
 "You'd know it from the stripes. The blue and red areas beside the track are there instead of gravel. The blue part slows a car down. The red part is rougher and grips even more, but it ruins the tyres.",
-"The track can be laid out in 247 different ways. That, and the mild winters, made it a favourite place for testing.",
+"The track can be laid out in more than 150 different ways. That, and the mild winters, made it a favourite place for testing.",
 "The long back straight is called the Mistral. It used to be about 1.8 km long.",
 "Bernie Ecclestone's company bought the circuit in 1999."
 ],
@@ -1942,7 +1952,7 @@ const WALKS={
 [
 "The place",
 "Sepang is near Kuala Lumpur, the capital of Malaysia. The weather can go from furnace hot to a tropical storm.",
-"Two of the corners have local nicknames, the Langkawi Curve and the Genting Curve."
+"The track was built among palm oil plantations, and the roofs of the main stand are shaped like palm leaves. There's wildlife too. One F1 writer had to swerve round a king cobra on a road near the circuit."
 ],
 [
 "The circuit",
@@ -1954,8 +1964,9 @@ const WALKS={
 "At the first race, in 1999, Michael Schumacher was back after breaking his leg less than 100 days before. He took pole, then let his team-mate Eddie Irvine win.",
 "Kimi Räikkönen won his first Grand Prix here, in 2003.",
 "In 2009 it rained so hard that the race was stopped after 31 laps and never restarted. Only half points were given, and Jenson Button won.",
-"In 2013 Red Bull told Sebastian Vettel to stay behind his team-mate, Mark Webber. He overtook him anyway, and won.",
-"F1 left in 2017. Then in 2026 the Bahrain Grand Prix couldn't be held in Bahrain, so it was moved here. Max Verstappen won it."
+"In 2013 Red Bull told Sebastian Vettel to stay behind his team-mate, Mark Webber. He overtook him anyway, and won. It left the two of them on bad terms.",
+"In 2015 Max Verstappen finished seventh here and scored his first points in F1. He was 17.",
+"F1 left in 2017, when Verstappen won the last race. Then in 2026 the Bahrain Grand Prix couldn't be held in Bahrain, so it was moved here. Verstappen won that one too."
 ]
 ],
 "talk": "The 2026 Bahrain Grand Prix was held in Malaysia."
@@ -1987,13 +1998,13 @@ const WALKS={
 ],
 [
 "The circuit",
-"It was a long wait for a race in Russia. There had been Grands Prix in St Petersburg in 1913 and 1914, and a plan for one in the Soviet Union in 1983 came to nothing.",
+"It was a long wait for a race in Russia. There had been Grands Prix in St Petersburg in 1913 and 1914, and then nothing for 100 years. Bernie Ecclestone tried to take F1 to Moscow in the 1980s, but it never happened.",
 "The track was 5.8 km long, with 18 corners. The best known was Turn 3, a long left-hander that curved round and round and was very hard on the tyres."
 ],
 [
 "The moments",
-"Mercedes won here every single time. Lewis Hamilton won five of the eight races, Valtteri Bottas two and Nico Rosberg one.",
-"In 2021 Lando Norris was leading and close to his first win when it started to rain. He stayed out on dry tyres and slid off. Hamilton went past, and became the first driver to win 100 Grands Prix.",
+"Mercedes won here every single time. Lewis Hamilton won five of the eight races, Valtteri Bottas two and Nico Rosberg one. Mercedes had won both of the old races in St Petersburg as well.",
+"In 2021 Lando Norris was leading and close to his first win when it started to rain. He stayed out on dry tyres, slid off, and finished seventh. Hamilton went past, and became the first driver to win 100 Grands Prix.",
 "That was the last race. When Russia invaded Ukraine in February 2022, F1 cancelled the event, and then ended the contract.",
 "The big track has since been taken apart. A much shorter one is still used, under a new name."
 ]
@@ -2023,7 +2034,7 @@ const WALKS={
 [
 "The place",
 "Mugello is in a green valley in Tuscany. It belongs to Ferrari, which bought it in 1988 and uses it for testing.",
-"People were racing around here long before there was a circuit. The name goes back to 1914, when it was used for a lap of about 60 km on ordinary country roads."
+"People were racing around here long before there was a circuit. The name goes back to 1914, when it was used for a lap of about 60 km on ordinary country roads. One of the drivers was a young Enzo Ferrari."
 ],
 [
 "The circuit",
@@ -2064,23 +2075,23 @@ const WALKS={
 [
 "The place",
 "Portimão is on the Algarve, the southern coast of Portugal. The circuit is up in the hills.",
-"If you've seen the first episode of The Grand Tour, you've seen this track. Part of it was filmed here."
+"F1 teams found it early on. McLaren and Honda came to test in December 2008, soon after it opened, and Toyota followed early the next year."
 ],
 [
 "The circuit",
 "It's known as the rollercoaster. The track climbs and drops all the way round, and people have compared it to the old Nürburgring and Spa.",
-"It was built in about eight months in 2008, and cost 195 million euros. The first big event was the last round of that year's World Superbikes.",
+"It was built in just seven months in 2008, and cost 195 million euros. The first big event was the last round of that year's World Superbikes.",
 "One corner is named after Craig Jones, a motorbike racer who was killed at Brands Hatch that year. There's a statue of him too."
 ],
 [
 "The moments",
-"F1 teams tested here soon after it opened, but there was no race. Then in 2020 Covid meant that other races were cancelled, and F1 needed somewhere to go.",
+"For years the teams only came to test, and there was no race. Then in 2020 Covid meant that other races were cancelled, and F1 needed somewhere to go.",
 "It was the first Portuguese Grand Prix for 24 years. Lewis Hamilton won it by 25 seconds. It was his 92nd win, which took him past Michael Schumacher's record.",
 "He won again the next year, in front of empty stands.",
 "In 2025 F1 announced that it was coming back, for 2027 and 2028."
 ]
 ],
-"talk": "The track in Portimão was built in about eight months, and it's nicknamed the rollercoaster."
+"talk": "The track in Portimão was built in just seven months, and it's nicknamed the rollercoaster."
 },
 "King's Lynn": {
 "figures": [
@@ -2106,13 +2117,14 @@ const WALKS={
 "The place",
 "King's Lynn is an old port in Norfolk. In the 1300s it was one of the most important in England, trading with a powerful group of German merchants called the Hanseatic League. Two of their warehouses are still standing.",
 "It used to be Bishop's Lynn. Henry VIII took it from the Church, and the name was changed.",
-"Captain George Vancouver was born here too. The city in Canada is named after him."
+"Captain George Vancouver was born here too, in 1757. He was a teenager when he first went to sea with Captain Cook. The city in Canada is named after him."
 ],
 [
 "The driver",
 "George Russell grew up near here, around Wisbech. He was seven when he started in karts, following his older brother, Benjy. He still races with Benjy's kart number, 63.",
-"His father used to tell him he was slower than he really was, to make him try harder. He later sold his business to pay for the racing.",
-"When Russell wanted to join Mercedes, he turned up with a PowerPoint presentation about why they should sign him. It worked."
+"At practice his father timed him with a stopwatch, and added a bit on. George thought he was slow, and couldn't understand why he kept winning. He didn't find out for about five years.",
+"When Russell wanted to join Mercedes he was 16. He turned up at the factory in a suit and tie, with a PowerPoint presentation about why they should sign him. It worked.",
+"He then won both of the junior championships below F1, GP3 and F2, each at the first attempt."
 ],
 [
 "The moments",
@@ -2145,24 +2157,24 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Magny-Cours is a village near Nevers, in central France.",
-"It was known for its racing school before F1 arrived. In the 1990s one of the French F1 teams, Ligier, was based at the circuit."
+"Magny-Cours is a village near Nevers, in central France. The track began in 1960, when a man called Jean Bernigaud built it on land attached to his farm.",
+"A racing school opened there three years later, and it turned out to be a very good one. François Cevert, Patrick Depailler and Jacques Laffite all learned there before they got to F1."
 ],
 [
 "The circuit",
-"The track opened in 1960. When it was done up for F1, many of the corners were based on ones from other circuits.",
-"They're named after them as well. So you can drive through Estoril, Adelaide, Nürburgring and Imola without leaving France.",
+"In the late 1980s the local council bought the track and rebuilt it for F1. President Mitterrand, who used to run the council himself, was right behind the idea. The Ligier F1 team moved in next door.",
+"Many of the new corners were copied from other circuits, and they're named after them as well. So you can drive through Estoril, Adelaide, Nürburgring and Imola without leaving France.",
 "The French Grand Prix was held here every year from 1991 to 2008."
 ],
 [
 "The moments",
-"Michael Schumacher loved it. He won here eight times.",
-"In 2002 he won the title here with six races still to go, which was a record then. It was his fifth, the same number as Juan Manuel Fangio. Kimi Räikkönen had been leading, until he slid on some oil with five laps left.",
-"In 2004 Schumacher won by making four pit stops.",
-"In 1999 there was a downpour, and the race had to be stopped and restarted. Heinz-Harald Frentzen won in a Jordan, after making only one stop."
+"Michael Schumacher loved it. He won here eight times. In 2004 he did it with four pit stops.",
+"In 2002 he won the title here with six races still to go. It was his fifth, the same number as Juan Manuel Fangio. Kimi Räikkönen had been on his way to his first win, until he slid on some oil a few laps from the end.",
+"The best story is from 1999. Heinz-Harald Frentzen had crashed in Canada two races before, and he was still limping. In the pouring rain Jordan filled his car to the brim at his only stop. The leaders had to come in again for fuel, and he didn't.",
+"He won by 11 seconds. A scan afterwards showed he'd done it with a broken leg."
 ]
 ],
-"talk": "At Magny-Cours you can drive through Estoril, Adelaide and Imola in one lap, because the corners are named after them."
+"talk": "Heinz-Harald Frentzen won the 1999 French Grand Prix with a broken leg, and only found out afterwards."
 },
 "Indianapolis": {
 "figures": [
@@ -2191,15 +2203,17 @@ const WALKS={
 ],
 [
 "The circuit",
-"The surface was once made of 3.2 million bricks, so it's nicknamed the Brickyard. They were covered over in 1961, all but a strip about a metre wide at the finish line.",
-"There's a golf course too, and four of the holes are inside the track.",
+"The first car races came that August, and they went badly. There were several fatal accidents. So the owners started again and laid 3.2 million bricks.",
+"That's why it's nicknamed the Brickyard. The bricks were covered over in 1961, all but a strip about a metre wide at the finish line.",
+"There's even a golf course, and part of it is inside the track.",
 "The Indy 500 counted towards the F1 World Championship from 1950 to 1960. From 2000 to 2007 F1 had its own race here."
 ],
 [
 "The moments",
-"The first winner of the Indy 500, Ray Harroun in 1911, had fitted a mirror to see behind him. It was the first one used on a car.",
-"The strangest day was in 2005. The Michelin tyres weren't safe through one of the fast corners, so 14 cars pulled into the pits before the start. Only six raced. Fans threw bottles, and thousands asked for their money back.",
-"In 2007 a 19-year-old called Sebastian Vettel had his first Grand Prix here, as a stand-in. He finished eighth and scored a point. Lewis Hamilton won."
+"The first winner of the Indy 500, Ray Harroun in 1911, had fitted a mirror to see behind him. It's said to be the first one ever used on a car.",
+"The strangest day was in 2005. Ralf Schumacher had crashed in practice at the fast banked corner, and Michelin found its tyres weren't safe there. After the formation lap, all 14 cars on Michelins drove into the pits and stopped.",
+"Only six raced. The crowd booed and threw things on the track. Michael Schumacher won, and Tiago Monteiro finished third for Jordan.",
+"In 2007 a 19-year-old called Sebastian Vettel had his first Grand Prix here, because Robert Kubica had been hurt in a crash in Canada. He finished eighth, and became the youngest driver to score a point at the time. A bar in town still wouldn't let him in, because he was under 21."
 ]
 ],
 "talk": "The first event at Indianapolis was a balloon race."
@@ -2226,25 +2240,25 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"The circuit is close to Mount Fuji, Japan's highest mountain.",
+"The circuit is in the foothills of Mount Fuji, Japan's highest mountain. It's a lovely setting, but fog and rain come down off the mountain, and they've caused trouble at several races.",
 "It was the finish for the cycling road races at the Tokyo Olympics, held in 2021."
 ],
 [
 "The circuit",
-"The plan was to build an American-style oval. Stirling Moss came to look at the site in 1964 and called the idea nonsense on that sort of ground.",
-"They'd already designed one steep banked corner, though, and kept it. It caused a lot of bad accidents, and most of it was knocked down in 2003.",
-"What's left from those days is the straight. It's about 1.5 km long, one of the longest at any circuit.",
-"Toyota has owned most of it since 2000. If you ever played the arcade game Pole Position, this was the track."
+"The plan was to build an American-style oval, like Daytona. Stirling Moss came to look at the site while it was being built, and said an oval made no sense on such hilly ground. The money was running short too, so it became a normal circuit.",
+"They kept one steep banked corner, though, at the end of a very long straight. There were some bad accidents there. After two drivers were killed in 1974, the banking was never raced on again. A small piece of it is still there, behind a fence.",
+"The straight is still there too. It's about 1.5 km long, one of the longest at any circuit.",
+"Toyota took over in 2000 and had the whole place rebuilt."
 ],
 [
 "The moments",
-"F1's first race here, in 1976, decided the title between James Hunt and Niki Lauda. It was pouring. Lauda, who had nearly died in a crash that summer, stopped after two laps. He said his life was worth more than a title.",
-"Hunt finished third, and won the championship by one point.",
-"A year later Gilles Villeneuve's car flew off the track and killed two people. F1 didn't come back for 30 years.",
-"Lewis Hamilton won when it did, in 2007. Fernando Alonso won in 2008."
+"F1's first race here, in 1976, decided the title between James Hunt and Niki Lauda. It was pouring. Lauda, who had nearly died in a crash that summer, pulled in almost straight away. He said his life was worth more than a title.",
+"Hunt needed to finish third. Near the end he had to stop for tyres and dropped to fifth. He passed two cars with a couple of laps left, finished third, and won the championship by one point.",
+"A year later Gilles Villeneuve's Ferrari hit another car and flew into a group of people beside the track. Two of them were killed, and F1 didn't come back for 30 years.",
+"Lewis Hamilton won when it did, in 2007. Fernando Alonso won in 2008. After that the race went back to Suzuka."
 ]
 ],
-"talk": "The track in the arcade game Pole Position is Fuji."
+"talk": "Niki Lauda gave up the 1976 title at Fuji. He said his life was worth more."
 },
 "Buddh International Circuit": {
 "figures": [
@@ -2268,22 +2282,22 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"The circuit is outside Delhi, India's capital. It takes its name from the local district, which is named after the Buddha.",
-"Its logo is a letter B in the shape of a heart, in saffron, green and white."
+"The circuit is outside Delhi, India's capital. It takes its name from the local district, Gautam Buddh Nagar, which is named after the Buddha."
 ],
 [
 "The circuit",
-"It opened in October 2011, less than two weeks before its first Grand Prix.",
-"Lewis Hamilton compared it to Spa, which is about the nicest thing a driver can say.",
-"The favourite bit is a long, banked corner that goes on and on. It has been nicknamed the Currybolica, a joke on the Parabolica at Monza."
+"It cost about 400 million dollars, and it was private money. It was finished only just in time for the first Grand Prix, in October 2011. The paint was still fresh.",
+"The drivers liked it straight away. Lewis Hamilton said it had more in common with Spa than most modern tracks do, which is about the nicest thing a driver can say.",
+"The favourite bit is a long corner in the middle of the lap that seems to go on for ever. People compared it to Spoon, the famous one at Suzuka.",
+"There's a very long straight as well. A MotoGP bike has done 356 km/h here."
 ],
 [
 "The moments",
-"Only one driver has ever won an F1 race in India. Sebastian Vettel won all three, in 2011, 2012 and 2013, for Red Bull.",
+"Only one driver has ever won an F1 race in India. Sebastian Vettel won all three, in 2011, 2012 and 2013, for Red Bull. He started all three from pole position too.",
 "The third one also made him champion for the fourth year in a row.",
-"After that it stopped. The state government said F1 was entertainment, not sport, and that meant it had to be taxed. The race was put off, and then dropped.",
+"After that it stopped. The state government said F1 was entertainment, not sport, and that meant it had to be taxed. The 2014 race was called off, and it never came back.",
 "The argument went all the way to India's Supreme Court, which decided in 2017 that F1's company did have to pay tax there.",
-"Motorbikes had a go later. MotoGP raced here in 2023, and Marco Bezzecchi set the lap record."
+"Motorbikes had a go later. MotoGP raced here in 2023. It was so hot that the races were made shorter. Marco Bezzecchi won, and set the lap record."
 ]
 ],
 "talk": "F1 left India partly because of an argument over whether it was a sport or entertainment."
@@ -2310,24 +2324,25 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"This circuit is a very long way from Korea's capital. It's at Yeongam, near the port of Mokpo, about 320 km south of Seoul."
+"This circuit is a very long way from Korea's capital. It's at Yeongam, near the port of Mokpo, right down at the bottom of the country. Seoul is about 320 km away.",
+"There wasn't much there apart from rice fields. The plan was to build a whole new city around the track, but it never happened."
 ],
 [
 "The circuit",
-"It was a race just to get it built. There were 38 days of rain that summer, and with a month to go Bernie Ecclestone wasn't sure it would be ready.",
-"The final inspection came less than two weeks before the first Grand Prix. It passed, but some of the buildings weren't finished.",
-"The way into the pits was a worry too. It was right on the line that everyone else was taking, just after a very fast corner."
+"It was a race just to get it built. The final check came less than two weeks before the first Grand Prix. It passed, but some of the buildings weren't finished.",
+"The drivers liked most of the lap. It has a long straight, then fast bends, then a fiddly bit at the end.",
+"They were less keen on the way in and out of the pits. Drivers slowing down for the pits were right on the line that everyone else was taking, just after a very fast corner."
 ],
 [
 "The moments",
-"That first race, in 2010, was a strange one. It started behind the safety car in the rain, and was stopped after three laps for more than 45 minutes.",
-"It went on so long that the sun started to go down, and the drivers could hardly see where to brake.",
-"Sebastian Vettel had to stop when his engine blew up. Fernando Alonso won, and took the lead of the championship.",
-"Vettel got his own back. He won the next three races here.",
-"The organisers were losing millions, and after 2013 F1 didn't return. The race was even put on the calendar for 2015, but the organisers didn't want to hold it."
+"The first race, in 2010, was a strange one. It started behind the safety car in the rain, and then there was a long wait. It went on so late that the sun had set before the finish.",
+"Mark Webber, who was leading the championship, crashed out. Then Sebastian Vettel's engine blew up when he was in front. Fernando Alonso won, and took the lead of the championship.",
+"Vettel got his own back. He won the next three races here, and he was champion in all four of those years.",
+"In 2013 a fire truck ended up on the track during the race. Sky Sports joked afterwards that it had led.",
+"That was the last one. Not enough people made the long trip, and the organisers were losing a fortune. The race was put back on the calendar for 2015, then taken off again."
 ]
 ],
-"talk": "The first Korean Grand Prix went on so long that it was nearly dark at the end."
+"talk": "The first Korean Grand Prix went on so long that the sun had set by the end."
 },
 "the Valencia Street Circuit": {
 "figures": [
@@ -2352,20 +2367,21 @@ const WALKS={
 [
 "The place",
 "Valencia is a big port city on Spain's Mediterranean coast. The track went round the harbour, where the America's Cup sailing teams had been based.",
-"At one point it passed the city's science museum."
+"The pit garages were in an old warehouse that was once used for sending the region's fruit and wine abroad."
 ],
 [
 "The circuit",
-"It was used for five years. Spain already had a race in Barcelona, so this one was called the European Grand Prix.",
-"The lap had 25 corners. It also went over a swing bridge 140 metres long, the kind that turns to let boats through.",
-"The idea was that Valencia and Barcelona would then take turns to host a race. The deal fell through, and the track was left empty."
+"The lap had 25 corners, a lot for one track. It also went over a swing bridge 140 metres long, the kind that turns to let boats through. For race weekends it was welded shut.",
+"Spain already had a race in Barcelona, so this one was called the European Grand Prix.",
+"The deal was for seven years, but there were only five races. The idea was that Valencia and Barcelona would then share the Spanish Grand Prix. That fell through, and the track was left empty.",
+"Parts of it are overgrown now. People run and cycle down the old pit lane, and some of the barriers were used to build a basketball court."
 ],
 [
 "The moments",
-"Felipe Massa won the first race, in 2008, from pole position.",
-"In 2010 Mark Webber's Red Bull hit the back of Heikki Kovalainen's car at about 310 km/h. It took off, somersaulted and hit the barriers. He wasn't hurt.",
-"The last race was the best. Fernando Alonso started 11th in 2012, and won in front of his home crowd. Sebastian Vettel and Romain Grosjean both broke down with the same fault.",
-"Michael Schumacher finished third that day. It was the last podium of his career."
+"Felipe Massa won the first race, in 2008, from pole position. There wasn't much overtaking, and people said it was dull.",
+"Nobody said that in 2010, when Mark Webber's Red Bull hit the back of Heikki Kovalainen's car. It took off, somersaulted and hit the barriers. Neither of them was hurt.",
+"The last race was the best. In 2012 Sebastian Vettel was well in front when his car broke down. Fernando Alonso had started 11th, and he won in front of his home crowd.",
+"Michael Schumacher finished third that day. He didn't know until his team told him. It was the last podium of his career."
 ]
 ],
 "talk": "F1 cars used to race across a swing bridge in Valencia."
