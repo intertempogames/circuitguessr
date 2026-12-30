@@ -30,6 +30,11 @@ h1{font:800 26px/1 var(--cond);margin:0;white-space:nowrap}
 .feed{position:relative;flex:1;min-height:180px;overflow:hidden;background:#0c1216}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #cv:focus-visible{outline:2px solid var(--yel);outline-offset:-3px}
+.shape{display:flex;gap:10px;align-items:stretch;justify-content:center;padding:0 14px 10px}
+.shape svg{flex:0 1 min(300px,38vh);aspect-ratio:2;background:#2f4636;border-radius:6px}
+.shape div{flex:0 0 104px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.shape button{min-height:60px;padding:4px 8px;font-size:18px}.shape button small{display:block;margin-top:4px;color:var(--mute);font:400 13px/1.2 Barlow,system-ui,sans-serif}
+.shape a{color:var(--mute);font-size:13px;line-height:1.25;overflow-wrap:anywhere;margin-top:auto}
 .zoom{position:absolute;right:10px;top:10px;display:grid;gap:8px}
 .zoom button{width:44px;height:44px;min-height:0;padding:0;border-radius:6px;background:rgba(22,24,27,.86);border:1px solid var(--line);font:600 26px/1 var(--cond)}
 .credit{position:absolute;left:8px;bottom:6px;font-size:13px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;display:flex;align-items:center;gap:8px;pointer-events:none}
@@ -95,6 +100,7 @@ pre{white-space:pre-wrap;background:#0f1113;border-radius:6px;padding:12px;margi
   <header><h1>Tap the Track</h1><div class="meta"><span id="no"></span> · Streak <b id="streak">0</b></div></header>
   <div class="dots" id="dots"></div>
   <div class="ask"><div><h2 id="q" aria-live="polite">Tap the Track</h2><p id="sub"></p></div><div class="mult" id="mult"></div></div>
+  <div class="shape" id="shape" hidden><svg id="ssvg" role="img" aria-label="A close-up of part of a circuit, seen from above with north at the top"></svg><div><button class="ghost" id="wide">ZOOM OUT<small>Half points</small></button><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div></div>
   <div class="feed">
     <canvas id="cv" tabindex="0" aria-label="Map. Press and hold to drop your pin. With a keyboard, use the arrow keys to move, plus and minus to zoom, and space to drop a pin in the middle."></canvas>
     <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
@@ -112,6 +118,7 @@ pre{white-space:pre-wrap;background:#0f1113;border-radius:6px;padding:12px;margi
   </ul>
   <p class="vs" id="svs" hidden></p>
   <button id="begin" style="width:100%">LIGHTS OUT</button>
+  <button class="ghost closeups" style="width:100%;margin-top:8px">TRY CIRCUIT CLOSE-UPS</button>
   <p class="note">Everyone gets the same five each day. New set at midnight UK time.</p>
   <p class="small">Tap the Track is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA 1, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.</p>
 </div></div></div>
@@ -131,7 +138,7 @@ pre{white-space:pre-wrap;background:#0f1113;border-radius:6px;padding:12px;margi
   <button class="bonus" id="bonus">BONUS CORNER<small>For proper track nerds. Your score stays the same.</small></button>
   <p class="vs win" id="bdone" hidden></p>
   <pre id="share"></pre>
-  <div class="row"><button class="wide" id="copy">COPY RESULT</button><button class="ghost" id="practice">PRACTICE</button><a class="btn ghost" id="other" href="index.html">ZOOM-OUT GAME</a></div>
+  <div class="row"><button class="wide" id="copy">COPY RESULT</button><button class="ghost wide closeups">TRY CIRCUIT CLOSE-UPS</button><button class="ghost" id="practice">PRACTICE</button><a class="btn ghost" id="other" href="index.html">ZOOM-OUT GAME</a></div>
   <p class="note" id="copied" aria-live="polite"></p>
 </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
@@ -155,7 +162,7 @@ const THEMES={
 };
 
 const spots=new Map(PLACES.map(([name,place,lat,lon])=>[name,{name,place,lat,lon}]));
-const ASK=QUESTIONS.map(q=>({...q,...spots.get(q.at),q:q.q||`Where is ${q.at}?`}));
+const ASK=QUESTIONS.map(q=>({...q,...spots.get(q.at),q:q.q||(q.zoom?'Where is this circuit?':`Where is ${q.at}?`),fact:q.fact||(q.zoom&&QUESTIONS.find(t=>t.id===q.at)?.fact)}));
 const MULT=[1,1,2,3,3], BONUS=5; // five scoring rounds, then the optional corner, which has its own score
 
 // ---------- storage, dates and the daily set ----------
@@ -262,6 +269,25 @@ const track={
     if(pin)marker(this.xy(pin),'#e10600')},
   show(){const s=[this.cx,this.cy,this.s],[a,b,c,d]=this.box;tween(0,1,700,e=>{this.cx=mix(s[0],(a+c)/2,e);this.cy=mix(s[1],(b+d)/2,e);this.s=mix(s[2],this.min,e)})}
 };
+const lapOf=name=>LAPS[name.replace(/^the /,'')]?.lap||OUTLINES[name];
+// A close-up of a lap, for "Where is this circuit?". zoom is the part to show, as fractions of the lap; past 1 it runs on over the start of the lap.
+const shape={
+  open(t){this.t=t;$('shape').hidden=!t?.zoom;if(!t?.zoom)return;
+    const m=decode(lapOf(t.at)).map(merc),X=m.map(q=>q[0]),Y=m.map(q=>q[1]),x0=Math.min(...X),y0=Math.min(...Y),k=1000/Math.max(Math.max(...X)-x0,Math.max(...Y)-y0),pts=m.map(q=>[(q[0]-x0)*k,(q[1]-y0)*k]);
+    let run=0;const along=pts.map((q,i)=>run+=i?Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]):0),[a,b]=t.zoom,part=[...pts,...pts].filter((_,i)=>{const f=along[i%pts.length]/run+(i<pts.length?0:1);return f>=a&&f<=b});
+    this.near=this.box(part,.16);this.far=this.box(pts,.07);
+    // Curves through the midpoints, so a coarse shape still looks smooth close up
+    const f=(...v)=>v.map(n=>n.toFixed(1)).join(),d=l=>'M'+f(...l[0])+l.slice(1,-1).map((q,i)=>'Q'+f(...q,(q[0]+l[i+2][0])/2,(q[1]+l[i+2][1])/2)).join('')+'L'+f(...l.at(-1)),path=(l,c,w)=>`<path d="${d(l)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    $('ssvg').innerHTML=path(pts,'#f4f4f0',11)+path(pts,'#33363b',7)+path(part,'#ffd400',5);this.lit=$('ssvg').lastChild;this.lit.setAttribute('visibility','hidden');this.view(this.near);
+    $('wide').hidden=false;if(state.wide?.includes(round))this.out(true)},
+  // A box twice as wide as it's tall, to match the picture, so every screen shows the same amount of track
+  box(l,pad){const X=l.map(q=>q[0]),Y=l.map(q=>q[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),h=Math.max(y1-y0,(x1-x0)/2)*(1+2*pad);return[(x0+x1)/2-h,(y0+y1)/2-h/2,2*h,h]},
+  view(v){$('ssvg').setAttribute('viewBox',v.map(n=>n.toFixed(1)).join(' '))},
+  out(now){$('wide').hidden=true;const t0=performance.now(),t=this.t,step=n=>{if(this.t!==t)return;const u=now||reduce||document.hidden?1:clamp((n-t0)/700,0,1),e=u*u*(3-2*u);this.view(this.near.map((v,i)=>v+(this.far[i]-v)*e));if(u<1)requestAnimationFrame(step)};step(t0)},
+  answer(){if(!this.t?.zoom)return;this.lit.removeAttribute('visibility');if(!$('wide').hidden)this.out()}
+};
+$('wide').onclick=()=>{if(answer)return;(state.wide??=[]).push(round);save();shape.out()};
+
 // Metres from a tap to the nearest bit of tarmac that belongs to the corner, and that nearest point
 function toCorner(q,segs){const m=merc(q),scale=40075017*Math.cos(q[1]*Math.PI/180);let best=[1/0,q];
   for(const s of segs)for(let i=1;i<s.length;i++){const[a,b]=s[i-1],[c,d]=s[i],l=(c-a)**2+(d-b)**2,t=l?clamp(((m[0]-a)*(c-a)+(m[1]-b)*(d-b))/l,0,1):0,p=[a+(c-a)*t,b+(d-b)*t],e=Math.hypot(m[0]-p[0],m[1]-p[1])*scale;if(e<best[0])best=[e,unmerc(p)]}
@@ -314,7 +340,7 @@ function begin(i){
   const corner=i===BONUS;
   $('mult').textContent='×'+MULT[i];$('mult').hidden=corner||MULT[i]===1;
   $('go').hidden=true;after=null;
-  hint();
+  hint();shape.open(corner?null:set.rounds[i]);
   $('credit').innerHTML='';$('fact').hidden=true;
   if(!corner){const t=set.rounds[i];$('q').textContent=t.q;$('sub').textContent=`${mode==='practice'?'Practice':set.title||'Round '+(i+1)+' of 5'} · ${t.kind}`;globe.reset();view=globe;paint();return}
   $('q').textContent=`Tap ${set.corner}`;$('sub').textContent=`Bonus corner · ${set.track}`;
@@ -326,7 +352,7 @@ function lock(){
   ringT=0;
   let d,p,head;const bonus=round===BONUS,m=bonus?1:MULT[round];
   if(!bonus){const t=set.rounds[round];answer=[t.lon,t.lat];d=d3.geoDistance(pin,answer)*6371;
-    p=Math.round(100*Math.exp(-Math.max(0,d-20)/700));head=t.kind==='Trivia'||t.level==='people'?`${cap(plain(t.name))}, ${t.place}`:t.place;
+    p=Math.round(100*Math.exp(-Math.max(0,d-20)/700)*(state.wide?.includes(round)?.5:1));shape.answer();head=t.zoom||t.kind==='Trivia'||t.level==='people'?`${cap(plain(t.name))}, ${t.place}`:t.place;
     if(t.fact){$('fact').children[1].textContent=t.fact;$('walkgo').hidden=!WALKS[t.at];$('walkgo').onclick=()=>openWalk(t.at);$('fact').hidden=false}}
   else{[d,answer]=toCorner(pin,track.segs);p=Math.round(100*Math.exp(-Math.max(0,d-25)/250));head=cap(set.corner)}
   const r={p,d:Math.round(d*10)/10};if(bonus)state.bonus=r;else state.res[round]=r;save();dots();
@@ -348,13 +374,13 @@ function country(spot){const at=[spot.lon,spot.lat];
 function openWalk(name){
   const w=WALKS[name],spot=spots.get(name);if(!w)return;backTo=document.activeElement;
   $('wname').textContent=cap(plain(name));$('wplace').textContent=spot.place;
-  $('wtext').innerHTML='<div class="figs">'+w.figures.map(()=>'<div><span></span><b></b></div>').join('')+'</div>'+w.sectors.map((_,i)=>`<section class="sector" style="--c:${SECTORS[i]}"><h3></h3></section>`).join('')+(LAPS[name]||OUTLINES[name]?'<a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Circuit shape © OpenStreetMap contributors</a>':'')+'<button>BACK TO THE GAME</button>';
+  $('wtext').innerHTML='<div class="figs">'+w.figures.map(()=>'<div><span></span><b></b></div>').join('')+'</div>'+w.sectors.map((_,i)=>`<section class="sector" style="--c:${SECTORS[i]}"><h3></h3></section>`).join('')+(lapOf(name)?'<a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Circuit shape © OpenStreetMap contributors</a>':'')+'<button>BACK TO THE GAME</button>';
   w.figures.forEach((f,i)=>{const c=$('wtext').firstChild.children[i].children;c[0].textContent=f[0];c[1].textContent=f[1]});
   const parts=[...$('wtext').querySelectorAll('.sector')];
   w.sectors.forEach(([title,...text],i)=>{parts[i].firstChild.textContent=`Sector ${i+1}: ${title[0].toLowerCase()+title.slice(1)}`;for(const t of text){const e=document.createElement('p');e.textContent=t;parts[i].append(e)}});
   $('wtext').lastChild.onclick=closeWalk;
   // The lap is drawn in three coloured sectors. A place that isn't a circuit gets its country's outline and a pin.
-  const lap=LAPS[name]?.lap||OUTLINES[name],home=lap?null:country(spot);let pts,extra='',mark='';
+  const lap=lapOf(name),home=lap?null:country(spot);let pts,extra='',mark='';
   if(lap){const m=decode(lap).map(merc),X=m.map(q=>q[0]),Y=m.map(q=>q[1]),x0=Math.min(...X),y0=Math.min(...Y),wd=Math.max(...X)-x0,ht=Math.max(...Y)-y0,
     turn=ht>wd*1.2,a=turn?ht:wd,b=turn?wd:ht,k=Math.min(290/a,124/b); // tall circuits are laid on their side to fit
     pts=m.map(q=>{const u=q[0]-x0,v=q[1]-y0;return turn?[160+(v-ht/2)*k,75-(u-wd/2)*k]:[160+(u-wd/2)*k,75+(v-ht/2)*k]})}
@@ -401,6 +427,10 @@ function top(){$('no').textContent=mode==='practice'?'Practice':dayNo>0?'Daily #
 $('copy').onclick=async()=>{const t=$('share').textContent;try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied. Paste it in your group chat.'}catch(e){const r=document.createRange();r.selectNodeContents($('share'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copied').textContent='Press and hold the result above to copy it.'}};
 $('bonus').onclick=()=>{$('end').hidden=true;begin(BONUS)};
 $('practice').onclick=()=>{mode='practice';set=pickSet(Math.floor(Math.random()*1e6),'practice');state={res:[]};top();$('end').hidden=true;begin(0)};
+// Five close-ups in a row, to try the idea out. They aren't in the daily yet.
+for(const b of document.querySelectorAll('.closeups'))b.onclick=()=>{const pool=ASK.filter(t=>t.zoom),n=store.get('ttt-close',0);store.set('ttt-close',n+1);
+  const pack=[0,1,2,3,4].map(i=>deal(pool,n*5+i,'close')),rounds=[...new Set([...pack,...pool])].slice(0,5);
+  mode='practice';set={...pickSet(n,'close'),rounds};state={res:[]};top();$('end').hidden=$('start').hidden=true;begin(0)};
 $('begin').onclick=()=>{$('start').hidden=true;begin(0);cv.focus({preventScroll:true})};
 if(/claude/.test(location.hostname))$('other').hidden=true;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ukDate()!==today&&(state.counted||!state.res.length||mode==='practice'))location.reload()});

@@ -4,10 +4,11 @@
 // QUESTIONS: what gets asked. One place can have as many questions as you like.
 //   id     the name used for themed days in tap.html
 //   at     the answer, a name from PLACES
-//   level  1 easy, 2 medium, 3 hard, 'people' (easier questions) or 'trivia' (harder ones)
+//   level  1 easy, 2 medium, 3 hard, 'people' (easier questions), 'trivia' (harder ones) or 'zoom' (close-ups, not in the daily yet)
 //   kind   the small label under the question
 //   daily  true if it can come up in the daily, which is F1 from 2015 onwards. The rest wait for the categories board.
 //   tags   categories, for a future categories board
+//   zoom   for a close-up: the part of the lap to show, as fractions of it. The lap has to be in tap-data.js
 //   q      the question. Leave it out and the game asks "Where is <place>?"
 //   fact   shown after the answer (optional)
 // Facts and trivia were checked on 30 December 2026.
@@ -268,4 +269,16 @@ const QUESTIONS=[
 {"id": "raikkonen-last-win", "at": "the Circuit of the Americas", "level": "trivia", "kind": "Trivia", "daily": true, "tags": ["f1"], "q": "Where did Kimi Räikkönen take the last win of his F1 career?", "fact": "It was in 2018, for Ferrari. He hadn't won for more than five years."},
 {"id": "red-bull-home-win", "at": "the Red Bull Ring", "level": "trivia", "kind": "Trivia", "tags": ["f1"], "q": "Where did Red Bull win its home race for the first time in 2018?", "fact": "Max Verstappen won it from fourth on the grid. Both Mercedes cars broke down."},
 {"id": "russell-born", "at": "King's Lynn", "level": "people", "kind": "People and places", "daily": true, "tags": ["f1", "drivers", "uk"], "q": "Where was George Russell born?", "fact": "His race number, 63, was his brother's number in karts. He won Mercedes over with a PowerPoint presentation about himself."},
+{"id": "zoom-Silverstone", "at": "Silverstone", "level": "zoom", "kind": "Circuit close-up", "tags": ["f1"], "zoom": [0.53, 0.66]},
+{"id": "zoom-Spa-Francorchamps", "at": "Spa-Francorchamps", "level": "zoom", "kind": "Circuit close-up", "tags": ["f1"], "zoom": [0.93, 1.13]},
+{"id": "zoom-Monza", "at": "Monza", "level": "zoom", "kind": "Circuit close-up", "tags": ["f1"], "zoom": [0.1, 0.42]},
+{"id": "zoom-Suzuka", "at": "Suzuka", "level": "zoom", "kind": "Circuit close-up", "tags": ["f1"], "zoom": [0.02, 0.21]},
+{"id": "zoom-Interlagos", "at": "Interlagos", "level": "zoom", "kind": "Circuit close-up", "tags": ["f1"], "zoom": [0.42, 0.63]},
+{"id": "zoom-Zandvoort", "at": "Zandvoort", "level": "zoom", "kind": "Circuit close-up", "tags": ["f1"], "zoom": [0.05, 0.19]},
+{"id": "zoom-Imola", "at": "Imola", "level": "zoom", "kind": "Circuit close-up", "tags": ["f1"], "zoom": [0.03, 0.18]},
+{"id": "zoom-Mugello", "at": "Mugello", "level": "zoom", "kind": "Circuit close-up", "tags": ["f1"], "zoom": [0.0, 0.16]},
+{"id": "zoom-the Red Bull Ring", "at": "the Red Bull Ring", "level": "zoom", "kind": "Circuit close-up", "tags": ["f1"], "zoom": [0.4, 0.65]},
+{"id": "zoom-the Circuit of the Americas", "at": "the Circuit of the Americas", "level": "zoom", "kind": "Circuit close-up", "tags": ["f1"], "zoom": [0.03, 0.25]},
+{"id": "zoom-Circuit Gilles Villeneuve", "at": "Circuit Gilles Villeneuve", "level": "zoom", "kind": "Circuit close-up", "tags": ["f1"], "zoom": [0.13, 0.34]},
+{"id": "zoom-Istanbul Park", "at": "Istanbul Park", "level": "zoom", "kind": "Circuit close-up", "tags": ["f1"], "zoom": [0.66, 0.93]},
 ];
