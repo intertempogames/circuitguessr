@@ -333,6 +333,11 @@ $('go').onclick=()=>after?.();
 
 // ---------- track walk ----------
 const SECTORS=['#c08bff','#2ecc71','#ffd400'];let backTo=null,car=()=>{};
+// The country a place is in: the piece of land it stands on, then the rest of that country
+function country(spot){const at=[spot.lon,spot.lat];
+  for(const f of land.features){const polys=f.geometry?.type==='Polygon'?[f.geometry.coordinates]:f.geometry?.coordinates||[];
+    const i=polys.findIndex(c=>d3.geoContains({type:'Polygon',coordinates:c},at));if(i>=0)return{main:polys[i][0],rest:polys.filter((_,j)=>j!==i).map(c=>c[0])}}
+  return null}
 function openWalk(name){
   const w=WALKS[name],spot=spots.get(name);if(!w)return;backTo=document.activeElement;
   $('wname').textContent=cap(plain(name));$('wplace').textContent=spot.place;
@@ -341,15 +346,20 @@ function openWalk(name){
   const parts=[...$('wtext').querySelectorAll('.sector')];
   w.sectors.forEach(([title,...text],i)=>{parts[i].firstChild.textContent=`Sector ${i+1}: ${title[0].toLowerCase()+title.slice(1)}`;for(const t of text){const e=document.createElement('p');e.textContent=t;parts[i].append(e)}});
   $('wtext').lastChild.onclick=closeWalk;
-  // The lap is drawn in three coloured sectors. A place that isn't a circuit gets a plain ring.
-  const lap=LAPS[name]?.lap||OUTLINES[name];let pts;
+  // The lap is drawn in three coloured sectors. A place that isn't a circuit gets its country's outline and a pin.
+  const lap=LAPS[name]?.lap||OUTLINES[name],home=lap?null:country(spot);let pts,extra='',mark='';
   if(lap){const m=decode(lap).map(merc),X=m.map(q=>q[0]),Y=m.map(q=>q[1]),x0=Math.min(...X),y0=Math.min(...Y),wd=Math.max(...X)-x0,ht=Math.max(...Y)-y0,
     turn=ht>wd*1.2,a=turn?ht:wd,b=turn?wd:ht,k=Math.min(290/a,124/b); // tall circuits are laid on their side to fit
     pts=m.map(q=>{const u=q[0]-x0,v=q[1]-y0;return turn?[160+(v-ht/2)*k,75-(u-wd/2)*k]:[160+(u-wd/2)*k,75+(v-ht/2)*k]})}
+  else if(home){const m=home.main.map(merc),X=m.map(q=>q[0]),Y=m.map(q=>q[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),k=Math.min(290/(x1-x0),112/(y1-y0)),
+    put=q=>[160+(q[0]-(x0+x1)/2)*k,88+(q[1]-(y0+y1)/2)*k];
+    pts=m.map(put);
+    extra=home.rest.map(r=>`<path d="M${r.map(q=>put(merc(q)).map(v=>v.toFixed(1)).join()).join('L')}Z" fill="#e9e2cf" opacity=".35"/>`).join('');
+    const[a,b]=put(merc([spot.lon,spot.lat]));mark=`<path d="M${a} ${b}l-6 -13a7 7 0 1 1 12 0z" fill="#e10600" stroke="#fff" stroke-width="1.5"/>`}
   else pts=Array.from({length:73},(_,i)=>[160+58*Math.sin(i*Math.PI/36),75-58*Math.cos(i*Math.PI/36)]);
   const d='M'+pts.map(q=>q.map(v=>v.toFixed(1)).join()).join('L');
-  $('wsvg').innerHTML=`<path d="${d}" fill="none" stroke="#000" stroke-width="9" stroke-linejoin="round"/>`+SECTORS.map((c,i)=>`<path d="${d}" pathLength="300" fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round" stroke-dasharray="100 200" stroke-dashoffset="${-100*i}"/>`).join('')+'<circle r="7" fill="#fff" stroke="#e10600" stroke-width="4"/>';
-  const [base,...lit]=$('wsvg').querySelectorAll('path'),dot=$('wsvg').querySelector('circle'),t=$('wtext');
+  $('wsvg').innerHTML=extra+`<path id="wbase" d="${d}" fill="${home?'#e9e2cf':'none'}" stroke="#000" stroke-width="9" stroke-linejoin="round"/>`+SECTORS.map((c,i)=>`<path d="${d}" pathLength="300" fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round" stroke-dasharray="100 200" stroke-dashoffset="${-100*i}"/>`).join('')+'<circle r="7" fill="#fff" stroke="#e10600" stroke-width="4"/>'+mark;
+  const base=$('wbase'),lit=$('wsvg').querySelectorAll('[pathLength]'),dot=$('wsvg').querySelector('circle'),t=$('wtext');
   $('walk').hidden=false;$('app').classList.add('walking');t.scrollTop=0;const L=base.getTotalLength();
   car=()=>{const f=clamp(t.scrollTop/Math.max(1,t.scrollHeight-t.clientHeight),0,1),q=base.getPointAtLength(L*f),on=Math.min(2,Math.floor(f*3));dot.setAttribute('cx',q.x);dot.setAttribute('cy',q.y);lit.forEach((e,i)=>e.setAttribute('opacity',i<=on?1:.35))};
   car();$('wclose').focus({preventScroll:true})}
