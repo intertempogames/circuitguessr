@@ -66,6 +66,23 @@ button:focus-visible,.btn:focus-visible{outline:2px solid var(--yel);outline-off
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row .wide{grid-column:1/-1}
 .bonus{width:100%;margin:0 0 14px;padding:10px 14px;background:transparent;border:2px solid var(--yel);color:var(--yel);align-content:center}
 .bonus small{display:block;margin-top:4px;color:var(--mute);font:400 14px/1.3 Barlow,system-ui,sans-serif}
+.walk{position:fixed;inset:0;z-index:7;background:rgba(10,12,14,.5);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wbox{height:100%;max-width:640px;margin:auto;display:flex;flex-direction:column}
+.whead{padding:12px 14px 6px;background:rgba(22,24,27,.9);border-bottom:4px solid;border-image:repeating-linear-gradient(90deg,var(--red) 0 18px,#fff 18px 36px) 1}
+.wtop{display:flex;gap:12px;align-items:flex-start}.wtop>div{flex:1}
+.wtop h2{margin:0;font:800 30px/1.05 var(--cond);text-wrap:balance}.wtop p{margin:2px 0 0;color:var(--mute);font-size:14px}
+#wclose{width:44px;min-height:44px;padding:0;flex:none}
+.wmap svg{display:block;width:100%;height:clamp(110px,22vh,170px)}
+.wtext{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 20px;display:flex;flex-direction:column;gap:12px}
+.wtext>*{flex:none}
+.walking>:not(.feed),.walking .fact,.walking .zoom,.walking .credit{visibility:hidden}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:8px;overflow:hidden}
+.figs div{background:rgba(22,24,27,.94);padding:8px 12px}.figs span{display:block;color:var(--mute);font-size:14px}.figs b{font:800 22px/1.15 var(--cond)}
+.sector{background:rgba(22,24,27,.94);border-radius:8px;padding:14px 16px 4px;font-size:17px;line-height:1.5}
+.sector h3{margin:0 0 6px;font:800 24px/1.1 var(--cond);color:var(--c)}.sector p{margin:0 0 12px}
+#walkgo{width:100%;min-height:44px;margin-top:10px;font-size:18px;background:transparent;border:2px solid var(--yel);color:var(--yel)}
+.res button{font:inherit;font-weight:600;text-align:left;justify-self:stretch;place-items:center start;padding:0;margin:-6px 0;min-height:44px;background:none;color:var(--yel);text-decoration:underline;text-underline-offset:4px}
+.res div:has(button){align-items:center}
 .note{min-height:22px;margin:8px 0 0;color:var(--mute);font-size:14px}
 pre{white-space:pre-wrap;background:#0f1113;border-radius:6px;padding:12px;margin:0 0 12px;font:15px/1.5 Barlow,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
 @media(prefers-reduced-motion:reduce){.pop.go{animation:none}}
@@ -81,7 +98,7 @@ pre{white-space:pre-wrap;background:#0f1113;border-radius:6px;padding:12px;margi
     <canvas id="cv" tabindex="0" aria-label="Map. Tap to place your pin. With a keyboard, use the arrow keys to move, plus and minus to zoom, and space to drop a pin in the middle."></canvas>
     <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="press"></button></div>
     <div class="credit" id="credit"></div>
-    <div class="fact" id="fact" aria-live="polite" hidden><b>Did you know?</b><span></span></div>
+    <div class="fact" id="fact" aria-live="polite" hidden><b>Did you know?</b><span></span><button id="walkgo">TAKE THE TRACK WALK</button></div>
     <div class="pop" id="pop"></div>
   </div>
   <div class="bar"><p id="info" aria-live="polite"></p><button id="go" hidden>NEXT</button></div>
@@ -96,10 +113,18 @@ pre{white-space:pre-wrap;background:#0f1113;border-radius:6px;padding:12px;margi
   <button id="begin" style="width:100%">LIGHTS OUT</button>
   <p class="note">Everyone gets the same five each day. New set at midnight UK time.</p>
 </div></div></div>
+<div class="walk" id="walk" role="dialog" aria-modal="true" aria-labelledby="wname" hidden><div class="wbox">
+  <div class="whead">
+    <div class="wtop"><div><h2 id="wname"></h2><p id="wplace"></p></div><button class="ghost" id="wclose" aria-label="Close the track walk">✕</button></div>
+    <div class="wmap"><svg id="wsvg" viewBox="0 0 320 150" aria-hidden="true"></svg></div>
+  </div>
+  <div class="wtext" id="wtext" tabindex="0"></div>
+</div></div>
 <div class="sheet" id="end" hidden><div class="card"><div class="flag"></div><div class="in">
   <div class="big"><span id="score"></span><small> / 1,000</small></div>
   <p class="rank" id="rank"></p>
   <p class="vs" id="evs" hidden></p>
+  <p class="note" id="wnote" style="margin:0 0 6px">Tap a yellow name to take its track walk.</p>
   <div class="res" id="res"></div>
   <button class="bonus" id="bonus">BONUS CORNER<small>For proper track nerds. Your score stays the same.</small></button>
   <p class="vs win" id="bdone" hidden></p>
@@ -112,6 +137,7 @@ pre{white-space:pre-wrap;background:#0f1113;border-radius:6px;padding:12px;margi
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="tap-data.js"></script>
 <script src="tap-questions.js"></script>
+<script src="tap-walks.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -121,7 +147,10 @@ const FIRST='2026-12-30'; // the date of daily #1
 // tap-questions.js) and corner (names from tap-data.js).
 // Any date that isn't listed, or that has a name that doesn't match, gets the normal set.
 // '2027-07-04':{title:'British GP weekend',ask:['Silverstone','horner-born','Knockhill','first-gp','Rowrah'],corner:['Silverstone','Copse']}
-const THEMES={};
+const THEMES={
+  // The first five with full track walks
+  '2026-12-30':{title:'',ask:['Silverstone','wolff-born','Zandvoort','hamilton-first-win','Istanbul Park'],corner:['Zandvoort','Tarzanbocht']},
+};
 
 const spots=new Map(PLACES.map(([name,place,lat,lon])=>[name,{name,place,lat,lon}]));
 const ASK=QUESTIONS.map(q=>({...q,...spots.get(q.at),q:q.q||`Where is ${q.at}?`}));
@@ -136,11 +165,11 @@ const shuffle=(a,seed)=>{const r=rng(seed);return a.map(x=>[r(),x]).sort((p,q)=>
 // Deals from a shuffled pack, so nothing comes round again until the whole pack has been used.
 const deal=(a,n,seed)=>shuffle(a,seed+Math.floor(n/a.length))[n%a.length];
 function pickSet(n,seed){
-  const from=(l,key)=>deal(ASK.filter(t=>t.level===l),n,seed+key);
+  const pool=l=>ASK.filter(t=>t.daily&&t.level===l),from=(l,key)=>deal(pool(l),n,seed+key);
   const [track,corner]=pickCorner(n,seed);
   const people=from('people','p160'),quiz=from('trivia','q');
   // If the trivia answer is also today's easy, medium or hard track, use the one from elsewhere in the pack
-  const other=(l,key)=>{const a=from(l,key);if(a.at!==quiz.at)return a;const p=ASK.filter(t=>t.level===l);return p[(p.indexOf(a)+7)%p.length]};
+  const other=(l,key)=>{const a=from(l,key);if(a.at!==quiz.at)return a;const p=pool(l);return p[(p.indexOf(a)+7)%p.length]};
   return{title:'',rounds:[other(1,'a'),people,other(2,'b'),quiz,other(3,'c')],track,corner};
 }
 function pickCorner(n,seed){const names=Object.keys(LAPS),track=deal(names,n,seed+'d');return[track,deal(Object.keys(LAPS[track].corners),Math.floor(n/names.length),seed+track)]}
@@ -151,7 +180,7 @@ function dailySet(){
   return r.length===5&&r.every(Boolean)&&LAPS[track]?.corners[corner]?{title:th.title,rounds:r,track,corner}:s;
 }
 let mode='daily',set=dailySet(),state=store.get('ttt-day',null);
-if(state?.date!==today||state.v!==2)state={v:2,date:today,res:[]};
+if(state?.date!==today||state.v!==3)state={v:3,date:today,res:[]};
 const stats=store.get('ttt-stats',{streak:0,last:null,best:0,scores:{}});
 
 // A mate's score, carried in the shared link
@@ -293,7 +322,7 @@ function lock(){
   let d,p,head;const bonus=round===BONUS,m=bonus?1:MULT[round];
   if(!bonus){const t=set.rounds[round];answer=[t.lon,t.lat];d=d3.geoDistance(pin,answer)*6371;
     p=Math.round(100*Math.exp(-Math.max(0,d-20)/700));head=t.kind==='Trivia'||t.level==='people'?`${cap(plain(t.name))}, ${t.place}`:t.place;
-    if(t.fact){$('fact').lastChild.textContent=t.fact;$('fact').hidden=false}}
+    if(t.fact){$('fact').children[1].textContent=t.fact;$('walkgo').hidden=!WALKS[t.at];$('walkgo').onclick=()=>openWalk(t.at);$('fact').hidden=false}}
   else{[d,answer]=toCorner(pin,track.segs);p=Math.round(100*Math.exp(-Math.max(0,d-25)/250));head=cap(set.corner)}
   const r={p,d:Math.round(d*10)/10};if(bonus)state.bonus=r;else state.res[round]=r;save();dots();
   $('go').hidden=false;$('go').textContent=round>=4?'SEE RESULT':'NEXT';after=round>=4?finish:()=>begin(round+1);
@@ -303,6 +332,32 @@ function lock(){
   view.show(pin,answer);
 }
 $('go').onclick=()=>after?.();
+
+// ---------- track walk ----------
+const SECTORS=['#c08bff','#2ecc71','#ffd400'];let backTo=null,car=()=>{};
+function openWalk(name){
+  const w=WALKS[name],spot=spots.get(name);if(!w)return;backTo=document.activeElement;
+  $('wname').textContent=cap(plain(name));$('wplace').textContent=spot.place;
+  $('wtext').innerHTML='<div class="figs">'+w.figures.map(()=>'<div><span></span><b></b></div>').join('')+'</div>'+w.sectors.map((_,i)=>`<section class="sector" style="--c:${SECTORS[i]}"><h3></h3></section>`).join('')+'<button>BACK TO THE GAME</button>';
+  w.figures.forEach((f,i)=>{const c=$('wtext').firstChild.children[i].children;c[0].textContent=f[0];c[1].textContent=f[1]});
+  const parts=[...$('wtext').querySelectorAll('.sector')];
+  w.sectors.forEach(([title,...text],i)=>{parts[i].firstChild.textContent=`Sector ${i+1}: ${title[0].toLowerCase()+title.slice(1)}`;for(const t of text){const e=document.createElement('p');e.textContent=t;parts[i].append(e)}});
+  $('wtext').lastChild.onclick=closeWalk;
+  // The lap is drawn in three coloured sectors. A place that isn't a circuit gets a plain ring.
+  const lap=LAPS[name]?.lap||OUTLINES[name];let pts;
+  if(lap){const m=decode(lap).map(merc),X=m.map(q=>q[0]),Y=m.map(q=>q[1]),x0=Math.min(...X),y0=Math.min(...Y),wd=Math.max(...X)-x0,ht=Math.max(...Y)-y0,
+    turn=ht>wd*1.2,a=turn?ht:wd,b=turn?wd:ht,k=Math.min(290/a,124/b); // tall circuits are laid on their side to fit
+    pts=m.map(q=>{const u=q[0]-x0,v=q[1]-y0;return turn?[160+(v-ht/2)*k,75-(u-wd/2)*k]:[160+(u-wd/2)*k,75+(v-ht/2)*k]})}
+  else pts=Array.from({length:73},(_,i)=>[160+58*Math.sin(i*Math.PI/36),75-58*Math.cos(i*Math.PI/36)]);
+  const d='M'+pts.map(q=>q.map(v=>v.toFixed(1)).join()).join('L');
+  $('wsvg').innerHTML=`<path d="${d}" fill="none" stroke="#000" stroke-width="9" stroke-linejoin="round"/>`+SECTORS.map((c,i)=>`<path d="${d}" pathLength="300" fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round" stroke-dasharray="100 200" stroke-dashoffset="${-100*i}"/>`).join('')+'<circle r="7" fill="#fff" stroke="#e10600" stroke-width="4"/>';
+  const [base,...lit]=$('wsvg').querySelectorAll('path'),dot=$('wsvg').querySelector('circle'),t=$('wtext');
+  $('walk').hidden=false;$('app').classList.add('walking');t.scrollTop=0;const L=base.getTotalLength();
+  car=()=>{const f=clamp(t.scrollTop/Math.max(1,t.scrollHeight-t.clientHeight),0,1),q=base.getPointAtLength(L*f),on=Math.min(2,Math.floor(f*3));dot.setAttribute('cx',q.x);dot.setAttribute('cy',q.y);lit.forEach((e,i)=>e.setAttribute('opacity',i<=on?1:.35))};
+  car();$('wclose').focus({preventScroll:true})}
+function closeWalk(){$('app').classList.remove('walking');$('walk').hidden=true;backTo?.focus?.({preventScroll:true})}
+$('wtext').addEventListener('scroll',()=>car(),{passive:true});$('wclose').onclick=closeWalk;
+$('walk').addEventListener('keydown',e=>{if(e.key==='Escape')closeWalk()});
 
 function shareText(total){
   const g=state.res.map(r=>['🟩','🟨','🟧','🟥'][band(r.p)]),best=Math.min(...state.res.map(r=>r.d));
@@ -321,7 +376,9 @@ function finish(){
   top();$('score').textContent=fmt(total);
   $('rank').textContent=total>=900?'Pole position':total>=750?'Podium finish':total>=550?'In the points':total>=300?'Midfield':total>0?'Back of the grid':'Did not finish';
   $('res').innerHTML=state.res.map(()=>'<div><strong></strong><span></span><b></b></div>').join('');
-  state.res.forEach((r,i)=>{const c=$('res').children[i].children;c[0].textContent=cap(plain(set.rounds[i].name));c[1].textContent=far(r,i);c[2].textContent=r.p*MULT[i]});
+  let walks=false;
+  state.res.forEach((r,i)=>{const c=$('res').children[i].children;c[0].textContent=cap(plain(set.rounds[i].name));c[1].textContent=far(r,i);c[2].textContent=r.p*MULT[i];const at=set.rounds[i].at;if(WALKS[at]){const b=document.createElement('button');b.textContent=c[0].textContent;b.onclick=()=>openWalk(at);c[0].replaceWith(b);walks=true}});
+  $('wnote').hidden=!walks;
   const b=state.bonus;$('bonus').hidden=!!b;$('bdone').hidden=!b;if(b)$('bdone').textContent=`Corner bonus: ${b.p}/100. ${cap(set.corner)}, ${set.track}: ${far(b,BONUS)}${b.d<10?'':' off'}.`;
   $('share').textContent=shareText(total);$('copied').textContent=mode==='daily'&&stats.best>0?`Your best so far: ${fmt(stats.best)}`:'';versus($('evs'),total);$('end').hidden=false;$('end').scrollTop=0;
 }
