@@ -2,11 +2,11 @@
 
 A daily motorsport map game. Five places, one globe, 1,000 points. Plain HTML and JavaScript, with nothing to build.
 
-Play it at https://intertempogames.github.io/circuitguessr/ once GitHub Pages is on.
+Cloudflare puts it online from the `main` branch, using `wrangler.jsonc`. `.assetsignore` lists the files it leaves out.
 
 ## Files
 - `index.html`: the game
-- `config.js`: the settings: start date, web address, database address and key
+- `config.js`: the settings: start date, database address and key
 - `questions.js`: places and questions
 - `walks.js`: track walks, the longer stories
 - `data.js`: country shapes and circuit outlines

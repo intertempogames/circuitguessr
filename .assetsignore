@@ -1,0 +1,9 @@
+.git
+.github
+.wrangler
+.assetsignore
+.nojekyll
+node_modules
+wrangler.jsonc
+README.md
+supabase
