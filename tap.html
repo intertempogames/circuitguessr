@@ -32,6 +32,7 @@ h1{font:800 26px/1 var(--cond);margin:0;white-space:nowrap}
 #cv:focus-visible{outline:2px solid var(--yel);outline-offset:-3px}
 .zoom{position:absolute;right:10px;top:10px;display:grid;gap:8px}
 .zoom button{width:44px;height:44px;min-height:0;padding:0;border-radius:6px;background:rgba(22,24,27,.86);border:1px solid var(--line);font:600 26px/1 var(--cond)}
+.zoom #press{font-size:17px}
 .credit{position:absolute;left:8px;bottom:6px;font-size:13px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;display:flex;align-items:center;gap:8px;pointer-events:none}
 .credit a{color:inherit;pointer-events:auto}
 .fact{position:absolute;left:10px;right:10px;bottom:10px;max-width:520px;margin:auto;background:rgba(22,24,27,.93);border-radius:8px;padding:10px 14px 12px;font-size:16px;line-height:1.4}
@@ -76,12 +77,12 @@ pre{white-space:pre-wrap;background:#0f1113;border-radius:6px;padding:12px;margi
   <div class="ask"><div><h2 id="q" aria-live="polite">Tap the Track</h2><p id="sub"></p></div><div class="mult" id="mult"></div></div>
   <div class="feed">
     <canvas id="cv" tabindex="0" aria-label="Map. Tap to place your pin. With a keyboard, use the arrow keys to move, plus and minus to zoom, and space to drop a pin in the middle."></canvas>
-    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="press"></button></div>
     <div class="credit" id="credit"></div>
     <div class="fact" id="fact" aria-live="polite" hidden><b>Did you know?</b><span></span></div>
     <div class="pop" id="pop"></div>
   </div>
-  <div class="bar"><p id="info" aria-live="polite"></p><button id="go" disabled>LOCK IN</button></div>
+  <div class="bar"><p id="info" aria-live="polite"></p><button id="go" hidden>NEXT</button></div>
 </div>
 <div class="sheet" id="start" hidden><div class="card"><div class="flag"></div><div class="in">
   <h2 id="shead">Know your circuits?</h2>
@@ -159,7 +160,7 @@ let W=0,H=0,D=1,view=null,pin=null,answer=null,queued=false,anim=0;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const draw=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;paint()})}};
 function size(){const r=cv.parentNode.getBoundingClientRect();W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*D);cv.height=Math.round(H*D);if(!view)return;view.resize();paint()}
-function paint(){if(!view||!W)return;x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);view.paint()}
+function paint(){if(!view||!W)return;x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);view.paint();if(ringT)ring(ringAt||pin&&view.xy(pin))}
 function marker(p,col,ring){if(!p)return;const[a,b]=p;
   x.beginPath();x.moveTo(a,b);x.lineTo(a-9,b-20);x.arc(a,b-25,10.5,Math.PI*.85,Math.PI*.15);x.lineTo(a,b);x.closePath();
   x.fillStyle=col;x.strokeStyle='#fff';x.lineWidth=2;x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=5;x.fill();x.shadowBlur=0;x.stroke();
@@ -228,23 +229,34 @@ function toCorner(q,segs){const m=merc(q),scale=40075017*Math.cos(q[1]*Math.PI/1
 const fingers=new Map();let moved=false,downAt=0;
 const spot=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 cv.addEventListener('pointerdown',e=>{if(e.button>0)return;cancelAnimationFrame(anim);try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  const p=spot(e);if(!fingers.size){moved=false;downAt=e.timeStamp}else moved=true;fingers.set(e.pointerId,{p,start:p})});
+  const p=spot(e);if(!fingers.size){moved=false;downAt=e.timeStamp}else{moved=true;disarm()}fingers.set(e.pointerId,{p,start:p});
+  if(hold&&fingers.size===1&&ready&&!answer&&view.at(...p))start(600,120,p)});
 cv.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f||!view)return;const p=spot(e);
   if(fingers.size===1){if(!moved&&Math.hypot(p[0]-f.start[0],p[1]-f.start[1])<9)return;
-    if(!moved){moved=true;f.p=p;return}
+    if(!moved){moved=true;disarm();f.p=p;return}
     view.pan(p[0]-f.p[0],p[1]-f.p[1]);f.p=p}
   else if(fingers.size===2){const o=[...fingers.values()].find(g=>g!==f).p,was=Math.hypot(f.p[0]-o[0],f.p[1]-o[1]),now=Math.hypot(p[0]-o[0],p[1]-o[1]);
     view.pan((p[0]-f.p[0])/2,(p[1]-f.p[1])/2);if(was>10)view.zoom(now/was,(p[0]+o[0])/2,(p[1]+o[1])/2);f.p=p}
   draw()});
-const lift=(e,tap)=>{const f=fingers.get(e.pointerId);if(!f)return;fingers.delete(e.pointerId);if(tap&&!moved&&!fingers.size&&e.timeStamp-downAt<700)drop(f.start)};
+const lift=(e,tap)=>{const f=fingers.get(e.pointerId);if(!f)return;fingers.delete(e.pointerId);if(hold){disarm();return}if(tap&&!moved&&!fingers.size&&e.timeStamp-downAt<700)drop(f.start)};
 cv.addEventListener('pointerup',e=>lift(e,true));cv.addEventListener('pointercancel',e=>lift(e,false));
-cv.addEventListener('wheel',e=>{e.preventDefault();if(!view)return;cancelAnimationFrame(anim);view.zoom(Math.exp(-clamp(e.deltaY,-120,120)*.003),...spot(e));draw()},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(!view)return;disarm();cancelAnimationFrame(anim);view.zoom(Math.exp(-clamp(e.deltaY,-120,120)*.003),...spot(e));draw()},{passive:false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
 for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault());
 cv.addEventListener('keydown',e=>{const s=50,k={ArrowLeft:[s,0],ArrowRight:[-s,0],ArrowUp:[0,s],ArrowDown:[0,-s]}[e.key];
+  if(e.key!==' ')disarm();
   if(k)view.pan(...k);else if(e.key==='+'||e.key==='=')view.zoom(1.4,W/2,H/2);else if(e.key==='-')view.zoom(1/1.4,W/2,H/2);else if(e.key===' ')drop([W/2,H/2]);else return;e.preventDefault();draw()});
-const zoomBy=f=>{if(!view)return;cancelAnimationFrame(anim);const p=pin&&!answer&&view.xy(pin);const c=p&&p[0]>0&&p[0]<W&&p[1]>0&&p[1]<H?p:[W/2,H/2];view.zoom(f,...c);draw()};
+const zoomBy=f=>{if(!view)return;disarm();cancelAnimationFrame(anim);view.zoom(f,W/2,H/2);draw()};
 $('zin').onclick=()=>zoomBy(1.8);$('zout').onclick=()=>zoomBy(1/1.8);
-function drop([a,b]){if(answer||!ready)return;const q=view.at(a,b);if(!q)return;pin=q;$('go').disabled=false;$('info').textContent='Tap again to move your pin.';draw()}
+function drop([a,b]){if(answer||!ready)return;const q=view.at(a,b);if(!q)return;pin=q;$('info').textContent='Locking in. Tap somewhere else to move your pin.';arm()}
+// One tap plays the shot. A ring closes in on the pin first, so a slip can be put right:
+// tapping again moves the pin, and dragging or zooming takes it back.
+// In hold mode the ring closes while a still finger is held down, and lifting or moving cancels it.
+let ringT=0,ringFor=0,ringId=0,ringAt=null,hold=store.get('ttt-press','tap')==='hold';
+function start(ms,wait,at){cancelAnimationFrame(ringId);ringT=performance.now()+wait;ringFor=ms;ringAt=at;const step=()=>{if(!ringT)return;paint();if(performance.now()-ringT<ringFor){ringId=requestAnimationFrame(step);return}if(ringAt)pin=view.at(...ringAt);if(pin)lock();else ringT=0};ringId=requestAnimationFrame(step)}
+const arm=()=>start(1300,0,null);
+function disarm(){if(!ringT)return;ringT=0;cancelAnimationFrame(ringId);if(!ringAt){pin=null;$('info').textContent="Pin lifted. Tap when you're ready."}draw()}
+function ring(p){const u=(performance.now()-ringT)/ringFor;if(!p||u<0||u>1)return;x.beginPath();x.arc(p[0],p[1],ringAt?84-52*u:64-56*u,0,7);x.strokeStyle='#16181b';x.lineWidth=7;x.stroke();x.strokeStyle='#ffd400';x.lineWidth=4;x.stroke()}
 
 // ---------- the game ----------
 let round=0,ready=false,after=null;
@@ -256,12 +268,15 @@ const plain=s=>s.replace(/^the /,'');
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const save=()=>{if(mode==='daily')store.set('ttt-day',state)};
 function dots(){$('dots').innerHTML=MULT.map((m,i)=>{const r=state.res[i];return`<div class="dot ${r?'b'+band(r.p):i===round?'on':''}">${r?r.p*m:i===4?'Corner':i+1}</div>`}).join('')}
+function hint(){const how=hold?'press and hold':'tap';$('info').textContent=round===4?`Pinch to zoom, then ${how} on the corner.`:round===0?`Drag to spin, pinch to zoom, ${how} to play.`:`${cap(how)} on the globe to play.`}
+function pressLabel(){$('press').textContent=hold?'Hold':'Tap';$('press').setAttribute('aria-label',hold?'Playing by press and hold. Switch to one tap.':'Playing by one tap. Switch to press and hold.')}
+$('press').onclick=()=>{disarm();hold=!hold;store.set('ttt-press',hold?'hold':'tap');pressLabel();if(!answer)hint()};
 function begin(i){
   round=i;pin=answer=null;ready=true;cancelAnimationFrame(anim);dots();
   const corner=i===4;
   $('mult').textContent='×'+MULT[i];$('mult').hidden=MULT[i]===1;
-  $('go').textContent='LOCK IN';$('go').disabled=true;after=null;
-  $('info').textContent=corner?'Pinch to zoom, then tap the corner.':i===0?'Drag to spin, pinch to zoom, tap to drop your pin.':'Tap the globe to drop your pin.';
+  $('go').hidden=true;after=null;
+  hint();
   $('credit').innerHTML='';$('fact').hidden=true;
   if(!corner){const t=set.rounds[i];$('q').textContent=t.q;$('sub').textContent=`${mode==='practice'?'Practice':set.title||'Round '+(i+1)+' of 5'} · ${t.kind}`;globe.reset();view=globe;paint();return}
   $('q').textContent=`Tap ${set.corner}`;$('sub').textContent=`${set.track}, seen from above`;
@@ -270,19 +285,20 @@ function begin(i){
 }
 function lock(){
   if(!pin||answer)return;
+  ringT=0;
   let d,p,head;const m=MULT[round];
   if(round<4){const t=set.rounds[round];answer=[t.lon,t.lat];d=d3.geoDistance(pin,answer)*6371;
     p=Math.round(100*Math.exp(-Math.max(0,d-20)/700));head=t.level==='trivia'?`${cap(plain(t.name))}, ${t.place}`:t.place;
     if(t.fact){$('fact').lastChild.textContent=t.fact;$('fact').hidden=false}}
   else{[d,answer]=toCorner(pin,track.segs);p=Math.round(100*Math.exp(-Math.max(0,d-25)/250));head=cap(set.corner)}
   const r={p,d:Math.round(d*10)/10};state.res[round]=r;save();dots();
-  $('go').textContent=round===4?'SEE RESULT':'NEXT';after=round===4?finish:()=>begin(round+1);
+  $('go').hidden=false;$('go').textContent=round===4?'SEE RESULT':'NEXT';after=round===4?finish:()=>begin(round+1);
   const out=far(r,round);
   $('info').innerHTML='<b></b><span></span>';$('info').firstChild.textContent=head;$('info').lastChild.textContent=`${/spot|under/.test(out)?cap(out):out+' out'} · ${p}${m>1?` × ${m} = ${p*m}`:' points'}`;
   const o=$('pop');o.textContent='+'+p*m;o.style.color=['#2ecc71','#ffd400','#ff9d2e','#ff6b6b'][band(p)];o.classList.remove('go');void o.offsetWidth;o.classList.add('go');
   view.show(pin,answer);
 }
-$('go').onclick=()=>after?after():lock();
+$('go').onclick=()=>after?.();
 
 function shareText(total){
   const g=state.res.map(r=>['🟩','🟨','🟧','🟥'][band(r.p)]),best=Math.min(...state.res.slice(0,4).map(r=>r.d)),c=state.res[4];
@@ -310,7 +326,7 @@ $('begin').onclick=()=>{$('start').hidden=true;begin(0);cv.focus({preventScroll:
 if(/claude/.test(location.hostname))$('other').hidden=true;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ukDate()!==today&&(state.counted||!state.res.length||mode==='practice'))location.reload()});
 
-top();new ResizeObserver(size).observe(cv.parentNode);size();
+top();pressLabel();new ResizeObserver(size).observe(cv.parentNode);size();
 if(state.res.length>=5){round=5;dots();view=globe;finish()}
 else{begin(state.res.length);if(!state.res.length){$('start').hidden=false;if(set.title)$('shead').textContent=set.title;versus($('svs'))}}
 }
