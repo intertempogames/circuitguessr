@@ -38,6 +38,10 @@ a{color:var(--pur)}
 header{display:flex;align-items:center;gap:12px;padding:10px 18px 8px;flex:none}
 #home{display:flex;align-items:center;gap:8px;padding:0;font-size:21px;font-stretch:125%;font-weight:800;letter-spacing:-.02em}
 #home svg{width:32px;height:32px}
+#home .back{display:none;align-items:center;gap:6px;min-height:36px;padding:0 14px 0 9px;border:2px solid var(--line);border-radius:6px;font-size:15px;font-stretch:100%;font-weight:700;letter-spacing:0}
+#home .back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#home.playing .back{display:flex}#home.playing .logo{display:none}
+#home .logo{display:flex;align-items:center;gap:8px}
 #meta{margin-left:auto;font-size:14px;font-weight:700;text-align:right}
 .screen{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
 .screen>*{flex:none}
@@ -144,7 +148,7 @@ details{border-top:1px solid var(--line);padding-top:4px}summary{min-height:44px
 </head>
 <body>
 <div id="app">
-  <header><button id="home" aria-label="TrackMap, go to today"><svg class="pin" viewBox="-5 -7 110 112" aria-hidden="true"></svg>TrackMap</button><div id="meta"></div></header>
+  <header><button id="home" aria-label="TrackMap, go to today"><span class="logo"><svg class="pin" viewBox="-5 -7 110 112" aria-hidden="true"></svg>TrackMap</span><span class="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Home</span></button><div id="meta"></div></header>
   <main class="screen today" id="today" hidden>
     <div class="hero"><svg id="hero" viewBox="0 0 390 288" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div><div class="kerb"></div>
     <div class="pad grow">
@@ -392,7 +396,7 @@ const trial=/claude/.test(location.hostname); // the private trial copy, which h
 
 // One screen at a time. Playing hides the tabs, so nothing gets tapped by accident.
 const SCREENS=['today','play','result','challenge','league','you'];
-function show(id,meta=''){for(const s of SCREENS)$(s).hidden=s!==id;$('meta').textContent=meta;$('nav').hidden=id==='play';$(id).scrollTop=0;
+function show(id,meta=''){for(const s of SCREENS)$(s).hidden=s!==id;$('meta').textContent=meta;$('nav').hidden=id==='play';$('home').classList.toggle('playing',id==='play');$('home').setAttribute('aria-label',id==='play'?'Home':'TrackMap, go to today');$(id).scrollTop=0;
   for(const b of $('nav').children)b.dataset.tab===({result:'today',challenge:'today'}[id]||id)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
 function dots(){$('dots').innerHTML=MULT.map((m,i)=>{const r=state.res[i];return`<div class="dot ${r?'b'+band(r.p):i===round?'on':''}">${r?r.p*m:i+1}</div>`}).join('')}
 function hint(){$('info').textContent=round===BONUS?'Pinch to zoom, then hold your finger on the corner.':round===0?'Drag to spin, pinch to zoom. Hold your finger on the spot to drop your pin.':'Hold your finger on the spot to drop your pin.'}
