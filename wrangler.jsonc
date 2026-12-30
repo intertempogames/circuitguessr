@@ -1,6 +1,7 @@
 {
   // Cloudflare puts these files online as they are. There's nothing to build.
-  "name": "playtrackmap",
+  // The name must match the project in the Cloudflare dashboard.
+  "name": "circuitguessr",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "." }
 }
