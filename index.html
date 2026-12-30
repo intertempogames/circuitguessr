@@ -280,6 +280,32 @@ function flagAt(p){if(!p)return;const[a,b]=p;x.strokeStyle='#fff';x.lineWidth=3;
 function tween(from,to,ms,step){cancelAnimationFrame(anim);if(reduce||document.hidden){step(1);paint();return}const t0=performance.now();(function f(t){const u=Math.max(0,Math.min(1,(t-t0)/ms)),e=u<.5?2*u*u:1-(2-2*u)**2/2;step(e);paint();if(u<1)anim=requestAnimationFrame(f)})(t0)}
 const mix=(a,b,e)=>a+(b-a)*e, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
+// Close-up satellite photos: squares of a flat map in levels 4 to 7, each level twice as sharp. Only the ones in view get fetched.
+const close={
+  lists:null,asked:false,got:new Map(),busy:0,done:false,
+  start(g){this.got.clear();this.busy=0;this.pr=null;const pr=g.createProgram(),sh=(t,src)=>{const o=g.createShader(t);g.shaderSource(o,'#version 300 es\nprecision highp float;'+src);g.compileShader(o);g.attachShader(pr,o)};
+    sh(g.VERTEX_SHADER,`uniform vec3 b;uniform vec2 c,s;uniform float r,lon,lat;out vec2 u;out float z;const float PI=3.14159265359;
+      void main(){int q=gl_VertexID/6,v=gl_VertexID%6;vec2 k=vec2(v==1||v>=4?1:0,v==2||v==3||v==5?1:0);u=(vec2(q%16,q/16)+k)/16.;
+      float a=atan(sinh(PI*(1.-2.*(b.y+u.y*b.z)))),d=(b.x+u.x*b.z)*2.*PI-PI-lon;z=sin(lat)*sin(a)+cos(lat)*cos(a)*cos(d);
+      gl_Position=vec4((c+r*vec2(cos(a)*sin(d),cos(lat)*sin(a)-sin(lat)*cos(a)*cos(d)))/s*2.-1.,0,1);}`);
+    sh(g.FRAGMENT_SHADER,'uniform sampler2D t;in vec2 u;in float z;out vec4 o;void main(){if(z<=0.)discard;o=vec4(texture(t,u).rgb*mix(.62,1.,smoothstep(0.,.55,z)),1);}');
+    g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))return;this.pr=pr;this.u=Object.fromEntries(['b','c','s','r','lon','lat'].map(n=>[n,g.getUniformLocation(pr,n)]))},
+  index(){if(this.asked)return;this.asked=true;fetch('tiles/index.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{this.lists=j.map((b,i)=>{const lv=i+4,n=2**lv,bits=atob(b),out=[];
+      for(let k=0;k<n*n;k++)if(bits.charCodeAt(k>>3)>>(k&7)&1){const X=k%n,Y=k/n|0,at=(a,b)=>{const la=Math.atan(Math.sinh(Math.PI*(1-2*b/n))),lo=a/n*2*Math.PI-Math.PI;return[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)]},c=at(X+.5,Y+.5),dot=q=>q[0]*c[0]+q[1]*c[1]+q[2]*c[2];
+        out.push({id:`${lv}/${X}/${Y}`,b:[X/n,Y/n,1/n],c,r:Math.acos(Math.min(1,dot(at(X,Y)),dot(at(X,Y+1))))})}return out});draw()}).catch(()=>setTimeout(()=>this.asked=false,5000))},
+  fetch(g,t){this.busy++;const e={at:0};this.got.set(t.id,e);const i=new Image();i.src=`tiles/${t.id}.webp`;
+    i.decode().then(()=>{if(sat.gl!==g||g.isContextLost()||this.got.get(t.id)!==e)return;e.tex=g.createTexture();g.bindTexture(g.TEXTURE_2D,e.tex);g.texImage2D(g.TEXTURE_2D,0,g.RGB8,g.RGB,g.UNSIGNED_BYTE,i);
+      for(const[k,v]of[['MIN_FILTER',g.LINEAR],['MAG_FILTER',g.LINEAR],['WRAP_S',g.CLAMP_TO_EDGE],['WRAP_T',g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,g['TEXTURE_'+k],v)},()=>{e.bad=true;setTimeout(()=>this.got.get(t.id)===e&&this.got.delete(t.id),8000)}).then(()=>{if(sat.gl===g){this.busy--;draw()}})},
+  paint(g,cx,cy,r,lon,lat,w,h){this.done=false;const rad=Math.PI/180,world=2*Math.PI*r*Math.cos(lat*rad);if(world<4600||!this.pr)return;if(!this.lists)return this.index();
+    const top=clamp(Math.ceil(Math.log2(world/512)-.35),4,7),v=Math.asin(Math.min(1,(Math.hypot(w,h)/2+Math.abs(h/2-cy))/r)),c=[Math.cos(lat*rad)*Math.cos(lon*rad),Math.cos(lat*rad)*Math.sin(lon*rad),Math.sin(lat*rad)];
+    const see=lv=>this.lists[lv-4].filter(t=>{t.d=Math.acos(clamp(t.c[0]*c[0]+t.c[1]*c[1]+t.c[2]*c[2],-1,1));return t.d<v+t.r}),now=performance.now(),lots=new Map();
+    for(let lv=4;lv<=top;lv++)lots.set(lv,see(lv));
+    g.useProgram(this.pr);g.uniform2f(this.u.c,cx,cy);g.uniform2f(this.u.s,w,h);g.uniform1f(this.u.r,r);g.uniform1f(this.u.lon,lon*rad);g.uniform1f(this.u.lat,lat*rad);
+    for(const l of lots.values())for(const t of l){const e=this.got.get(t.id);if(e)e.at=now;if(!e?.tex)continue;g.bindTexture(g.TEXTURE_2D,e.tex);g.uniform3f(this.u.b,...t.b);g.drawArrays(g.TRIANGLES,0,1536)}
+    const need=lots.get(top);this.done=need.every(t=>this.got.get(t.id)?.tex);
+    for(const t of[...need.length>12||top<6?[]:lots.get(top-2),...need.sort((a,b)=>a.d-b.d)])if(this.busy<8&&!this.got.has(t.id))this.fetch(g,t);
+    if(this.got.size>180)for(const[id,e]of[...this.got].filter(q=>q[1].tex&&q[1].at<now).sort((a,b)=>a[1].at-b[1].at).slice(0,40)){g.deleteTexture(e.tex);this.got.delete(id)}}
+};
 // Satellite globe: NASA's picture wrapped round the globe by the graphics chip. The picture only downloads if the player asks for it.
 const sat={
   on:store.get('tm-map','')==='sat',ok:typeof WebGL2RenderingContext!=='undefined',img:null,gl:null,
@@ -293,21 +319,33 @@ const sat={
       float l=log2(${this.img.naturalWidth}./(2.*PI*r))-.5*log2(max(z,.05));
       o=vec4(textureLod(t,vec2(b/(2.*PI)+.5,.5-a/PI),max(l,0.)).rgb*mix(.62,1.,smoothstep(0.,.55,z)),1);}`);
     g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw Error('Shader');g.useProgram(pr);
-    g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGB8,g.RGB,g.UNSIGNED_BYTE,this.img);g.generateMipmap(g.TEXTURE_2D);
+    this.tex=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.tex);g.texImage2D(g.TEXTURE_2D,0,g.RGB8,g.RGB,g.UNSIGNED_BYTE,this.img);g.generateMipmap(g.TEXTURE_2D);
     g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
-    this.u=Object.fromEntries(['c','r','lon','lat'].map(n=>[n,g.getUniformLocation(pr,n)]));this.gl=g},
+    this.u=Object.fromEntries(['c','r','lon','lat'].map(n=>[n,g.getUniformLocation(pr,n)]));this.pr=pr;this.gl=g;close.start(g)},
   // Draws the globe and says whether it could
   paint(cx,cy,R,lon,lat){const g=this.gl;if(!this.on||!g)return false;if(g.isContextLost()){this.gl=null;setTimeout(()=>this.load().then(draw,()=>{}),500);return false}
-    const c=g.canvas,w=cv.width,h=cv.height;if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.viewport(0,0,w,h);
+    const c=g.canvas,w=cv.width,h=cv.height;if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.viewport(0,0,w,h);g.useProgram(this.pr);g.bindTexture(g.TEXTURE_2D,this.tex);
     g.uniform2f(this.u.c,cx*D,h-cy*D);g.uniform1f(this.u.r,R*D);g.uniform1f(this.u.lon,lon*Math.PI/180);g.uniform1f(this.u.lat,lat*Math.PI/180);
-    g.drawArrays(g.TRIANGLES,0,3);x.drawImage(c,0,0,W,H);return true},
+    g.drawArrays(g.TRIANGLES,0,3);close.paint(g,cx*D,h-cy*D,R*D,lon,lat,w,h);x.drawImage(c,0,0,W,H);return true},
   label(){const b=$('style');b.hidden=!this.ok||view!==globe;b.className=this.on?'':'sat';b.lastChild.textContent=this.on?'Drawn':'Satellite';b.setAttribute('aria-label',this.on?'Change to the drawn map':'Change to the satellite map');
-    if(view===globe)$('credit').innerHTML=this.on&&this.gl?'<span>Picture: NASA</span>':''},
+    if(view===globe)$('credit').innerHTML=this.on&&this.gl?'<span>Pictures: Earth Genome, NASA</span>':''},
   async set(on,quiet){const b=$('style');this.on=on;if(on){b.disabled=true;b.lastChild.textContent='Loading';try{await this.load()}catch(e){this.on=false;if(!this.img&&!quiet)$('info').textContent='The satellite map didn’t load. Check your connection and try again.';else if(this.img)this.ok=false}b.disabled=false}
     if(!quiet)store.set('tm-map',this.on?'sat':'');this.label();draw()}
 };
 // Globe
 const land=topojson.feature(WORLD,WORLD.objects.countries),borders=topojson.mesh(WORLD,WORLD.objects.countries,(a,b)=>a!==b),grid=d3.geoGraticule10();
+// Finer coastlines and borders, fetched the first time someone zooms in. Only the pieces near the middle of the view get drawn.
+const fine={
+  from:2.5,sets:null,asked:false,
+  load(){if(this.asked)return;this.asked=true;fetch('images/shapes.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(t=>{
+      const o=t.objects.countries,rad=Math.PI/180,box=(type,coordinates)=>{const v=(type==='Polygon'?coordinates[0]:coordinates).map(([a,b])=>[Math.cos(b*rad)*Math.cos(a*rad),Math.cos(b*rad)*Math.sin(a*rad),Math.sin(b*rad)]),
+          m=[0,1,2].map(i=>v.reduce((n,q)=>n+q[i],0)),l=Math.hypot(...m)||1,c=[Math.atan2(m[1],m[0])/rad,Math.asin(m[2]/l)/rad];
+          return{type,coordinates,c,r:Math.acos(clamp(Math.min(...v.map(q=>(q[0]*m[0]+q[1]*m[1]+q[2]*m[2])/l)),-1,1))}},
+        cut=m=>m.coordinates.flatMap(l=>{const out=[];for(let i=0;i<l.length-1;i+=60)out.push(box('LineString',l.slice(i,i+61)));return out}),
+        polys=topojson.feature(t,o).features.flatMap(f=>!f.geometry?[]:f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).map(c=>box('Polygon',c));
+      this.sets={land:polys,coast:cut(topojson.mesh(t,o,(a,b)=>a===b)),borders:cut(topojson.mesh(t,o,(a,b)=>a!==b))};draw()}).catch(()=>setTimeout(()=>this.asked=false,5000))},
+  near(name,g){const v=Math.asin(Math.min(1,(Math.hypot(W,H)/2+g.up)/(g.R()*g.k)))+.01,c=[g.lon,g.lat];return{type:'GeometryCollection',geometries:this.sets[name].filter(o=>d3.geoDistance(o.c,c)<o.r+v)}}
+};
 const globe={
   lon:5,lat:28,k:1,up:0,proj:d3.geoOrthographic().precision(.5),
   R(){return Math.min(W,H)/2-10},
@@ -318,15 +356,17 @@ const globe={
   at(px,py){this.set();if(Math.hypot(px-W/2,py-H/2+this.up)>this.R()*this.k)return null;const q=this.proj.invert([px,py]);return q&&isFinite(q[0])?q:null},
   xy(q){this.set();return d3.geoDistance(q,[this.lon,this.lat])<1.57?this.proj(q):null},
   paint(){this.set();const p=d3.geoPath(this.proj,x),sea=()=>{x.beginPath();x.arc(W/2,H/2-this.up,this.R()*this.k,0,7)};
+    const near=this.k>fine.from;if(near&&!fine.sets)fine.load();const sharp=near&&fine.sets,edge=sharp?fine.near('borders',this):borders;
+    this.proj.precision(sharp?0:.5);
     if(sat.paint(W/2,H/2-this.up,this.R()*this.k,this.lon,this.lat)){
-      if(this.k>4){x.beginPath();p(land);x.strokeStyle='rgba(250,248,255,.35)';x.lineWidth=.8;x.stroke()}
-      x.beginPath();p(borders);x.strokeStyle='rgba(250,248,255,.6)';x.lineWidth=this.k>3?1.2:.7;x.stroke()}
+      if(!close.done&&(sharp||this.k>4)){x.beginPath();p(sharp?fine.near('coast',this):land);x.strokeStyle='rgba(250,248,255,.35)';x.lineWidth=.8;x.stroke()}
+      x.beginPath();p(edge);x.strokeStyle='rgba(250,248,255,.6)';x.lineWidth=this.k>3?1.2:.7;x.stroke()}
     else{sea();x.fillStyle='#0D0B13';x.fill();
     x.beginPath();p(grid);x.strokeStyle='rgba(250,248,255,.09)';x.lineWidth=1;x.stroke();
-    x.beginPath();p(land);x.fillStyle='#8F86AD';x.fill();
-    x.beginPath();p(borders);x.strokeStyle='#15131C';x.lineWidth=this.k>3?1.2:.7;x.stroke()}
+    x.beginPath();p(sharp?fine.near('land',this):land);x.fillStyle='#8F86AD';x.fill();
+    x.beginPath();p(edge);x.strokeStyle='#15131C';x.lineWidth=this.k>3?1.2:.7;x.stroke()}
     sea();x.strokeStyle='#B975FF';x.lineWidth=1.5;x.stroke();
-    if(answer&&pin){x.beginPath();p({type:'LineString',coordinates:[pin,answer]});x.strokeStyle='#15131C';x.lineWidth=5;x.stroke();x.strokeStyle='#FAF8FF';x.lineWidth=2.5;x.setLineDash([8,6]);x.stroke();x.setLineDash([])}
+    this.proj.precision(.5);if(answer&&pin){x.beginPath();p({type:'LineString',coordinates:[pin,answer]});x.strokeStyle='#15131C';x.lineWidth=5;x.stroke();x.strokeStyle='#FAF8FF';x.lineWidth=2.5;x.setLineDash([8,6]);x.stroke();x.setLineDash([])}
     if(pin)marker(this.xy(pin),'#B975FF');if(answer)flagAt(this.xy(answer))},
   show(a,b){const up=0,far=d3.geoDistance(a,b),m=d3.geoInterpolate(a,b)(.5),s=[this.lon,this.lat,this.k];
     const k=clamp(.62/Math.max(Math.sin(Math.min(far/2,1.5)),.02),.8,18);let dl=((m[0]-s[0]+540)%360+360)%360-180;
@@ -610,6 +650,7 @@ function you(){
   <div class="rows"><div>Days played<b>${played}</b></div><div>Best score<b>${stats.best?fmt(stats.best):'–'}</b></div></div>
   <details><summary>Change your nickname</summary><form style="display:grid;gap:10px;padding-bottom:12px">${nickField()}<p class="err" role="alert"></p><button class="main">Save nickname</button></form></details>
   <details><summary>Save your progress</summary><p>This phone remembers you by itself. To be safe, or to play on another phone, get a private link and keep it somewhere only you can see. Opening it brings everything back.</p>${League.live?'<button class="main alt" id="ysave">Get my private link</button><p id="ynote" aria-live="polite" style="margin-top:10px"></p><pre id="ybox" hidden></pre>':'<p>This switches on with the leagues.</p>'}</details>
+  <details><summary>Map credits</summary><p>Satellite close-ups: <a href="https://source.coop/earthgenome/sentinel2-temporal-mosaics" target="_blank" rel="noopener">Earth Genome</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, with colours matched and gaps filled. They contain modified Copernicus Sentinel data 2022–2023. Whole globe: NASA’s Blue Marble. Country shapes: Natural Earth. Circuit shapes: ${OSM}.</p></details>
   <details><summary>What we keep about you</summary><p>Your scores, streak and garage stay on this phone. If you join a league or save your progress, we also store your nickname, scores and that progress in our database. The people in your leagues see your nickname and scores. We don’t ask for your name, email or location, and there are no adverts or trackers.</p><button class="main alt" id="ydel">Delete everything</button><p id="ydnote" aria-live="polite" style="margin-top:10px"></p></details></div>`;
   el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>WALKS[b.dataset.g]&&openWalk(b.dataset.g));
   form(el.querySelector('form'),async v=>{if(!v.nick)throw Error('Type a nickname first.');await League.rename(v.nick);you()});
