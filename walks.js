@@ -20,27 +20,32 @@ const WALKS={
 "18"
 ],
 [
-"First F1 winner",
-"Nino Farina"
+"Most F1 wins",
+"Lewis Hamilton, 9"
 ]
 ],
 "sectors": [
 [
 "The place",
-"The circuit sits on the border between Northamptonshire and Buckinghamshire, so a lap takes in both counties.",
-"From 1943 to 1946 this was RAF Silverstone, a wartime airfield. When the RAF left, racing drivers moved in."
+"The circuit sits right on the border between Northamptonshire and Buckinghamshire, so a lap takes in both counties.",
+"It started as a wartime airfield. From 1943 to 1946 this was RAF Silverstone, where crews trained on Wellington bombers. After the war Britain had no big race track left, but it had plenty of empty airfields."
 ],
 [
 "The circuit",
-"The first race was unofficial. In 1947, twelve drivers raced around the airfield and one of them hit a sheep. It's been known as the Mutton Grand Prix ever since.",
-"A year later about 100,000 people came to see the first proper Grand Prix here. Then, on 13 May 1950, Silverstone held the first ever World Championship race, with King George VI watching."
+"The first race here wasn't official. In September 1947 some drivers raced round the airfield, and one of them, Maurice Geoghegan, hit a sheep. It's been known as the Mutton Grand Prix ever since.",
+"A year later about 100,000 people came to see the first proper Grand Prix. Then in 1950 Silverstone held the first ever World Championship race, with King George VI watching.",
+"The corner names tell you what used to be here. The Wellington Straight was one of the runways, and Hangar Straight ran past two big hangars. Abbey and Luffield come from an old abbey nearby.",
+"Becketts and Chapel are named after a chapel to Saint Thomas Becket. It was knocked down in 1943 to make room for the airfield."
 ],
 [
 "The moments",
-"Lewis Hamilton has won here nine times, a record for any driver at a single circuit. The ninth, in 2024, ended a wait of more than two years for a win.",
-"Carlos Sainz had waited even longer. He took his first pole and his first win here in 2022, at his 150th start."
+"Lewis Hamilton has won here nine times, a record for any driver at a single circuit. In 2008 he did it in the rain, by more than a minute.",
+"In 2020 he nearly lost one at the very end. His front tyre burst with half a lap to go, and he limped home on three wheels. He still beat Max Verstappen by nearly six seconds.",
+"The ninth, in 2024, was his first win anywhere for 56 races.",
+"Carlos Sainz had waited even longer. He took his first pole and his first win here in 2022, at his 150th start. That was the race when Zhou Guanyu's car was flipped upside down at the first corner and ended up behind the tyre wall. He wasn't badly hurt."
 ]
-]
+],
+"talk": "Lewis Hamilton won the 2020 British Grand Prix on three wheels."
 },
 "Vienna": {
 "figures": [
@@ -64,20 +69,24 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Vienna is the capital of Austria, with just over two million people. The Danube runs through it.",
-"The historic centre became a World Heritage Site in 2001. In the Prater park, a Ferris wheel nearly 65 metres tall turns above the trees."
+"Vienna is the capital of Austria, with about two million people. The Danube runs through it.",
+"One of its best-known sights is a giant Ferris wheel, nearly 65 metres tall. It was built in 1897, to celebrate the emperor's 50 years on the throne. You can see it in the James Bond film The Living Daylights."
 ],
 [
 "The people",
-"Toto is short for Torger. Before he ran a team he raced, starting in Formula Ford in 1992. He won his class in the Nürburgring 24 Hours two years later.",
-"He made his money investing in technology companies, then bought into the Williams F1 team in 2009. His wife Susie, a former racing driver from Scotland, runs F1 Academy."
+"Toto is short for Torger. He grew up here and went to a French school, and he wanted to be a racing driver. He says he saw Alex Wurz drive and realised he'd never be that good. He still won his class in the Nürburgring 24 Hours in 1994.",
+"He made his money by investing in internet companies instead. In 2009 he bought into the Williams F1 team.",
+"That same year he went after a lap record at the Nürburgring, and a tyre burst at about 300 km/h. He couldn't smell or taste anything for six months. A driver called Susie Stoddart rang to see how he was. They got married two years later.",
+"Niki Lauda was born in Vienna too, in 1949. His family were rich, and they didn't want him to race. His grandfather even got a bank to turn down his loan. So Niki went to another bank, and used his life insurance to back it."
 ],
 [
 "The moments",
-"Wolff joined Mercedes in 2013. The team won eight constructors' titles in a row, up to 2021.",
-"Another Viennese was there with him. Niki Lauda, born here in 1949, was the team's chairman until his death in 2019. He won three world titles, and in 1976 he was racing again six weeks after a crash that left him badly burned."
+"Lauda won three world titles. In 1976 he was badly burned in a crash, and he was racing again six weeks later. He also started his own airlines, and sometimes flew the planes himself.",
+"The two of them ended up at Mercedes together. Lauda became the chairman in 2012, and he helped persuade Lewis Hamilton to join. Wolff arrived in January 2013.",
+"From 2014 the team won eight constructors' titles in a row. Lauda was there for the first five. He died in 2019, and he's buried in Vienna."
 ]
-]
+],
+"talk": "Niki Lauda's grandfather got the bank to turn down his racing loan, so he went to another bank."
 },
 "Zandvoort": {
 "figures": [
@@ -94,27 +103,32 @@ const WALKS={
 "14"
 ],
 [
-"First race winner",
-"Prince Bira"
+"Last F1 winner",
+"Lando Norris, 2026"
 ]
 ],
 "sectors": [
 [
 "The place",
-"Zandvoort is a beach town on the North Sea, about 35 km west of Amsterdam. Around 17,000 people live here, and trains run to Amsterdam every half hour.",
-"It was a fishing village until the first resort opened in 1828. In the Second World War much of the seafront was pulled down to make way for coastal defences."
+"Zandvoort is a beach town on the North Sea, about half an hour by train from Amsterdam. Around 17,000 people live here.",
+"It was a fishing village before the tourists came. In the Second World War the Germans cleared most people out and pulled down much of the seafront to build defences. There are still hundreds of old bunkers in the area."
 ],
 [
 "The circuit",
-"The track runs through the sand dunes behind the beach. It was built after the war, using roads the occupying German army had left behind.",
-"Two corners are steeply banked. The Hugenholtz corner tilts at 19 degrees and the last corner at 18, so drivers can take them faster."
+"The track runs through the sand dunes behind the beach. The mayor had a clever trick for getting it built. During the war he got the Germans to build a long straight road, supposedly for parades. It became the main straight, and rubble from the ruined hotels went underneath the track.",
+"The first race was in August 1948, and F1 came in 1952.",
+"The first corner is called Tarzan. The story goes that a local man with that nickname would only give up his vegetable garden if they named the corner after him.",
+"Two corners are steeply banked. The Hugenholtz corner tilts at 19 degrees and the last corner at 18, which is twice as steep as the banking F1 used at Indianapolis."
 ],
 [
 "The moments",
-"James Hunt took his first Grand Prix win here in 1975. Ten years later Niki Lauda took his last, and then F1 stayed away for 36 years.",
-"When it came back in 2021, Max Verstappen won three home races in a row. Lando Norris and Oscar Piastri won the next two, and Norris won again in 2026, the final year of the deal."
+"James Hunt took his first Grand Prix win here in 1975, in a car from the tiny Hesketh team. It was the only race they ever won.",
+"Ten years later Niki Lauda won the last one, just 0.2 seconds ahead of his team-mate, Alain Prost. It was the final win of his career too. The circuit went bankrupt, and part of the land became holiday homes and a golf course.",
+"F1 stayed away for 36 years. When it came back in 2021, Max Verstappen won three home races in a row.",
+"Lando Norris and Oscar Piastri won the next two. Norris won again in 2026, and then the race dropped off the calendar."
 ]
-]
+],
+"talk": "The mayor of Zandvoort got the Germans to build him a road in the war, and it became the main straight."
 },
 "Circuit Gilles Villeneuve": {
 "figures": [
@@ -179,20 +193,25 @@ const WALKS={
 "sectors": [
 [
 "The place",
-"Istanbul is split by the Bosphorus, with one side in Europe and the other in Asia. More than 15 million people live here, and the circuit is on the Asian side.",
-"The city has had several names. It began as Byzantium, became Constantinople in AD 330, and officially became Istanbul in 1930."
+"Istanbul is a city on two continents. The Bosphorus runs through the middle, with Europe on one side and Asia on the other. More than 15 million people live here, and the circuit is out on the Asian side.",
+"It began as Byzantium, then became Constantinople in about AD 330. It only officially became Istanbul in 1930. The name is thought to come from Greek words meaning \"to the city\"."
 ],
 [
 "The circuit",
-"Hermann Tilke designed it, and it runs anticlockwise, which is unusual in F1.",
-"Its famous corner is Turn 8, one long, fast left-hander with four separate apexes. It's very hard on tyres. Juan Pablo Montoya's race lap record from 2005, the first year, still stands."
+"Hermann Tilke designed it. The plan was for the cars to go clockwise, like at most tracks. Then he decided it would be harder the other way round, so they turned it about.",
+"Its famous corner is Turn 8, one long, very fast left-hander with four separate apexes. It's very hard on drivers and tyres. Some people call it Diabolica.",
+"Juan Pablo Montoya set the race lap record in 2005, the first year F1 came. It still stands."
 ],
 [
 "The moments",
-"Felipe Massa won here three years running, from 2006 to 2008.",
-"In 2020 a new surface and rain made the track so slippery that Lance Stroll said driving on ice in Canada had helped him take pole. Lewis Hamilton won from sixth, using one set of tyres for 50 laps. It gave him his seventh title, level with Michael Schumacher. F1 is due back in 2027."
+"Felipe Massa won here three years running, from 2006 to 2008. In 2006 Fernando Alonso beat Michael Schumacher to second place by inches.",
+"In 2010 the two Red Bulls were fighting for the lead when Sebastian Vettel and Mark Webber drove into each other. People still argue about whose fault it was. Lewis Hamilton won.",
+"F1 left after 2011, then came back in 2020 because of Covid. The track had a new surface that was only two weeks old, and with rain on top it was like driving on oil. Lance Stroll took his first pole.",
+"Hamilton started sixth. He changed tyres once, and wore that set almost smooth. When the team offered him new ones near the end, he said no. He won by half a minute, and it gave him his seventh title, level with Schumacher. His team-mate, Valtteri Bottas, spun six times.",
+"F1 is due back in 2027."
 ]
-]
+],
+"talk": "Lewis Hamilton won his seventh title at Istanbul on tyres that were nearly bald."
 },
 "Suzuka": {
 "figures": [
