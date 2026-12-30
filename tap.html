@@ -107,7 +107,7 @@ pre{white-space:pre-wrap;background:#0f1113;border-radius:6px;padding:12px;margi
 <div class="sheet" id="start" hidden><div class="card"><div class="flag"></div><div class="in">
   <h2 id="shead">Know your circuits?</h2>
   <ul>
-    <li><b>1–5</b><span>Three tracks to find and two motorsport questions. Hold your finger on the globe to drop your pin. The closer you are, the more you score.</span></li>
+    <li><b>1–5</b><span>Find the tracks and answer the motorsport questions. Hold your finger on the globe to drop your pin. The closer you are, the more you score.</span></li>
     <li><b>+</b><span>Fancy more? Finish with a bonus corner. It never changes your main score.</span></li>
   </ul>
   <p class="vs" id="svs" hidden></p>
@@ -169,13 +169,17 @@ const shuffle=(a,seed)=>{const r=rng(seed);return a.map(x=>[r(),x]).sort((p,q)=>
 const deal=(a,n,seed)=>{const k=n%a.length,half=Math.ceil(a.length/2),all=shuffle(a,seed),part=k<half?all.slice(0,half):all.slice(half);
   return shuffle(part,seed+Math.floor(n/a.length)+(k<half?'x':'y'))[k<half?k:k-half]};
 function pickSet(n,seed){
-  const pool=l=>ASK.filter(t=>t.daily&&t.level===l),from=(l,key)=>deal(pool(l),n,seed+key);
-  const [track,corner]=pickCorner(n,seed);
-  const people=from('people','p160'),quiz=from('trivia','q');
-  // If the trivia answer is also today's easy, medium or hard track, use the one that's furthest from its own turn
-  const other=(l,key)=>{const a=from(l,key);if(a.at!==quiz.at)return a;const p=pool(l),gap=t=>{let d=1;while(d<p.length&&deal(p,n+d,seed+key)!==t&&(n<d||deal(p,n-d,seed+key)!==t))d++;return d};
-    return p.filter(t=>t.at!==quiz.at).sort((s,t)=>gap(t)-gap(s))[0]};
-  return{title:'',rounds:[other(1,'a'),people,other(2,'b'),quiz,other(3,'c')],track,corner};
+  const used=new Set(),[track,corner]=pickCorner(n,seed);
+  // Takes card i from the shuffled pack for a level. If its answer has already come up today, takes the card that's furthest from its own turn.
+  const take=(level,i,key)=>{
+    const p=ASK.filter(t=>t.daily&&t.level===level),at=j=>j<0?null:deal(p,j,seed+key);let q=at(i);
+    if(used.has(q.at)){const gap=t=>{let d=1;while(d<p.length&&at(i+d)!==t&&at(i-d)!==t)d++;return d};
+      q=p.filter(t=>!used.has(t.at)).sort((s,t)=>gap(t)-gap(s))[0]}
+    used.add(q.at);return q};
+  // Round 5 takes turns: an obscure circuit one day, a second trivia question the next. So trivia uses three cards every two days.
+  const pair=Math.floor(n/2),odd=n%2,people=take('people',n,'p160'),quiz=take('trivia',pair*3+odd,'q');
+  const last=odd?take('trivia',pair*3+2,'q'):take(3,pair,'c'),mid=take(2,n,'b'),easy=take(1,n,'a');
+  return{title:'',rounds:[easy,people,mid,quiz,last],track,corner};
 }
 function pickCorner(n,seed){const names=Object.keys(LAPS),track=deal(names,n,seed+'d');return[track,deal(Object.keys(LAPS[track].corners),Math.floor(n/names.length),seed+track)]}
 function dailySet(){
