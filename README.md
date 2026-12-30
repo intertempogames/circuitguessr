@@ -6,7 +6,7 @@ Satellite imagery © Mapbox © Maxar. Track data in `circuits.json`.
 
 ## Tap the Track
 
-`tap.html` is a second daily game. Three rounds ask where a circuit is, one is a trivia question, and you answer by tapping a globe. The last round shows a circuit from above and asks for a named corner, for triple points. The maximum is 1,000.
+`tap.html` is a second daily game. Five rounds, answered by tapping a globe: an easy circuit (×1), a question about people or factories (×1), a medium circuit (×2), a harder trivia question (×3) and an obscure circuit (×3). The maximum is 1,000. Afterwards there's an optional bonus: tap a named corner on a drawn circuit, for a separate score out of 100.
 
 - `tap-questions.js`: the places, questions, facts and category tags.
 - `tap-data.js`: country shapes (Natural Earth, public domain), and circuit laps and corners (© OpenStreetMap contributors, ODbL).

@@ -4,7 +4,7 @@
 // QUESTIONS: what gets asked. One place can have as many questions as you like.
 //   id     the name used for themed days in tap.html
 //   at     the answer, a name from PLACES
-//   level  1 easy, 2 medium, 3 hard, or 'trivia'
+//   level  1 easy, 2 medium, 3 hard, 'people' (easier questions) or 'trivia' (harder ones)
 //   kind   the small label under the question
 //   tags   categories, for a future categories board
 //   q      the question. Leave it out and the game asks "Where is <place>?"
@@ -94,6 +94,22 @@ const PLACES=[
 ["Adelaide", "South Australia", -34.9275, 138.6175],
 ["Urbino", "Marche, Italy", 43.7262, 12.6365],
 ["Lanark", "South Lanarkshire, Scotland", 55.6749, -3.777],
+["Vienna", "Austria", 48.2082, 16.3738],
+["Enstone", "Oxfordshire, England", 51.917, -1.41],
+["Faenza", "Emilia-Romagna, Italy", 44.2857, 11.8833],
+["Kannapolis", "North Carolina, USA", 35.4874, -80.6217],
+["Hinwil", "Near Zurich, Switzerland", 47.3, 8.843],
+["Merano", "South Tyrol, Italy", 46.6713, 11.1594],
+["Leamington Spa", "Warwickshire, England", 52.2852, -1.5201],
+["Colchester", "Essex, England", 51.8892, 0.9042],
+["St Peter South Elmham", "Suffolk, England", 52.414, 1.432],
+["Birmingham", "West Midlands, England", 52.435, -1.845],
+["Woking", "Surrey, England", 51.3457, -0.548],
+["Milton Keynes", "Buckinghamshire, England", 52.0406, -0.7594],
+["Maranello", "Emilia-Romagna, Italy", 44.5256, 10.8664],
+["Brackley", "Northamptonshire, England", 52.0327, -1.147],
+["Grove", "Oxfordshire, England", 51.607, -1.437],
+["Verzuolo", "Piedmont, Italy", 44.6, 7.483],
 ];
 const QUESTIONS=[
 {"id": "Silverstone", "at": "Silverstone", "level": 1, "kind": "Race circuit", "tags": ["uk", "f1"], "fact": "It hosted the first ever World Championship F1 race, on 13 May 1950."},
@@ -186,4 +202,20 @@ const QUESTIONS=[
 {"id": "senna-home-win", "at": "Interlagos", "level": "trivia", "kind": "Trivia", "tags": ["f1", "firsts"], "q": "Where did Ayrton Senna finally win his home Grand Prix in 1991?", "fact": "He nursed the car home stuck in sixth gear, and could barely lift the trophy."},
 {"id": "vettel-first-win", "at": "Monza", "level": "trivia", "kind": "Trivia", "tags": ["f1", "firsts"], "q": "Where did Sebastian Vettel take his first F1 win?", "fact": "He won in the wet for Toro Rosso in 2008, aged 21. It was the team's first win too."},
 {"id": "mcrae-born", "at": "Lanark", "level": "trivia", "kind": "Trivia", "tags": ["wrc", "drivers", "uk"], "q": "Where was rally champion Colin McRae born?", "fact": "In 1995 he became the first British driver to win the World Rally Championship."},
+{"id": "wolff-born", "at": "Vienna", "level": "people", "kind": "People and places", "tags": ["f1", "people"], "q": "Where was Mercedes boss Toto Wolff born?", "fact": "He raced too: he won the Dubai 24 Hour in 2006 and set a lap record on the Nürburgring Nordschleife in 2009."},
+{"id": "alpine-factory", "at": "Enstone", "level": "people", "kind": "People and places", "tags": ["f1", "factories", "uk"], "q": "Where is the Alpine F1 factory?", "fact": "Benetton moved here in 1992. Michael Schumacher and Fernando Alonso both won two titles with the team."},
+{"id": "racing-bulls-factory", "at": "Faenza", "level": "people", "kind": "People and places", "tags": ["f1", "factories"], "q": "Where is the Racing Bulls F1 team based?", "fact": "The team grew out of Minardi, which raced in F1 from 1985 to 2005."},
+{"id": "haas-factory", "at": "Kannapolis", "level": "people", "kind": "People and places", "tags": ["f1", "factories"], "q": "Where is the Haas F1 team's headquarters?", "fact": "Haas finished sixth in its first race, in Australia in 2016, with Romain Grosjean."},
+{"id": "audi-factory", "at": "Hinwil", "level": "people", "kind": "People and places", "tags": ["f1", "factories"], "q": "Where is Audi's F1 car factory?", "fact": "This was Sauber's home. Audi took the team over and made its F1 debut in Australia in 2026."},
+{"id": "steiner-born", "at": "Merano", "level": "people", "kind": "People and places", "tags": ["f1", "people"], "q": "Where was former Haas boss Guenther Steiner born?", "fact": "He's a butcher's son who started out as a rally mechanic with Mazda."},
+{"id": "horner-born", "at": "Leamington Spa", "level": "people", "kind": "People and places", "tags": ["f1", "people", "uk"], "q": "Where was former Red Bull boss Christian Horner born?", "fact": "He was 31 when he took charge of Red Bull in 2005."},
+{"id": "newey-born", "at": "Colchester", "level": "people", "kind": "People and places", "tags": ["f1", "people", "uk"], "q": "Where was car designer Adrian Newey born?", "fact": "He was expelled from Repton School at 16, reportedly for turning a school concert up so loud that it cracked stained-glass windows."},
+{"id": "ecclestone-born", "at": "St Peter South Elmham", "level": "people", "kind": "People and places", "tags": ["f1", "people", "uk"], "q": "Where was former F1 boss Bernie Ecclestone born?", "fact": "It's a tiny Suffolk hamlet. As a driver, he tried and failed to qualify for the 1958 Monaco Grand Prix."},
+{"id": "walker-born", "at": "Birmingham", "level": "people", "kind": "People and places", "tags": ["f1", "people", "uk"], "q": "Where was commentator Murray Walker born?", "fact": "He commanded a Sherman tank in the Second World War. His first radio broadcast was the 1949 British Grand Prix."},
+{"id": "mclaren-factory", "at": "Woking", "level": "people", "kind": "People and places", "tags": ["f1", "factories", "uk"], "q": "Where is the McLaren F1 factory?", "fact": "Norman Foster designed it. Water from its lakes cools the building and the wind tunnels."},
+{"id": "red-bull-factory", "at": "Milton Keynes", "level": "people", "kind": "People and places", "tags": ["f1", "factories", "uk"], "q": "Where is the Red Bull F1 factory?", "fact": "The team began as Jackie Stewart's, then became Jaguar. Red Bull bought it in 2004."},
+{"id": "ferrari-factory", "at": "Maranello", "level": "people", "kind": "People and places", "tags": ["f1", "factories"], "q": "Where is Ferrari's F1 team based?", "fact": "Enzo Ferrari moved here from Modena in 1943. Ferrari is the only team to have raced in every F1 season."},
+{"id": "mercedes-factory", "at": "Brackley", "level": "people", "kind": "People and places", "tags": ["f1", "factories", "uk"], "q": "Where is the Mercedes F1 car factory?", "fact": "This was Brawn GP's home before Mercedes took over. The engines are built in nearby Brixworth."},
+{"id": "williams-factory", "at": "Grove", "level": "people", "kind": "People and places", "tags": ["f1", "factories", "uk"], "q": "Where is the Williams F1 factory?", "fact": "Williams moved here from Didcot in 1996. The team has won nine constructors' titles."},
+{"id": "briatore-born", "at": "Verzuolo", "level": "people", "kind": "People and places", "tags": ["f1", "people"], "q": "Where was former Benetton boss Flavio Briatore born?", "fact": "Before F1 he worked as a ski instructor and a restaurant manager."},
 ];

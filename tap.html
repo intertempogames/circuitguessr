@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tap the Track</title>
-<meta name="claude:search" content="A daily motorsport geography game. Four rounds ask where a race circuit is and you tap a globe, then a triple-points round asks you to tap a named corner on a circuit seen from above. Dark timing-screen look with a kerb-striped header. Map quiz, circuit quiz, daily challenge.">
+<meta name="claude:search" content="A daily motorsport geography game. Five rounds name a race circuit or ask a motorsport question and you tap the answer on a globe, then an optional bonus asks you to tap a named corner on a circuit seen from above. Dark timing-screen look with a kerb-striped header. Map quiz, circuit quiz, daily challenge.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -64,6 +64,8 @@ button:focus-visible,.btn:focus-visible{outline:2px solid var(--yel);outline-off
 .res div{display:grid;grid-template-columns:1fr auto 48px;gap:10px;align-items:baseline;font-size:15px}
 .res span{color:var(--mute)}.res b{text-align:right;font:800 20px/1 var(--cond)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row .wide{grid-column:1/-1}
+.bonus{width:100%;margin:0 0 14px;padding:10px 14px;background:transparent;border:2px solid var(--yel);color:var(--yel);align-content:center}
+.bonus small{display:block;margin-top:4px;color:var(--mute);font:400 14px/1.3 Barlow,system-ui,sans-serif}
 .note{min-height:22px;margin:8px 0 0;color:var(--mute);font-size:14px}
 pre{white-space:pre-wrap;background:#0f1113;border-radius:6px;padding:12px;margin:0 0 12px;font:15px/1.5 Barlow,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
 @media(prefers-reduced-motion:reduce){.pop.go{animation:none}}
@@ -87,8 +89,8 @@ pre{white-space:pre-wrap;background:#0f1113;border-radius:6px;padding:12px;margi
 <div class="sheet" id="start" hidden><div class="card"><div class="flag"></div><div class="in">
   <h2 id="shead">Know your circuits?</h2>
   <ul>
-    <li><b>1–4</b><span>Three tracks to find and one trivia question. Tap the answer on the globe. The closer you are, the more you score.</span></li>
-    <li><b>5</b><span>You see a circuit from above. Tap the corner we name, for triple points.</span></li>
+    <li><b>1–5</b><span>Three tracks to find and two motorsport questions. Play each answer on the globe. The closer you are, the more you score.</span></li>
+    <li><b>+</b><span>Fancy more? Finish with a bonus corner. It never changes your main score.</span></li>
   </ul>
   <p class="vs" id="svs" hidden></p>
   <button id="begin" style="width:100%">LIGHTS OUT</button>
@@ -99,6 +101,8 @@ pre{white-space:pre-wrap;background:#0f1113;border-radius:6px;padding:12px;margi
   <p class="rank" id="rank"></p>
   <p class="vs" id="evs" hidden></p>
   <div class="res" id="res"></div>
+  <button class="bonus" id="bonus">BONUS CORNER<small>For proper track nerds. Your score stays the same.</small></button>
+  <p class="vs win" id="bdone" hidden></p>
   <pre id="share"></pre>
   <div class="row"><button class="wide" id="copy">COPY RESULT</button><button class="ghost" id="practice">PRACTICE</button><a class="btn ghost" id="other" href="index.html">ZOOM-OUT GAME</a></div>
   <p class="note" id="copied" aria-live="polite"></p>
@@ -113,15 +117,15 @@ pre{white-space:pre-wrap;background:#0f1113;border-radius:6px;padding:12px;margi
 const $=id=>document.getElementById(id);
 const FIRST='2026-12-30'; // the date of daily #1
 
-// Themed days. Give a UK date its own title, four questions (ids from
+// Themed days. Give a UK date its own title, five questions (ids from
 // tap-questions.js) and corner (names from tap-data.js).
 // Any date that isn't listed, or that has a name that doesn't match, gets the normal set.
-// '2027-07-04':{title:'British GP weekend',ask:['Silverstone','Thruxton','first-gp','Rowrah'],corner:['Silverstone','Copse']}
+// '2027-07-04':{title:'British GP weekend',ask:['Silverstone','horner-born','Knockhill','first-gp','Rowrah'],corner:['Silverstone','Copse']}
 const THEMES={};
 
 const spots=new Map(PLACES.map(([name,place,lat,lon])=>[name,{name,place,lat,lon}]));
 const ASK=QUESTIONS.map(q=>({...q,...spots.get(q.at),q:q.q||`Where is ${q.at}?`}));
-const MULT=[1,1,2,3,3];
+const MULT=[1,1,2,3,3], BONUS=5; // five scoring rounds, then the optional corner, which has its own score
 
 // ---------- storage, dates and the daily set ----------
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -134,20 +138,20 @@ const deal=(a,n,seed)=>shuffle(a,seed+Math.floor(n/a.length))[n%a.length];
 function pickSet(n,seed){
   const from=(l,key)=>deal(ASK.filter(t=>t.level===l),n,seed+key);
   const [track,corner]=pickCorner(n,seed);
-  const quiz=from('trivia','q');
+  const people=from('people','p160'),quiz=from('trivia','q');
   // If the trivia answer is also today's easy, medium or hard track, use the one from elsewhere in the pack
   const other=(l,key)=>{const a=from(l,key);if(a.at!==quiz.at)return a;const p=ASK.filter(t=>t.level===l);return p[(p.indexOf(a)+7)%p.length]};
-  return{title:'',rounds:[other(1,'a'),other(2,'b'),quiz,other(3,'c')],track,corner};
+  return{title:'',rounds:[other(1,'a'),people,other(2,'b'),quiz,other(3,'c')],track,corner};
 }
 function pickCorner(n,seed){const names=Object.keys(LAPS),track=deal(names,n,seed+'d');return[track,deal(Object.keys(LAPS[track].corners),Math.floor(n/names.length),seed+track)]}
 function dailySet(){
   const s=pickSet(Math.max(0,dayNo-1),'ttt'),th=THEMES[today];
   if(!th)return s;
   const r=th.ask.map(id=>ASK.find(t=>t.id===id)),[track,corner]=th.corner;
-  return r.length===4&&r.every(Boolean)&&LAPS[track]?.corners[corner]?{title:th.title,rounds:r,track,corner}:s;
+  return r.length===5&&r.every(Boolean)&&LAPS[track]?.corners[corner]?{title:th.title,rounds:r,track,corner}:s;
 }
 let mode='daily',set=dailySet(),state=store.get('ttt-day',null);
-if(state?.date!==today)state={date:today,res:[]};
+if(state?.date!==today||state.v!==2)state={v:2,date:today,res:[]};
 const stats=store.get('ttt-stats',{streak:0,last:null,best:0,scores:{}});
 
 // A mate's score, carried in the shared link
@@ -263,36 +267,36 @@ let round=0,ready=false,after=null;
 const band=p=>p>=90?0:p>=70?1:p>=40?2:3;
 const sum=()=>state.res.reduce((t,r,i)=>t+r.p*MULT[i],0);
 const fmt=n=>n.toLocaleString('en-GB');
-const far=(r,i)=>i<4?(r.d<1?'under 1 km':fmt(Math.round(r.d))+' km'):(r.d<10?'spot on':fmt(Math.round(r.d))+' m');
+const far=(r,i)=>i<BONUS?(r.d<1?'under 1 km':fmt(Math.round(r.d))+' km'):(r.d<10?'spot on':fmt(Math.round(r.d))+' m');
 const plain=s=>s.replace(/^the /,'');
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const save=()=>{if(mode==='daily')store.set('ttt-day',state)};
-function dots(){$('dots').innerHTML=MULT.map((m,i)=>{const r=state.res[i];return`<div class="dot ${r?'b'+band(r.p):i===round?'on':''}">${r?r.p*m:i===4?'Corner':i+1}</div>`}).join('')}
-function hint(){const how=hold?'press and hold':'tap';$('info').textContent=round===4?`Pinch to zoom, then ${how} on the corner.`:round===0?`Drag to spin, pinch to zoom, ${how} to play.`:`${cap(how)} on the globe to play.`}
+function dots(){$('dots').innerHTML=MULT.map((m,i)=>{const r=state.res[i];return`<div class="dot ${r?'b'+band(r.p):i===round?'on':''}">${r?r.p*m:i+1}</div>`}).join('')+(round===BONUS?`<div class="dot ${state.bonus?'b'+band(state.bonus.p):'on'}">${state.bonus?state.bonus.p:'Bonus'}</div>`:'')}
+function hint(){const how=hold?'press and hold':'tap';$('info').textContent=round===BONUS?`Pinch to zoom, then ${how} on the corner.`:round===0?`Drag to spin, pinch to zoom, ${how} to play.`:`${cap(how)} on the globe to play.`}
 function pressLabel(){$('press').textContent=hold?'Hold':'Tap';$('press').setAttribute('aria-label',hold?'Playing by press and hold. Switch to one tap.':'Playing by one tap. Switch to press and hold.')}
 $('press').onclick=()=>{disarm();hold=!hold;store.set('ttt-press',hold?'hold':'tap');pressLabel();if(!answer)hint()};
 function begin(i){
   round=i;pin=answer=null;ready=true;cancelAnimationFrame(anim);dots();
-  const corner=i===4;
-  $('mult').textContent='×'+MULT[i];$('mult').hidden=MULT[i]===1;
+  const corner=i===BONUS;
+  $('mult').textContent='×'+MULT[i];$('mult').hidden=corner||MULT[i]===1;
   $('go').hidden=true;after=null;
   hint();
   $('credit').innerHTML='';$('fact').hidden=true;
   if(!corner){const t=set.rounds[i];$('q').textContent=t.q;$('sub').textContent=`${mode==='practice'?'Practice':set.title||'Round '+(i+1)+' of 5'} · ${t.kind}`;globe.reset();view=globe;paint();return}
-  $('q').textContent=`Tap ${set.corner}`;$('sub').textContent=`${set.track}, seen from above`;
+  $('q').textContent=`Tap ${set.corner}`;$('sub').textContent=`Bonus corner · ${set.track}`;
   track.load(set.track,set.corner);view=track;
   $('credit').innerHTML='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';paint();
 }
 function lock(){
   if(!pin||answer)return;
   ringT=0;
-  let d,p,head;const m=MULT[round];
-  if(round<4){const t=set.rounds[round];answer=[t.lon,t.lat];d=d3.geoDistance(pin,answer)*6371;
-    p=Math.round(100*Math.exp(-Math.max(0,d-20)/700));head=t.level==='trivia'?`${cap(plain(t.name))}, ${t.place}`:t.place;
+  let d,p,head;const bonus=round===BONUS,m=bonus?1:MULT[round];
+  if(!bonus){const t=set.rounds[round];answer=[t.lon,t.lat];d=d3.geoDistance(pin,answer)*6371;
+    p=Math.round(100*Math.exp(-Math.max(0,d-20)/700));head=t.kind==='Trivia'||t.level==='people'?`${cap(plain(t.name))}, ${t.place}`:t.place;
     if(t.fact){$('fact').lastChild.textContent=t.fact;$('fact').hidden=false}}
   else{[d,answer]=toCorner(pin,track.segs);p=Math.round(100*Math.exp(-Math.max(0,d-25)/250));head=cap(set.corner)}
-  const r={p,d:Math.round(d*10)/10};state.res[round]=r;save();dots();
-  $('go').hidden=false;$('go').textContent=round===4?'SEE RESULT':'NEXT';after=round===4?finish:()=>begin(round+1);
+  const r={p,d:Math.round(d*10)/10};if(bonus)state.bonus=r;else state.res[round]=r;save();dots();
+  $('go').hidden=false;$('go').textContent=round>=4?'SEE RESULT':'NEXT';after=round>=4?finish:()=>begin(round+1);
   const out=far(r,round);
   $('info').innerHTML='<b></b><span></span>';$('info').firstChild.textContent=head;$('info').lastChild.textContent=`${/spot|under/.test(out)?cap(out):out+' out'} · ${p}${m>1?` × ${m} = ${p*m}`:' points'}`;
   const o=$('pop');o.textContent='+'+p*m;o.style.color=['#2ecc71','#ffd400','#ff9d2e','#ff6b6b'][band(p)];o.classList.remove('go');void o.offsetWidth;o.classList.add('go');
@@ -301,8 +305,9 @@ function lock(){
 $('go').onclick=()=>after?.();
 
 function shareText(total){
-  const g=state.res.map(r=>['🟩','🟨','🟧','🟥'][band(r.p)]),best=Math.min(...state.res.slice(0,4).map(r=>r.d)),c=state.res[4];
-  const L=[`Tap the Track ${mode==='daily'?'#'+dayNo:'practice'}${set.title?' · '+set.title:''} 🏁`,`${fmt(total)}/1,000  ${g.slice(0,4).join('')} + ${g[4]}`,`📍 Closest pin: ${far({d:best},0)}`,`🏎️ Corner: ${far(c,4)}${c.d<10?'':' off'}`];
+  const g=state.res.map(r=>['🟩','🟨','🟧','🟥'][band(r.p)]),best=Math.min(...state.res.map(r=>r.d));
+  const L=[`Tap the Track ${mode==='daily'?'#'+dayNo:'practice'}${set.title?' · '+set.title:''} 🏁`,`${fmt(total)}/1,000  ${g.join('')}`,`📍 Closest pin: ${far({d:best},0)}`];
+  if(state.bonus)L.push(`🏎️ Corner bonus: ${state.bonus.p}/100`);
   // Only a public copy of the game has a link worth sharing
   if(mode==='daily'&&/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname))L.push(`Beat that: ${location.origin}${location.pathname}?d=${dayNo}&s=${total}`);
   return L.join('\n')}
@@ -312,22 +317,24 @@ function versus(el,total){el.hidden=vs===null||mode!=='daily';if(el.hidden)retur
 function finish(){
   const total=sum();
   if(mode==='daily'&&!state.counted){state.counted=true;save();const y=new Date(Date.parse(today)-864e5).toISOString().slice(0,10);
-    stats.streak=stats.last===y?stats.streak+1:1;stats.last=today;stats.best=Math.max(stats.best,total);stats.scores[dayNo]=total;store.set('ttt-stats',stats)}
+    if(stats.last!==today)stats.streak=stats.last===y?stats.streak+1:1;stats.last=today;stats.best=Math.max(stats.best,total);stats.scores[dayNo]=total;store.set('ttt-stats',stats)}
   top();$('score').textContent=fmt(total);
   $('rank').textContent=total>=900?'Pole position':total>=750?'Podium finish':total>=550?'In the points':total>=300?'Midfield':total>0?'Back of the grid':'Did not finish';
   $('res').innerHTML=state.res.map(()=>'<div><strong></strong><span></span><b></b></div>').join('');
-  state.res.forEach((r,i)=>{const c=$('res').children[i].children;c[0].textContent=i<4?cap(plain(set.rounds[i].name)):cap(set.corner)+', '+set.track;c[1].textContent=far(r,i);c[2].textContent=r.p*MULT[i]});
+  state.res.forEach((r,i)=>{const c=$('res').children[i].children;c[0].textContent=cap(plain(set.rounds[i].name));c[1].textContent=far(r,i);c[2].textContent=r.p*MULT[i]});
+  const b=state.bonus;$('bonus').hidden=!!b;$('bdone').hidden=!b;if(b)$('bdone').textContent=`Corner bonus: ${b.p}/100. ${cap(set.corner)}, ${set.track}: ${far(b,BONUS)}${b.d<10?'':' off'}.`;
   $('share').textContent=shareText(total);$('copied').textContent=mode==='daily'&&stats.best>0?`Your best so far: ${fmt(stats.best)}`:'';versus($('evs'),total);$('end').hidden=false;$('end').scrollTop=0;
 }
 function top(){$('no').textContent=mode==='practice'?'Practice':dayNo>0?'Daily #'+dayNo:'Preview';$('streak').textContent=stats.last===today||stats.last===new Date(Date.parse(today)-864e5).toISOString().slice(0,10)?stats.streak:0}
 $('copy').onclick=async()=>{const t=$('share').textContent;try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied. Paste it in your group chat.'}catch(e){const r=document.createRange();r.selectNodeContents($('share'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copied').textContent='Press and hold the result above to copy it.'}};
+$('bonus').onclick=()=>{$('end').hidden=true;begin(BONUS)};
 $('practice').onclick=()=>{mode='practice';set=pickSet(Math.floor(Math.random()*1e6),'practice');state={res:[]};top();$('end').hidden=true;begin(0)};
 $('begin').onclick=()=>{$('start').hidden=true;begin(0);cv.focus({preventScroll:true})};
 if(/claude/.test(location.hostname))$('other').hidden=true;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ukDate()!==today&&(state.counted||!state.res.length||mode==='practice'))location.reload()});
 
 top();pressLabel();new ResizeObserver(size).observe(cv.parentNode);size();
-if(state.res.length>=5){round=5;dots();view=globe;finish()}
+if(state.res.length>=5){round=4;dots();view=globe;finish()}
 else{begin(state.res.length);if(!state.res.length){$('start').hidden=false;if(set.title)$('shead').textContent=set.title;versus($('svs'))}}
 }
 </script>
