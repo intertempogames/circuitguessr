@@ -11,6 +11,7 @@ Cloudflare puts it online from the `main` branch, using `wrangler.jsonc`. `.asse
 - `walks.js`: track walks, the longer stories
 - `data.js`: country shapes and circuit outlines
 - `leagues.js`: leagues, nicknames and the private progress link
+- `images/earth.webp`: the satellite map's picture
 - `supabase/schema.sql`: the league database. Paste it into Supabase's SQL Editor and press Run
 - `zoom-out.html`, `circuits.json`, `corners.json`: the earlier satellite game, parked
 
@@ -24,6 +25,6 @@ Until then the League tab shows a sample league with made-up mates.
 Set `first` in `config.js` to the date the test starts. That day becomes daily #1 and the questions are dealt from a fresh pack.
 
 ## Credits
-Circuit shapes © OpenStreetMap contributors (ODbL). Country shapes from Natural Earth. Home screen globe from NASA's Blue Marble. Archivo font under the SIL Open Font License (`fonts/OFL.txt`). Maps drawn with D3.
+Circuit shapes © OpenStreetMap contributors (ODbL). Country shapes from Natural Earth. Home screen globe and satellite map from NASA's Blue Marble (brightened). Archivo font under the SIL Open Font License (`fonts/OFL.txt`). Maps drawn with D3.
 
 TrackMap is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA 1, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.

@@ -38,6 +38,10 @@ a{color:var(--pur)}
 header{display:flex;align-items:center;gap:12px;padding:10px 18px 8px;flex:none}
 #home{display:flex;align-items:center;gap:8px;padding:0;font-size:21px;font-stretch:125%;font-weight:800;letter-spacing:-.02em}
 #home svg{width:32px;height:32px}
+#home .back{display:none;align-items:center;gap:6px;min-height:36px;padding:0 14px 0 9px;border:2px solid var(--line);border-radius:6px;font-size:15px;font-stretch:100%;font-weight:700;letter-spacing:0}
+#home .back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#home.playing .back{display:flex}#home.playing .logo{display:none}
+#home .logo{display:flex;align-items:center;gap:8px}
 #meta{margin-left:auto;font-size:14px;font-weight:700;text-align:right}
 .screen{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
 .screen>*{flex:none}
@@ -75,13 +79,15 @@ nav button[aria-current]{color:var(--pur)}nav svg{width:22px;height:22px;fill:cu
 #cv:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
 .zoom{position:absolute;right:10px;top:10px;display:grid;gap:8px}
 .zoom button{width:44px;padding:0;background:rgba(36,33,47,.9);font-size:24px}
-.credit{position:absolute;left:8px;bottom:6px;font-size:13px}.credit a{color:var(--ink);text-shadow:0 0 3px #000,0 0 3px #000}
+#style{position:absolute;right:10px;bottom:8px;width:66px;padding:7px 0 6px;font-size:12px;display:grid;justify-items:center;gap:4px;background:rgba(36,33,47,.9)}#style[hidden]{display:none}
+#style i{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);background:#8F86AD}#style.sat i{background:url(icons/globe-small.webp) center/116%}
+.credit{position:absolute;left:8px;bottom:6px;font-size:13px}.credit span,.credit a{color:var(--ink);text-shadow:0 0 3px #000,0 0 3px #000}
 .chip{position:absolute;left:18px;top:14px;background:var(--ink);color:var(--bg);padding:7px 12px;border-radius:6px;font-weight:700;font-size:15px}
 .pop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:800 clamp(52px,16vw,90px)/1 Archivo,sans-serif;font-stretch:125%;opacity:0;pointer-events:none;text-shadow:0 3px 14px #000;white-space:nowrap}
 .pop.go{animation:pop 1.5s ease-out}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1;transform:translate(-50%,-60%)}100%{opacity:0;transform:translate(-50%,-80%)}}
 #info{padding:10px 18px 14px;color:var(--mute);text-align:center;font-size:15px;min-height:50px}
-.answered .ask,.answered .dots,.answered #info,.answered .zoom{display:none}
+.answered .ask,.answered .dots,.answered #info,.answered .zoom,.answered #style{display:none}
 .answered .shape{padding-top:4px}
 .sheet{flex:0 1 auto!important;background:var(--ink);color:var(--bg);max-height:62%;overflow-y:auto}
 .sheet .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px}
@@ -144,7 +150,7 @@ details{border-top:1px solid var(--line);padding-top:4px}summary{min-height:44px
 </head>
 <body>
 <div id="app">
-  <header><button id="home" aria-label="TrackMap, go to today"><svg class="pin" viewBox="-5 -7 110 112" aria-hidden="true"></svg>TrackMap</button><div id="meta"></div></header>
+  <header><button id="home" aria-label="TrackMap, go to today"><span class="logo"><svg class="pin" viewBox="-5 -7 110 112" aria-hidden="true"></svg>TrackMap</span><span class="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Home</span></button><div id="meta"></div></header>
   <main class="screen today" id="today" hidden>
     <div class="hero"><svg id="hero" viewBox="0 0 390 288" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div><div class="kerb"></div>
     <div class="pad grow">
@@ -165,6 +171,7 @@ details{border-top:1px solid var(--line);padding-top:4px}summary{min-height:44px
     <div class="feed">
       <canvas id="cv" tabindex="0" aria-label="Map. Press and hold to drop your pin. With a keyboard, use the arrow keys to move, plus and minus to zoom, and space to drop a pin in the middle."></canvas>
       <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+      <button id="style" hidden><i></i><span></span></button>
       <div class="credit" id="credit"></div><div class="chip" id="chip" hidden></div><div class="pop" id="pop" aria-hidden="true"></div>
     </div>
     <p id="info" aria-live="polite"></p>
@@ -273,6 +280,32 @@ function flagAt(p){if(!p)return;const[a,b]=p;x.strokeStyle='#fff';x.lineWidth=3;
 function tween(from,to,ms,step){cancelAnimationFrame(anim);if(reduce||document.hidden){step(1);paint();return}const t0=performance.now();(function f(t){const u=Math.max(0,Math.min(1,(t-t0)/ms)),e=u<.5?2*u*u:1-(2-2*u)**2/2;step(e);paint();if(u<1)anim=requestAnimationFrame(f)})(t0)}
 const mix=(a,b,e)=>a+(b-a)*e, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
+// Satellite globe: NASA's picture wrapped round the globe by the graphics chip. The picture only downloads if the player asks for it.
+const sat={
+  on:store.get('tm-map','')==='sat',ok:typeof WebGL2RenderingContext!=='undefined',img:null,gl:null,
+  async load(){if(!this.img){const i=new Image();i.src='images/earth.webp';await i.decode();this.img=i}if(!this.gl||this.gl.isContextLost())this.start()},
+  start(){const c=document.createElement('canvas'),g=c.getContext('webgl2',{alpha:true,antialias:false,preserveDrawingBuffer:true});if(!g)throw Error('No WebGL');
+    const pr=g.createProgram(),sh=(t,src)=>{const o=g.createShader(t);g.shaderSource(o,'#version 300 es\nprecision highp float;'+src);g.compileShader(o);g.attachShader(pr,o)};
+    sh(g.VERTEX_SHADER,'void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}');
+    sh(g.FRAGMENT_SHADER,`uniform sampler2D t;uniform vec2 c;uniform float r,lon,lat;out vec4 o;const float PI=3.14159265359;
+      void main(){vec2 p=(gl_FragCoord.xy-c)/r;float d=dot(p,p);if(d>=1.){o=vec4(0);return;}float z=sqrt(1.-d),s=sin(lat),k=cos(lat);
+      float a=asin(clamp(z*s+p.y*k,-1.,1.)),b=lon+atan(p.x,z*k-p.y*s);
+      float l=log2(${this.img.naturalWidth}./(2.*PI*r))-.5*log2(max(z,.05));
+      o=vec4(textureLod(t,vec2(b/(2.*PI)+.5,.5-a/PI),max(l,0.)).rgb*mix(.62,1.,smoothstep(0.,.55,z)),1);}`);
+    g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw Error('Shader');g.useProgram(pr);
+    g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGB8,g.RGB,g.UNSIGNED_BYTE,this.img);g.generateMipmap(g.TEXTURE_2D);
+    g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
+    this.u=Object.fromEntries(['c','r','lon','lat'].map(n=>[n,g.getUniformLocation(pr,n)]));this.gl=g},
+  // Draws the globe and says whether it could
+  paint(cx,cy,R,lon,lat){const g=this.gl;if(!this.on||!g)return false;if(g.isContextLost()){this.gl=null;setTimeout(()=>this.load().then(draw,()=>{}),500);return false}
+    const c=g.canvas,w=cv.width,h=cv.height;if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.viewport(0,0,w,h);
+    g.uniform2f(this.u.c,cx*D,h-cy*D);g.uniform1f(this.u.r,R*D);g.uniform1f(this.u.lon,lon*Math.PI/180);g.uniform1f(this.u.lat,lat*Math.PI/180);
+    g.drawArrays(g.TRIANGLES,0,3);x.drawImage(c,0,0,W,H);return true},
+  label(){const b=$('style');b.hidden=!this.ok||view!==globe;b.className=this.on?'':'sat';b.lastChild.textContent=this.on?'Drawn':'Satellite';b.setAttribute('aria-label',this.on?'Change to the drawn map':'Change to the satellite map');
+    if(view===globe)$('credit').innerHTML=this.on&&this.gl?'<span>Picture: NASA</span>':''},
+  async set(on,quiet){const b=$('style');this.on=on;if(on){b.disabled=true;b.lastChild.textContent='Loading';try{await this.load()}catch(e){this.on=false;if(!this.img&&!quiet)$('info').textContent='The satellite map didn’t load. Check your connection and try again.';else if(this.img)this.ok=false}b.disabled=false}
+    if(!quiet)store.set('tm-map',this.on?'sat':'');this.label();draw()}
+};
 // Globe
 const land=topojson.feature(WORLD,WORLD.objects.countries),borders=topojson.mesh(WORLD,WORLD.objects.countries,(a,b)=>a!==b),grid=d3.geoGraticule10();
 const globe={
@@ -285,10 +318,13 @@ const globe={
   at(px,py){this.set();if(Math.hypot(px-W/2,py-H/2+this.up)>this.R()*this.k)return null;const q=this.proj.invert([px,py]);return q&&isFinite(q[0])?q:null},
   xy(q){this.set();return d3.geoDistance(q,[this.lon,this.lat])<1.57?this.proj(q):null},
   paint(){this.set();const p=d3.geoPath(this.proj,x),sea=()=>{x.beginPath();x.arc(W/2,H/2-this.up,this.R()*this.k,0,7)};
-    sea();x.fillStyle='#0D0B13';x.fill();
+    if(sat.paint(W/2,H/2-this.up,this.R()*this.k,this.lon,this.lat)){
+      if(this.k>4){x.beginPath();p(land);x.strokeStyle='rgba(250,248,255,.35)';x.lineWidth=.8;x.stroke()}
+      x.beginPath();p(borders);x.strokeStyle='rgba(250,248,255,.6)';x.lineWidth=this.k>3?1.2:.7;x.stroke()}
+    else{sea();x.fillStyle='#0D0B13';x.fill();
     x.beginPath();p(grid);x.strokeStyle='rgba(250,248,255,.09)';x.lineWidth=1;x.stroke();
     x.beginPath();p(land);x.fillStyle='#8F86AD';x.fill();
-    x.beginPath();p(borders);x.strokeStyle='#15131C';x.lineWidth=this.k>3?1.2:.7;x.stroke();
+    x.beginPath();p(borders);x.strokeStyle='#15131C';x.lineWidth=this.k>3?1.2:.7;x.stroke()}
     sea();x.strokeStyle='#B975FF';x.lineWidth=1.5;x.stroke();
     if(answer&&pin){x.beginPath();p({type:'LineString',coordinates:[pin,answer]});x.strokeStyle='#15131C';x.lineWidth=5;x.stroke();x.strokeStyle='#FAF8FF';x.lineWidth=2.5;x.setLineDash([8,6]);x.stroke();x.setLineDash([])}
     if(pin)marker(this.xy(pin),'#B975FF');if(answer)flagAt(this.xy(answer))},
@@ -368,7 +404,7 @@ cv.addEventListener('keydown',e=>{const s=50,k={ArrowLeft:[s,0],ArrowRight:[-s,0
   if(e.key!==' ')disarm();
   if(k)view.pan(...k);else if(e.key==='+'||e.key==='=')view.zoom(1.4,W/2,H/2);else if(e.key==='-')view.zoom(1/1.4,W/2,H/2);else if(e.key===' ')drop([W/2,H/2]);else return;e.preventDefault();draw()});
 const zoomBy=f=>{if(!view)return;disarm();cancelAnimationFrame(anim);view.zoom(f,W/2,H/2);draw()};
-$('zin').onclick=()=>zoomBy(1.8);$('zout').onclick=()=>zoomBy(1/1.8);
+$('zin').onclick=()=>zoomBy(1.8);$('zout').onclick=()=>zoomBy(1/1.8);$('style').onclick=()=>{disarm();sat.set(!sat.on)};if(sat.on)sat.set(true,true);
 // Press and hold: a ring closes round a still finger, then the pin drops where the finger first landed.
 // Lifting early, moving or adding a second finger cancels it, so spinning and zooming never play a shot.
 const HOLD=600,WAIT=120;let ringT=0,ringId=0,ringAt=null;
@@ -392,7 +428,7 @@ const trial=/claude/.test(location.hostname); // the private trial copy, which h
 
 // One screen at a time. Playing hides the tabs, so nothing gets tapped by accident.
 const SCREENS=['today','play','result','challenge','league','you'];
-function show(id,meta=''){for(const s of SCREENS)$(s).hidden=s!==id;$('meta').textContent=meta;$('nav').hidden=id==='play';$(id).scrollTop=0;
+function show(id,meta=''){for(const s of SCREENS)$(s).hidden=s!==id;$('meta').textContent=meta;$('nav').hidden=id==='play';$('home').classList.toggle('playing',id==='play');$('home').setAttribute('aria-label',id==='play'?'Home':'TrackMap, go to today');$(id).scrollTop=0;
   for(const b of $('nav').children)b.dataset.tab===({result:'today',challenge:'today'}[id]||id)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
 function dots(){$('dots').innerHTML=MULT.map((m,i)=>{const r=state.res[i];return`<div class="dot ${r?'b'+band(r.p):i===round?'on':''}">${r?r.p*m:i+1}</div>`}).join('')}
 function hint(){$('info').textContent=round===BONUS?'Pinch to zoom, then hold your finger on the corner.':round===0?'Drag to spin, pinch to zoom. Hold your finger on the spot to drop your pin.':'Hold your finger on the spot to drop your pin.'}
@@ -402,9 +438,9 @@ function begin(i){
   $('play').classList.remove('answered');$('sheet').hidden=$('chip').hidden=true;
   $('mult').textContent='x'+MULT[i];$('mult').hidden=corner||MULT[i]===1;after=null;$('dots').hidden=corner;
   hint();shape.open(corner?null:set.rounds[i]);$('credit').innerHTML='';
-  if(!corner){const t=set.rounds[i];$('q').textContent=t.q;$('sub').textContent=t.kind+(MULT[i]>1?MULT[i]===2?', double points':', triple points':'');globe.reset();view=globe;size();return}
+  if(!corner){const t=set.rounds[i];$('q').textContent=t.q;$('sub').textContent=t.kind+(MULT[i]>1?MULT[i]===2?', double points':', triple points':'');globe.reset();view=globe;size();sat.label();return}
   $('q').textContent=`Tap ${set.corner}`;$('sub').textContent=set.track;
-  track.load(set.track,set.corner);view=track;$('credit').innerHTML=OSM;size();
+  track.load(set.track,set.corner);view=track;sat.label();$('credit').innerHTML=OSM;size();
 }
 const LINES=[['On the nose','Purple sector','Pole lap'],['Good lap','Green sector','Right on the pace'],['Yellow sector','A bit wide','Lost the back end','Off into the gravel']];
 function lock(){
