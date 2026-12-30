@@ -1,16 +1,29 @@
-# Circuit Guesser
+# TrackMap
 
-A daily motorsport guessing game. Five tracks a day, seen from above by satellite. Each one starts zoomed in, and every wrong guess zooms out and lowers the points.
+A daily motorsport map game. Five places, one globe, 1,000 points. Plain HTML and JavaScript, with nothing to build.
 
-Satellite imagery © Mapbox © Maxar. Track data in `circuits.json`.
+Play it at https://intertempogames.github.io/circuitguessr/ once GitHub Pages is on.
 
-## Tap the Track
+## Files
+- `index.html`: the game
+- `config.js`: the settings: start date, web address, database address and key
+- `questions.js`: places and questions
+- `walks.js`: track walks, the longer stories
+- `data.js`: country shapes and circuit outlines
+- `leagues.js`: leagues, nicknames and the private progress link
+- `supabase/schema.sql`: the league database. Paste it into Supabase's SQL Editor and press Run
+- `zoom-out.html`, `circuits.json`, `corners.json`: the earlier satellite game, parked
 
-`tap.html` is a second daily game. Five rounds, answered by tapping a globe: an easy circuit (×1), a question about people or factories (×1), a medium circuit (×2), a harder trivia question (×3), then an obscure circuit or a second trivia question on alternate days (×3). The maximum is 1,000. Afterwards there's an optional bonus: tap a named corner on a drawn circuit, for a separate score out of 100.
+## Switching leagues on
+1. Make a free Supabase project and run `supabase/schema.sql` in its SQL Editor.
+2. Put the project's address and publishable key in `config.js`. Both are meant to be public. Never put the secret (service role) key there.
 
-- `tap-questions.js`: the places, questions, facts and category tags. Only questions marked `daily` (F1 from 2015 onwards) come up in the daily; the rest wait for a categories board.
-- `tap-walks.js`: the longer "track walk" stories, one per place.
-- `tap-data.js`: country shapes (Natural Earth, public domain), and circuit laps and corners (© OpenStreetMap contributors, ODbL).
-- `THEMES` in `tap.html` gives a date its own title and questions.
+Until then the League tab shows a sample league with made-up mates.
 
-The corner round draws the circuit from the OpenStreetMap shapes, so this game needs no map service.
+## Starting the test
+Set `first` in `config.js` to the date the test starts. That day becomes daily #1 and the questions are dealt from a fresh pack.
+
+## Credits
+Circuit shapes © OpenStreetMap contributors (ODbL). Country shapes from Natural Earth. Home screen globe from NASA's Blue Marble. Archivo font under the SIL Open Font License (`fonts/OFL.txt`). Maps drawn with D3.
+
+TrackMap is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA 1, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.

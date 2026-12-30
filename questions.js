@@ -1,8 +1,8 @@
-// Questions for tap.html.
+// Questions for TrackMap.
 //
 // PLACES: every spot on the globe that can be an answer. [name, where it is, lat, lon]
 // QUESTIONS: what gets asked. One place can have as many questions as you like.
-//   id     the name used for themed days in tap.html
+//   id     the name used for themed days in TrackMap
 //   at     the answer, a name from PLACES
 //   level  1 easy, 2 medium, 3 hard, 'people' (easier questions), 'trivia' (harder ones) or 'zoom' (close-ups, not in the daily yet)
 //   kind   the small label under the question
