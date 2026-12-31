@@ -57,6 +57,8 @@ header{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;paddin
 #picks.tiles .no{text-decoration:none}#picks.tiles .no svg{opacity:.3}#picks.tiles .no small{display:block;position:relative;font-weight:700;font-size:16px;color:var(--ink)}
 #done{flex:none;height:172px;padding:14px 20px;display:flex;flex-direction:column;justify-content:space-between}
 #done h2{font-size:25px}#done p{color:var(--mute);margin-top:4px}#done p b{color:var(--ink)}
+#card{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-content:start}#card.bare{grid-template-columns:1fr}#flag{grid-row:1/3;align-self:center;border-radius:3px;box-shadow:0 0 0 1px var(--line);animation:flag .45s cubic-bezier(.2,1.4,.5,1) both}#done h2{font-size:23px;white-space:nowrap}#done h2.long{font-size:20px}#done p{margin-top:2px;font-size:15px;line-height:1.35}#done #fact{grid-column:1/-1;margin-top:6px;color:var(--ink)}
+@keyframes flag{0%{opacity:0;transform:scale(.4) rotate(-12deg)}100%{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#flag{animation:none}}
 #today,.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pair button{padding:0 4px;font-size:15px}#today div{background:var(--card);border-radius:6px;padding:9px 6px 9px 14px;display:flex;flex-direction:column}#today b{font-stretch:125%;font-weight:800;font-size:18px}#today span{color:var(--mute);font-size:14px}#today div{box-shadow:inset 5px 0 0 var(--st)}#today b,#today .has span{color:var(--st)}#today .has span{font-size:17px;font-weight:800;line-height:1.05}
 /* Pop-ups: they come and go by themselves, and never block a tap */
 #pops{position:fixed;z-index:9;left:0;right:0;top:calc(env(safe-area-inset-top) + 172px);display:grid;justify-items:center;gap:8px;pointer-events:none;padding:0 16px}
@@ -79,7 +81,7 @@ header{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;paddin
 .rows svg{width:62px;height:42px}.rows small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
 .rows .s{background:var(--st)!important;color:var(--on)!important}.rows .z{color:var(--mute)!important}.rows em{font-style:normal;min-width:54px;text-align:center;padding:7px 6px;border-radius:6px;color:var(--st);background:var(--deep);font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
 pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;font:500 16px/1.5 Archivo,Arial,sans-serif;-webkit-user-select:text;user-select:text}
-@media(max-width:359px){#today .has span{font-size:14px;line-height:1.3}#done h2{font-size:20px}#picks button{font-size:15px;padding:4px 6px}#picks small{font-size:13px}}
+@media(max-width:359px){#today .has span{font-size:14px;line-height:1.3}#done h2{font-size:18px}#done h2.long{font-size:16px}#done p{font-size:13px}#card{column-gap:9px}#flag{width:36px;height:27px}#done #fact{margin-top:4px;font-size:12.3px}#picks button{font-size:15px;padding:4px 6px}#picks small{font-size:13px}}
 @media(max-height:620px){#picks,#done{height:148px;padding-top:10px;padding-bottom:10px}#pts{font-size:36px}#hero{min-height:120px}}
 @media(max-width:359px){#pts{font-size:31px}#secs{font-size:19px}}
 @media(prefers-reduced-motion:reduce){#lose.on{animation-timing-function:step-end}}
@@ -97,14 +99,14 @@ pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;f
 <div id="clock"><div id="pts" class="big"></div><div id="secs"></div><div id="bar"><i></i></div></div>
 <div id="stage"><svg id="map" role="img" aria-label="Circuit outline"><g id="cam"><path id="road" fill="none" stroke="#faf8ff" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path id="line" fill="none" stroke="#faf8ff" stroke-width="4" vector-effect="non-scaling-stroke"/><path id="lap" fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g></svg><div id="kind"></div><div id="lose" class="big" aria-hidden="true"></div><div id="ready"><h2></h2><p></p></div></div>
 <div id="ask" hidden></div><div id="picks"></div>
-<div id="done" hidden><div aria-live="polite"><h2></h2><p></p></div><button class="main" id="next"></button></div>
+<div id="done" hidden><div aria-live="polite" id="card"><img id="flag" alt="" width="52" height="39"><h2></h2><p></p><p id="fact"></p></div><button class="main" id="next"></button></div>
 </main>
 
 <main id="end" class="screen" hidden><div class="score" id="score"></div><div class="kerb"></div>
 <div class="pad"><section id="gate"></section><pre id="text"></pre><button class="main" id="share">Share my score</button><button class="main" id="again"></button><button class="out" id="fresh2">Play the daily again (testing)</button><ul class="rows" id="rows"></ul></div></main>
 <div id="pops" role="status"></div>
 </div>
-<script src="tracks.js"></script>
+<script src="tracks.js"></script><script src="facts.js"></script>
 <script>
 {
 // ---- Settings: change these to tune the game ----
@@ -250,8 +252,10 @@ const beat=(x,i)=>full(x)&&(LAP?total(x)<cut(i):!!S[i+1]&&total(x)>=S[i+1].opens
 function home(){const {q}=store();G=null;show('home');lights();const next=q.findIndex((x,i)=>!full(x)&&open(q,i)),go=next<0?last(q):next;
   $('go').textContent=next<0?'See today’s result':`${begun(q[next])?'Carry on with':'Play'} today’s Q${next+1}`;stage(go);$('go').onclick=()=>daily(go);
   $('fresh1').hidden=!RULES.testing||!LAP&&!q.some(begun);$('today').innerHTML=q.map((x,i)=>`<div class="q${i+1} ${full(x)?'has':''}"><b>Q${i+1}</b><span>${full(x)?show1(total(x)):!i?'For all':open(q,i)?'Open':LAP?`Beat Q${i}`:`Needs ${S[i].opens}`}</span></div>`).join('')}
-function daily(s){const d=today(),{q}=store();G={day:d,s,rs:rounds(`day${d}-${s}`,dealt(d,s),s),res:q[s].res,cur:q[s].cur};full(G)?end():round()}
-function practice(s){const sd=Math.random()+'';G={day:null,s,rs:rounds(sd,draw5(s,sd+'five'),s),res:[],cur:null};round()}
+// Fetches the stage's flags ahead of time, so each one is ready when its round ends
+const flags=()=>G.rs.forEach(q=>{const F=FACTS[T[q.a].name];if(F)new Image().src=`flags/${F[0]}.svg`});
+function daily(s){const d=today(),{q}=store();G={day:d,s,rs:rounds(`day${d}-${s}`,dealt(d,s),s),res:q[s].res,cur:q[s].cur};full(G)?end():(flags(),round())}
+function practice(s){const sd=Math.random()+'';G={day:null,s,rs:rounds(sd,draw5(s,sd+'five'),s),res:[],cur:null};flags();round()}
 
 // Camera: centre x, y, width of circuit shown, and angle
 function cam(x,y,w,a,flip=1){const b=$('stage').getBoundingClientRect(),k=1/w;$('cam').setAttribute('transform',`translate(${b.width/2} ${b.height/2+8}) scale(${k*flip} ${k}) rotate(${a}) translate(${-x} ${-y})`)}
@@ -297,7 +301,11 @@ function answer(q,ms,pts,ok){cancelAnimationFrame(raf);$('stage').hidden=false;$
   $('pts').innerHTML=`${pts}<small>points</small>`;$('bar').firstChild.style.transform=`scaleX(${pts/R.points})`}
   $('picks').hidden=true;$('done').hidden=false;$('done').querySelector('h2').textContent=t.name;$('map').setAttribute('aria-label','Outline of '+t.name);
   const wrong=G.res.at(-1).miss,pen=wrong*R.penalty;
-  $('done').querySelector('p').innerHTML=LAP?`${t.place}. ${ok?`<b>${three(ms)} seconds</b>${wrong?`, plus ${pen} for ${wrong==1?'a wrong answer':wrong+' wrong answers'}`:''}`:`Out of time: ${R.limit} seconds, plus ${pen+R.penalty} in penalties`}.`:ok?`${t.place}. You got it in <b>${secs(ms)} seconds</b>${G.res.at(-1).miss?', after a wrong answer':''}.`:`${t.place}. Out of points this time.`;
+  const F=FACTS[t.name],n=(G.day??Math.floor(Math.random()*2))+q.a;
+  $('done').querySelector('p').innerHTML=`${F?F[1]:t.place}. `+(LAP?(ok?`<b>${three(ms)} s</b>${wrong?` +${pen} s`:''}`:`<b>Out of time</b>`):ok?`<b>${secs(ms)} s</b>${wrong?', after a wrong answer':''}`:'<b>Out of points</b>');
+  // The last winner one day, the lap record another
+  $('done').querySelector('h2').className=t.name.length>17?'long':'';$('flag').hidden=!F;$('card').className=F?'':'bare';$('fact').textContent=!F?'':n%2?`Won by ${F[2]} in ${F[3]}`:`Lap record: ${F[4]}, ${F[5]}, ${F[6]}`;
+  if(F){const f=$('flag');f.src=`flags/${F[0]}.svg`;f.alt=F[1].split(', ').pop()+' flag';f.style.animation='none';void f.offsetWidth;f.style.animation=''}
   $('next').textContent=G.res.length<N?'Next circuit':'See my result';$('next').focus({preventScroll:true});
   // Turn or zoom to the usual view, then run a lap in the round's colour
   const L=$('lap');L.setAttribute('d','');L.setAttribute('stroke',ok?stc():'#6c667c');L.setAttribute('stroke-width',6);

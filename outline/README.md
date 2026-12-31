@@ -19,3 +19,6 @@ Short pop-ups appear and go by themselves: a quick answer (`quick`, `quickLap`),
 
 ## Lap times
 With `scoring:'lap'`, a stage's result is one lap time: the five answer times added up, plus `penalty` seconds for each wrong answer. A round ends after `limit` seconds, with a penalty. Each stage has a `cutoff`; beating it opens the next stage. The cutoffs were set by simulating players of different abilities so they are about as hard as 700 points was. `scoring:'points'` brings back the score out of 1,000.
+
+## Flags and facts
+`facts.js` holds the flag, place, last winner and race lap record for each current circuit. Update it after each race. A round shows the winner one day and the lap record another. The flags in `flags/` are from flag-icons (MIT, see `flags/LICENSE`).
