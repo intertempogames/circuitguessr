@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>TrackMap outline game</title>
-<meta name="claude:search" content="A daily motorsport quiz game: name the racing circuit from its outline, against the clock. Q1 has five rounds with four choices each, including a lap that draws itself, a single sector and a zoom out from a corner. A high score opens Q2, with older and rarer circuits. Dark timing-screen look in purple, green and yellow, with a score to share, plus practice.">
+<meta name="claude:search" content="A daily motorsport quiz game: name the racing circuit from its outline, against the clock. Q1 has five rounds with four choices each, including a lap that draws itself, a single sector and a zoom out from a corner. High scores open Q2 and then Q3, where the circuits get rarer. Dark timing-screen look in purple, green and yellow, with a score to share, plus practice.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#15131c">
 <link rel="stylesheet" href="fonts/archivo.css">
@@ -56,10 +56,10 @@ header{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;paddin
 #picks.tiles .no{text-decoration:none}#picks.tiles .no svg{opacity:.3}#picks.tiles .no small{display:block;position:relative;font-weight:700;font-size:16px;color:var(--ink)}
 #done{flex:none;height:172px;padding:14px 20px;display:flex;flex-direction:column;justify-content:space-between}
 #done h2{font-size:25px}#done p{color:var(--mute);margin-top:4px}#done p b{color:var(--ink)}
-#today,.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}#today div{background:var(--card);border-radius:6px;padding:9px 14px;display:flex;flex-direction:column}#today b{font-stretch:125%;font-weight:800;font-size:18px}#today span{color:var(--mute);font-size:14px}#today div{box-shadow:inset 5px 0 0 var(--st)}#today b,#today .has span{color:var(--st)}#today .has span{font-size:20px;font-weight:800;line-height:1.05}
+#today,.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pair button{padding:0 4px;font-size:15px}#today div{background:var(--card);border-radius:6px;padding:9px 14px;display:flex;flex-direction:column}#today b{font-stretch:125%;font-weight:800;font-size:18px}#today span{color:var(--mute);font-size:14px}#today div{box-shadow:inset 5px 0 0 var(--st)}#today b,#today .has span{color:var(--st)}#today .has span{font-size:20px;font-weight:800;line-height:1.05}
 /* Result */
 #gate{background:var(--card);border-radius:6px;padding:16px;display:grid;gap:8px}#gate p{color:var(--mute)}#gate h2{font-size:22px}
-.score .big.two{font-size:clamp(28px,9.4vw,46px)}.score.both{padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0}.both>div{background:var(--st);color:var(--on);padding:16px 12px 12px 20px}
+.score .big.two{font-size:clamp(22px,7.6vw,42px)}.score.both{padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0}.both>div{background:var(--st);color:var(--on);padding:16px 4px 12px 14px}.both>div:first-child{padding-left:20px}
 .score{background:var(--st);color:var(--on);padding:18px 20px;font-weight:700;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .score .big{font-size:76px}
 .rows{display:grid;gap:6px;list-style:none;padding:0}
@@ -77,7 +77,7 @@ pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;f
 <main id="home" class="screen"><svg id="hero" viewBox="0 0 390 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div class="kerb"></div>
 <div class="pad"><h1>Name the circuit. Beat the clock.</h1>
 <button class="main" id="go"></button><div id="today"></div>
-<ul id="how"></ul><div class="pair"><button class="out q1" id="prac1">Practise Q1</button><button class="out q2" id="prac2">Practise Q2</button></div>
+<ul id="how"></ul><div class="pair"><button class="out q1" id="prac1">Practise Q1</button><button class="out q2" id="prac2">Practise Q2</button><button class="out q3" id="prac3">Practise Q3</button></div>
 <p class="fine">TrackMap is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA 1, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V. Circuit shapes © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></div></main>
 
 <main id="play" class="screen" hidden>
@@ -107,16 +107,24 @@ const RULES={
   drawOut:15,           // seconds for the flying lap to finish
   spin:24,              // degrees a second for the rotating rounds
   good:100,             // a round with this many points or more counts as a good one
-  gate:700,             // the Q1 score that opens Q2
   link:'',              // the game's public address, added to shared results once it has one
-  // The rounds in each stage. Also built but not in use: turned, spin, pick, mirror
-  stages:[['usual','usual','zoom','sector','draw'],['draw','zoom','draw','sector','draw']],
+  // The stages. rounds: what each round is (also built but not in use: turned, spin, pick, mirror).
+  // from: the list each round's circuit comes from. alike: wrong answers have similar shapes. opens: the score needed in the stage before
+  stages:[
+    {rounds:['usual','usual','zoom','sector','draw'],from:['now','now','now','now','now']},
+    {rounds:['full','zoom','sector','draw','draw'],from:['famous','now','now','now','famous'],opens:700,
+      about:'Five rounds mixing today’s circuits with famous names from elsewhere.'},
+    {rounds:['draw','zoom','draw','sector','draw'],from:['extra','extra','extra','extra','extra'],alike:true,opens:700,
+      about:'Five rounds on older and rarer circuits, with lookalike answers.'},
+  ],
+  // The lists: now is TRACKS and extra is EXTRA, both in tracks.js. famous is picked from extra by name
+  famous:['Imola','Mugello','Nürburgring','Hockenheim','Brands Hatch','Donington Park','Le Mans','Laguna Seca','Bathurst','Paul Ricard','Indianapolis','Magny-Cours'],
 };
 const SECTOR=['Sector 1','Sector 2','Sector 3'],label=q=>q.kind=='sector'?SECTOR[q.sec]+' only':KIND[q.kind][0];
-const KIND={usual:['Usual view','Which circuit is this?'],turned:['Turned round','It isn’t the way you usually see it.'],zoom:['Zoom out','It starts on one corner.'],
+const KIND={full:['Full circuit','The whole lap in view.'],usual:['Usual view','Which circuit is this?'],turned:['Turned round','It isn’t the way you usually see it.'],zoom:['Zoom out','It starts on one corner.'],
   spin:['Rotating','It won’t keep still.'],draw:['Flying lap','From the start line, the way they race it. Guess before it finishes.'],sector:['One sector','A third of the lap is all you get.'],pick:['Reversed','You get the name. Pick its outline.'],mirror:['Mirror image','It’s flipped, and it’s rotating.']};
 
-const $=i=>document.getElementById(i),R=RULES,MAX=R.stages[0].length*R.points,MAXT=MAX.toLocaleString('en-GB');
+const $=i=>document.getElementById(i),R=RULES,MAX=R.stages[0].rounds.length*R.points,MAXT=MAX.toLocaleString('en-GB');
 // Rounds off each joint so the line stays smooth when it's zoomed in
 const curve=p=>p.map((b,i)=>{const to=c=>{const l=Math.hypot(c[0]-b[0],c[1]-b[1])||1,f=Math.min(.5,30/l);return(b[0]+(c[0]-b[0])*f).toFixed(1)+' '+(b[1]+(c[1]-b[1])*f).toFixed(1)};
   return(i?'L':'M')+to(p.at(i-1))+'Q'+b.map(n=>n.toFixed(1)).join(' ')+' '+to(p[(i+1)%p.length])}).join('')+'Z';
@@ -129,11 +137,17 @@ const T=[...TRACKS,...EXTRA].map(([name,place,turn,d])=>{let x=0,y=0;const p=[];
 // Seeded random numbers, so everyone gets the same daily five
 const rng=s=>{let h=1779033703;for(const c of s)h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const shuffle=(a,r)=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(r()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
-const all=T.map((_,i)=>i),POOL=[all.slice(0,TRACKS.length),all.slice(TRACKS.length)],N=R.stages[0].length;
-// Every circuit comes up at most once in a run of days, and never two days running
-function dealt(day,s){const CYCLE=Math.floor(POOL[s].length/N),deck=c=>shuffle(POOL[s],rng(`deck${s}-${c}`)),c=Math.floor(day/CYCLE),k=day%CYCLE;let d=deck(0);
-  for(let i=1;i<=c;i++){const y=d.slice((CYCLE-1)*N,CYCLE*N),e=deck(i);d=[...e.filter(j=>!y.includes(j)),...e.filter(j=>y.includes(j))]}
-  return d.slice(k*N,k*N+N)}
+const all=T.map((_,i)=>i),S=R.stages,LIST={now:all.slice(0,TRACKS.length),extra:all.slice(TRACKS.length),famous:R.famous.map(n=>T.findIndex(t=>t.name===n))},N=S[0].rounds.length;
+// Every circuit in a list comes up at most once in a run of days, and never two days running
+function deal(list,n,day,tag){const CYCLE=Math.floor(LIST[list].length/n),deck=c=>shuffle(LIST[list],rng(`${tag}-${c}`)),c=Math.floor(day/CYCLE),k=day%CYCLE;let d=deck(0);
+  for(let i=1;i<=c;i++){const y=d.slice((CYCLE-1)*n,CYCLE*n),e=deck(i);d=[...e.filter(j=>!y.includes(j)),...e.filter(j=>y.includes(j))]}
+  return d.slice(k*n,k*n+n)}
+// A stage's circuits for the day, swapping out any that an earlier stage has already used
+function dealt(day,s){const f=S[s].from,used=[...Array(s).keys()].flatMap(i=>dealt(day,i)),out=[];
+  for(const l of new Set(f)){const n=f.filter(x=>x==l).length,got=deal(l,n,day,`deck${s}${s&&f.some(x=>x!=l)?l:''}`),spare=shuffle(LIST[l],rng(`spare${s}${l}${day}`)).filter(i=>!used.includes(i)&&!got.includes(i));
+    const ok=got.map(i=>used.includes(i)?spare.pop():i);f.forEach((x,k)=>{if(x==l)out[k]=ok.shift()})}
+  return out}
+const draw5=(s,seed)=>{const f=S[s].from,out=[];for(const l of new Set(f)){const d=shuffle(LIST[l],rng(seed+(s?l:'')));f.forEach((x,k)=>{if(x==l)out[k]=d.pop()})}return out};
 // Corners sharp enough to start a zoom on
 function corners(t){const p=t.pts,L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));
   const tot=L.at(-1)+Math.hypot(p[0][0]-p.at(-1)[0],p[0][1]-p.at(-1)[1]),at=s=>{s=(s%tot+tot)%tot;let i=L.findLastIndex(v=>v<=s);const a=p[i],b=p[(i+1)%p.length],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,f=(s-L[i])/l;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
@@ -143,19 +157,19 @@ function corners(t){const p=t.pts,L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]
 // How long and thin, and how twisty, each circuit is. Close matches make harder choices, whichever way up they are
 const looks=T.map(t=>{let xx=0,yy=0,xy=0,A=0,L=0;t.pts.forEach((b,i)=>{const a=t.pts.at(i-1),l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;L+=l;A+=(a[0]*b[1]-b[0]*a[1])/2;xx+=l*x*x;yy+=l*y*y;xy+=l*x*y});
   const m=(xx+yy)/2,d=Math.hypot((xx-yy)/2,xy);return[Math.sqrt((m-d)/(m+d)),3*Math.sqrt(Math.abs(A))/L]});
-const others=a=>POOL[a<TRACKS.length?0:1].filter(j=>j!==a),alike=a=>others(a).sort((i,j)=>gap(a,i)-gap(a,j)).slice(0,8),gap=(a,b)=>Math.hypot(looks[a][0]-looks[b][0],looks[a][1]-looks[b][1]);
+const others=(a,l)=>LIST[l].filter(j=>j!==a),alike=(a,l)=>others(a,l).sort((i,j)=>gap(a,i)-gap(a,j)).slice(0,8),gap=(a,b)=>Math.hypot(looks[a][0]-looks[b][0],looks[a][1]-looks[b][1]);
 const SPINS=['spin','mirror'];
-function rounds(seed,five,s){const r=rng(seed);let sec=Math.floor(r()*3);return R.stages[s].map((kind,i)=>{const a=five[i],c=corners(T[a]);
-  return{kind,a,opts:shuffle([a,...shuffle(s?alike(a):others(a),r).slice(0,3)],r),turn:kind=='turned'||SPINS.includes(kind)?60+Math.round(r()*240):0,dir:r()<.5?-1:1,sec,from:kind=='sector'?sec/3:0,turns:[0,0,0,0].map(()=>60+Math.round(r()*240)),corner:c[Math.floor(r()*c.length)]}})}
+function rounds(seed,five,s){const r=rng(seed);let sec=Math.floor(r()*3);return S[s].rounds.map((kind,i)=>{const a=five[i],c=corners(T[a]);
+  return{kind,a,opts:shuffle([a,...shuffle(S[s].alike?alike(a,S[s].from[i]):others(a,S[s].from[i]),r).slice(0,3)],r),turn:kind=='turned'||SPINS.includes(kind)?60+Math.round(r()*240):0,dir:r()<.5?-1:1,sec,from:kind=='sector'?sec/3:0,turns:[0,0,0,0].map(()=>60+Math.round(r()*240)),corner:c[Math.floor(r()*c.length)]}})}
 
 // ---- Saved play ----
-const KEY='trackmap-outline-3';let mem={};
-const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||mem}catch{return mem}},save=s=>{mem=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const KEY='trackmap-outline-4';let mem={};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s)return s;const o=JSON.parse(localStorage.getItem('trackmap-outline-3'));return o?{day:o.day,q:[o.q[0]]}:mem}catch{return mem}},save=s=>{mem=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 const today=()=>{const n=new Date(),f=R.first.split('-');return Math.max(0,Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(f[0],f[1]-1,f[2]))/864e5))};
 
 let G=null,raf=0,timers=[];
 // Saved: {day, q:[stage, stage]}, a stage being {res:[{pts,ms,miss}], cur:{t0,no:[]}|null}. G adds day (null for practice), s (0 for Q1, 1 for Q2) and rs, its rounds
-const blank=()=>({res:[],cur:null}),store=(day=today())=>{const s=load();return s.day===day?s:{day,q:[blank(),blank()]}};
+const blank=()=>({res:[],cur:null}),store=(day=today())=>{const s=load();return{day,q:S.map((_,i)=>s.day===day&&s.q[i]||blank())}};
 const keep=()=>{if(G&&G.day!=null){const {q}=store(G.day);q[G.s]={res:G.res,cur:G.cur};save({day:G.day,q})}};
 const total=q=>q.res.reduce((a,b)=>a+b.pts,0),full=q=>q.res.length==N,num=n=>n.toLocaleString('en-GB');
 const col=p=>p>=R.good?'s':p>0?'h':'z',stage=i=>$('app').className='q'+(i+1),stc=()=>getComputedStyle($('app')).getPropertyValue('--st'),sum=()=>G.res.reduce((a,b)=>a+b.pts,0);
@@ -165,12 +179,12 @@ function show(id){for(const s of['home','play','end'])$(s).hidden=s!=id;cancelAn
 const later=(f,t)=>timers.push(setTimeout(f,t));
 function lights(){$('lights').hidden=!G||!$('home').hidden;if(G)$('lights').innerHTML=G.rs.map((_,i)=>`<i class="${G.res[i]?col(G.res[i].pts):i==G.res.length?'now':''}"></i>`).join('')}
 
-function home(){const {q}=store();G=null;show('home');lights();const on=q=>q.res.length||q.cur,through=full(q[0])&&total(q[0])>=R.gate;
-  $('go').textContent=!full(q[0])?(on(q[0])?'Carry on with today’s Q1':'Play today’s Q1'):through&&!full(q[1])?(on(q[1])?'Carry on with today’s Q2':'Play today’s Q2'):'See today’s result';
-  stage(through?1:0);$('go').onclick=()=>!full(q[0])?daily(0):through&&!full(q[1])?daily(1):daily(full(q[1])?1:0);
-  $('today').innerHTML=[0,1].map(i=>`<div class="q${i+1} ${full(q[i])?'has':''}"><b>Q${i+1}</b><span>${full(q[i])?num(total(q[i])):i?(through?'Open':`Score ${R.gate} in Q1`):'For everyone'}</span></div>`).join('')}
+const open=(q,i)=>!i||full(q[i-1])&&total(q[i-1])>=S[i].opens&&open(q,i-1),last=q=>q.findLastIndex(full),begun=q=>q.res.length||q.cur;
+function home(){const {q}=store();G=null;show('home');lights();const next=q.findIndex((x,i)=>!full(x)&&open(q,i)),go=next<0?last(q):next;
+  $('go').textContent=next<0?'See today’s result':`${begun(q[next])?'Carry on with':'Play'} today’s Q${next+1}`;stage(go);$('go').onclick=()=>daily(go);
+  $('today').innerHTML=q.map((x,i)=>`<div class="q${i+1} ${full(x)?'has':''}"><b>Q${i+1}</b><span>${full(x)?num(total(x)):!i?'For all':open(q,i)?'Open':`Needs ${S[i].opens}`}</span></div>`).join('')}
 function daily(s){const d=today(),{q}=store();G={day:d,s,rs:rounds(`day${d}-${s}`,dealt(d,s),s),res:q[s].res,cur:q[s].cur};full(G)?end():round()}
-function practice(s){const sd=Math.random()+'';G={day:null,s,rs:rounds(sd,shuffle(POOL[s],rng(sd+'five')).slice(0,N),s),res:[],cur:null};round()}
+function practice(s){const sd=Math.random()+'';G={day:null,s,rs:rounds(sd,draw5(s,sd+'five'),s),res:[],cur:null};round()}
 
 // Camera: centre x, y, width of circuit shown, and angle
 function cam(x,y,w,a,flip=1){const b=$('stage').getBoundingClientRect(),k=1/w;$('cam').setAttribute('transform',`translate(${b.width/2} ${b.height/2+8}) scale(${k*flip} ${k}) rotate(${a}) translate(${-x} ${-y})`)}
@@ -224,23 +238,23 @@ const turned=(t,a)=>{const m=Math.max(...t.pts.map(v=>Math.hypot(...v)));return`
 const thumb=(t,c)=>`<svg viewBox="${-t.w/2} ${-t.h/2} ${t.w} ${t.h}" aria-hidden="true" style="overflow:visible;padding:4px"><path d="${t.d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
 // The stage's colour for a good round, white for a slow or shaky one, black for a miss
 const squares=(q,i)=>q.res.map(r=>({s:['🟨','🟩','🟪'][i],h:'⬜',z:'⬛'})[col(r.pts)]).join('');
-function end(){stage(G.s);show('end');lights();const p=G.day==null,q=p?null:store(G.day).q,both=q&&full(q[1]),mine=total(G),through=!p&&total(q[0])>=R.gate;
-  $('score').className=both?'score both':'score';$('score').innerHTML=both?[0,1].map(i=>`<div class="q${i+1}">Q${i+1}<div class="big two">${num(total(q[i]))}</div></div>`).join(''):`<div>${p?'Practice':`Daily #${G.day+1}`}, Q${G.s+1}<div class="big">${num(mine)}</div></div><div>out of ${MAXT}</div>`;
-  $('gate').hidden=p||both;$('gate').innerHTML=through?`<h2>You’re through to Q2</h2><p>Five harder rounds, on older and rarer circuits with lookalike answers.</p><button class="main q2" id="q2">${q[1].res.length||q[1].cur?'Carry on with Q2':'Play Q2'}</button>`:`<h2>Q2 opens at ${R.gate}</h2><p>You were ${R.gate-(q?total(q[0]):0)} short. There’s a new five tomorrow.</p>`;
-  if($('q2'))$('q2').onclick=()=>daily(1);
+function end(){stage(G.s);show('end');lights();const p=G.day==null,q=p?null:store(G.day).q,done=p?[]:q.map((_,i)=>i).filter(i=>full(q[i])),many=done.length>1,n=done.length,more=!p&&n<S.length,through=more&&open(q,n);
+  $('score').className=many?'score both':'score';$('score').innerHTML=many?done.map(i=>`<div class="q${i+1}">Q${i+1}<div class="big two">${num(total(q[i]))}</div></div>`).join(''):`<div>${p?'Practice':`Daily #${G.day+1}`}, Q${G.s+1}<div class="big">${num(total(G))}</div></div><div>out of ${MAXT}</div>`;
+  $('gate').hidden=!more;if(more)$('gate').innerHTML=through?`<h2>You’re through to Q${n+1}</h2><p>${S[n].about}</p><button class="main q${n+1}" id="up">${begun(q[n])?'Carry on with':'Play'} Q${n+1}</button>`:`<h2>Q${n+1} opens at ${S[n].opens}</h2><p>You were ${S[n].opens-total(q[n-1])} short in Q${n}. There’s a new set tomorrow.</p>`;
+  if(through)$('up').onclick=()=>daily(n);
   const rows=(res,rs,i)=>res.map((r,k)=>{const q=rs[k],t=T[q.a];return`<li class="q${i+1}">${thumb(t,'#faf8ff')}<div><b>${t.name}</b><small>${label(q)}, ${r.pts?secs(r.ms)+' s':'missed'}${r.pts&&r.miss?', 1 wrong':''}</small></div><em class="${col(r.pts)}">${r.pts}</em></li>`}).join('');
-  $('rows').innerHTML=(both?rows(q[1].res,rounds(`day${G.day}-1`,dealt(G.day,1),1),1)+rows(q[0].res,rounds(`day${G.day}-0`,dealt(G.day,0),0),0):rows(G.res,G.rs,G.s));
-  if(!p)$('text').textContent=[`TrackMap #${G.day+1}`,`Q1 ${num(total(q[0]))} ${squares(q[0],0)}`,...(both?[`Q2 ${num(total(q[1]))} ${squares(q[1],1)}`]:[]),...(R.link?[R.link]:[])].join('\n');
-  $('text').hidden=$('share').hidden=p;$('share').textContent='Share my score';$('share').className=through&&!both?'out':'main';$('again').hidden=!p;$('again').textContent=`Practise Q${G.s+1} again`;$('again').onclick=()=>practice(G.s);$('end').scrollTop=0}
+  $('rows').innerHTML=p?rows(G.res,G.rs,G.s):[...done].reverse().map(i=>rows(q[i].res,rounds(`day${G.day}-${i}`,dealt(G.day,i),i),i)).join('');
+  if(!p)$('text').textContent=[`TrackMap #${G.day+1}`,...done.map(i=>`Q${i+1} ${num(total(q[i]))} ${squares(q[i],i)}`),...(R.link?[R.link]:[])].join('\n');
+  $('text').hidden=$('share').hidden=p;$('share').textContent='Share my score';$('share').className=through?'out':'main';$('again').hidden=!p;$('again').textContent=`Practise Q${G.s+1} again`;$('again').onclick=()=>practice(G.s);$('end').scrollTop=0}
 // The phone's share sheet where the browser allows it, otherwise copy
 $('share').onclick=async()=>{const text=$('text').textContent,b=$('share');
   let can=false;try{can=!!navigator.canShare?.({text})}catch{}
   if(can)try{return await navigator.share({text})}catch(e){if(e.name=='AbortError')return}
   try{await navigator.clipboard.writeText(text);b.textContent='Copied. Paste it to your mates'}catch{getSelection().selectAllChildren($('text'));b.textContent='Selected. Hold it to copy'}};
 $('next').onclick=()=>G.res.length<N?round():end();
-$('prac1').onclick=()=>practice(0);$('prac2').onclick=()=>practice(1);$('logo').onclick=home;
+for(const i of S.keys())$(`prac${i+1}`).onclick=()=>practice(i);$('logo').onclick=home;
 addEventListener('resize',()=>{if(!$('play').hidden&&!G.cur&&!$('done').hidden){const f=fit(T[G.rs[G.res.length-1].a],0);cam(f.x,f.y,f.w,0)}});
-$('how').innerHTML=[`<b>Q1 is for everyone.</b> Five rounds on today’s circuits. Name each one from four choices.`,`<b>Be quick.</b> Each round starts at ${R.points} points and the clock eats them.`,`<b>Be right.</b> A wrong answer costs ${R.wrong}.`,`<b>Score ${R.gate} to reach Q2.</b> Older and rarer circuits, for the real anoraks.`].map(x=>`<li>${x}</li>`).join('');
+$('how').innerHTML=[`<b>Q1 is for everyone.</b> Five rounds on today’s circuits. Name each one from four choices.`,`<b>Be quick.</b> Each round starts at ${R.points} points and the clock eats them.`,`<b>Be right.</b> A wrong answer costs ${R.wrong}.`,`<b>Score ${S[1].opens} to reach Q2</b>, and again for Q3. The circuits get rarer as you go.`].map(x=>`<li>${x}</li>`).join('');
 {const t=T.find(t=>t.name=='Suzuka'),k=Math.min(330/t.w,220/t.h);$('hero').innerHTML=`<g transform="translate(195 150) scale(${k})" fill="none" stroke-linejoin="round"><path d="${t.d}" stroke="#b975ff" stroke-width="${26/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${26/k}" stroke-dasharray="${9/k} ${9/k}"/><path d="${t.d}" stroke="#0c0b11" stroke-width="${19/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${1.6/k}" stroke-dasharray="${7/k} ${7/k}"/></g>`}
 home();
 }
