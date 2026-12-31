@@ -35,3 +35,9 @@ Q3 has `pole: true`, so its `cutoff` is shown as the pole time. To use the day's
 ## Reloads
 
 The page notes where the player is (`trackmap-outline-spot`), so if it reloads by itself it goes straight back to the same names, round, answer or result, in practice too. Updating the artifact reloads every open page, so save changes up and update once. The clock keeps running through a reload, apart from one gap of up to `RULES.slip` seconds a stage. After 30 seconds away mid-round (30 minutes on an answer or result) it opens on the home screen instead. Test this over http, not `file://`, where Chromium can lose storage on reload.
+
+## Logo and play counter
+
+`logo/` holds AB's chosen symbol, "Hot lap" (31 December 2026), from the brand kit. The home screen draws it once, when the game opens. `share-preview.png` is for `og:image` once there is a public address; the 192, 512 and maskable icons are for a web manifest then.
+
+`count.js` is a copy of `stats/count.js` on branch `claude/project-thread-7d2po0`, whose README explains the counting. It does nothing, and its notice on "How it works" stays hidden, until `RULES.testing` is false and `RULES.link` is set. `RULES.first` must then equal `FIRST` in the Worker's settings.
