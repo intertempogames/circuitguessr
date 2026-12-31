@@ -16,3 +16,6 @@ Short pop-ups appear and go by themselves: a quick answer (`quick`, `quickLap`),
 
 ## Testing switch
 `testing: true` in `RULES` shows a "Play the daily again (testing)" button that deals the next set of circuits any time and counts each one as a new day. **Set it to `false` before anyone else plays.** Testing scores are kept apart, so nothing carries over.
+
+## Lap times
+With `scoring:'lap'`, a stage's result is one lap time: the five answer times added up, plus `penalty` seconds for each wrong answer. A round ends after `limit` seconds, with a penalty. Each stage has a `cutoff`; beating it opens the next stage. The cutoffs were set by simulating players of different abilities so they are about as hard as 700 points was. `scoring:'points'` brings back the score out of 1,000.
