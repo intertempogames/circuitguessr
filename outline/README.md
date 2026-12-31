@@ -31,3 +31,7 @@ A one-screen explanation shows the first time someone plays, then only from the 
 
 ## Pole time
 Q3 has `pole: true`, so its `cutoff` is shown as the pole time. To use the day's fastest real time later, change `cut()`, and the places that show `cutoff` as whole seconds.
+
+## Reloads
+
+The page notes where the player is (`trackmap-outline-spot`), so if it reloads by itself it goes straight back to the same names, round, answer or result, in practice too. Updating the artifact reloads every open page, so save changes up and update once. The clock keeps running through a reload, apart from one gap of up to `RULES.slip` seconds a stage. After 30 seconds away mid-round (30 minutes on an answer or result) it opens on the home screen instead. Test this over http, not `file://`, where Chromium can lose storage on reload.

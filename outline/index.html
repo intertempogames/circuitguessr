@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>TrackMap outline game</title>
-<meta name="claude:search" content="A daily motorsport quiz game: name the racing circuit from its outline, against the clock. Q1 has five rounds with four choices each. High scores open Q2, where every lap draws itself, and then Q3, with single sectors and zoom outs. Dark timing-screen look in purple, green and yellow, with a score to share, plus practice.">
+<meta name="claude:search" content="A daily motorsport quiz game: name the racing circuit from its outline, against the clock. Q1 has five rounds with four choices each. Beating the cutoff time opens Q2, where every lap draws itself, and then Q3, with single sectors, zoom outs and a pole time. Dark timing-screen look in purple, green and yellow, with a result to share, plus practice.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#15131c">
 <link rel="stylesheet" href="fonts/archivo.css">
@@ -125,6 +125,7 @@ const RULES={
   // Lap times
   penalty:[5,10],       // seconds added for a first wrong answer, and for each one after that
   perStage:false,       // false: every circuit starts again at the first penalty. true: only the first wrong answer in a stage does
+  slip:3,               // if the page reloads mid-round, up to this many seconds of reloading are taken off the clock, once a stage
   timeUp:10,            // seconds added for running out of time
   limit:30,             // a round ends after this many seconds, and running out of time adds a penalty too
   goodLap:10,           // a round of this many seconds or fewer, penalties included, counts as a good one
@@ -218,7 +219,7 @@ const TEST=RULES.testing?'-test':'',KEY=`trackmap-outline-${LAP?6:5}`+TEST; // t
 let mem={};
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s||mem}catch{return mem}},save=s=>{mem=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 // While testing, each fresh daily moves on to the next day's circuits
-let skip=1;try{skip=+localStorage.getItem('trackmap-outline-skip')||1;if(!localStorage.getItem(KEY)){skip++;localStorage.setItem('trackmap-outline-skip',skip)}}catch{}
+let skip=1;try{skip=+localStorage.getItem('trackmap-outline-skip')||1;if(!localStorage.getItem(KEY)&&!localStorage.getItem('trackmap-outline-spot'+TEST)){skip++;localStorage.setItem('trackmap-outline-skip',skip)}}catch{}
 function fresh(){skip++;try{localStorage.setItem('trackmap-outline-skip',skip)}catch{}daily(0)}
 const today=()=>{const n=new Date(),f=R.first.split('-');return Math.max(0,Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(f[0],f[1]-1,f[2]))/864e5))+(RULES.testing?skip:0)};
 
@@ -261,19 +262,35 @@ function stagePops(){const out=[],mine=total(G),n=G.s+1;if(S[G.s].pole&&LAP&&bea
 // The day's best moment, for the shared message
 function moment(q,day){const m=recall(),c=q.findLastIndex(clean),each=lap=>q.flatMap((x,i)=>x.res.flatMap((r,k)=>got(r)&&!r.miss&&isLap({kind:S[i].rounds[k]})==lap?[lap?drawn(r.ms,i,k):r.ms]:[])),lap=Math.min(...each(true)),fast=Math.min(...each(false));
   return LAP&&q.some((x,i)=>S[i].pole&&beat(x,i))?'Pole position in Q3':c>=0?`All five right first time in Q${c+1}`:m.last===day&&R.runs.includes(m.run)?`${m.run} days in a row`:m.newBest?.includes(day)?`New personal best in Q${m.newBest.lastIndexOf(day)+1}`:lap<=R.quickLap*100?`Named a flying lap with ${lap}% of it drawn`:fast<=R.quick*1000?`Fastest answer: ${secs(fast)} s`:''}
+// ---- Picking up after a reload ----
+// Notes where the player is, so a page that reloads itself goes back there and not to the home screen.
+// at: names (reading the four names), run (clock running), done (a round's answer) or end (a stage's result)
+const SPOT='trackmap-outline-spot'+TEST;let slipped=false,noted=0;
+function spot(at){noted=Date.now();try{at?localStorage.setItem(SPOT,JSON.stringify({at,t:noted,slipped,day:G.day,s:G.s,...(G.day==null?{sd:G.sd,res:G.res,cur:G.cur}:{})})):localStorage.removeItem(SPOT)}catch{}}
+function resume(){let p;try{p=JSON.parse(localStorage.getItem(SPOT))}catch{}if(!p||!S[p.s])return false;
+  const gap=Date.now()-p.t;if(!(gap>=0&&gap<(p.at=='done'||p.at=='end'?1800:30)*1000)||p.day!=null&&p.day!==today())return false;
+  deal5(p.day,p.s,p.sd,p);slipped=p.slipped;const n=G.res.length;
+  if(p.at=='end'&&full(G))return end(),true;
+  if(p.at=='done'&&n)return flags(),again(),true;
+  if(full(G)||(p.at=='run')!=!!G.cur)return false;
+  // The clock only stops for the reload itself. A longer gap counts, so reloading is no way to think for longer
+  if(G.cur&&!slipped&&gap<=R.slip*1000){G.cur.t0+=gap;slipped=true;keep()}
+  flags();round();return true}
 function show(id){$('pops').innerHTML='';for(const s of['home','intro','play','end'])$(s).hidden=s!=id;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[]}
 const later=(f,t)=>timers.push(setTimeout(f,t));
 function lights(){$('lights').hidden=!G||!$('home').hidden;if(G)$('lights').innerHTML=G.rs.map((_,i)=>`<i class="${G.res[i]?col(G.res[i]):i==G.res.length?'now':''}"></i>`).join('')}
 
 // beat: good enough in stage i to go through
 const beat=(x,i)=>full(x)&&(LAP?total(x)<cut(i):!!S[i+1]&&total(x)>=S[i+1].opens),open=(q,i)=>!i||beat(q[i-1],i-1)&&open(q,i-1),last=q=>q.findLastIndex(full),begun=q=>q.res.length||q.cur;
-function home(){const {q}=store();G=null;show('home');lights();const next=q.findIndex((x,i)=>!full(x)&&open(q,i)),go=next<0?last(q):next;
+function home(){const {q}=store();G=null;spot();show('home');lights();const next=q.findIndex((x,i)=>!full(x)&&open(q,i)),go=next<0?last(q):next;
   $('go').textContent=next<0?'See today’s result':`${begun(q[next])?'Carry on with':'Play'} today’s Q${next+1}`;stage(go);$('go').onclick=()=>first(()=>daily(go));
   $('fresh1').hidden=!RULES.testing||!LAP&&!q.some(begun);$('today').innerHTML=q.map((x,i)=>`<div class="q${i+1} ${full(x)?'has':''}"><b>Q${i+1}</b><span>${full(x)?show1(total(x)):LAP?open(q,i)?`${S[i].pole?'Pole':'Beat'} ${S[i].cutoff} s`:'Locked':!i?'For all':open(q,i)?'Open':`Needs ${S[i].opens}`}</span></div>`).join('')}
 // Fetches the stage's flags ahead of time, so each one is ready when its round ends
 const flags=()=>G.rs.forEach(q=>{const F=FACTS[T[q.a].name];if(F)new Image().src=`flags/${F[0]}.svg`});
-function daily(s){const d=today(),{q}=store();G={day:d,s,rs:rounds(`day${d}-${s}`,dealt(d,s),s),res:q[s].res,cur:q[s].cur};full(G)?end():(flags(),round())}
-function practice(s){const sd=Math.random()+'';G={day:null,s,rs:rounds(sd,draw5(s,sd+'five'),s),res:[],cur:null};flags();round()}
+// Sets up a stage: a day's, or a practice from its seed
+function deal5(day,s,sd,from){const q=day==null?from||blank():store(day).q[s];G={day,s,sd,rs:day==null?rounds(sd,draw5(s,sd+'five'),s):rounds(`day${day}-${s}`,dealt(day,s),s),res:q.res,cur:q.cur};if(!G.res.length&&!G.cur)slipped=false}
+function daily(s){deal5(today(),s);full(G)?end():(flags(),round())}
+function practice(s){deal5(null,s,Math.random()+'');flags();round()}
 
 // Camera: centre x, y, width of circuit shown, and angle
 function cam(x,y,w,a,flip=1){const b=$('stage').getBoundingClientRect(),k=1/w;$('cam').setAttribute('transform',`translate(${b.width/2} ${b.height/2+8}) scale(${k*flip} ${k}) rotate(${a}) translate(${-x} ${-y})`)}
@@ -295,13 +312,15 @@ function pose(q,ms){const t=T[q.a];if(q.kind=='zoom')return zoomAt(q,t,ms);
   if(q.kind=='sector'){const f=fit(t,0,part(t,q.from,1/3));return[f.x,f.y,f.w,0]}
   if(q.kind=='pick'){const f=fit(t,0);return[f.x,f.y,f.w,0]}const f=fit(t,q.turn);return[f.x,f.y,f.w,q.turn]}
 
-function round(){stage(G.s);const i=G.res.length,q=G.rs[i],t=T[q.a];show('play');lights();
-  const rev=q.kind=='back';$('kind').textContent=rev?'REVERSE':label(q);$('kind').className=$('ready').className=rev?'rev':'';$('kind').hidden=!label(q);$('road').setAttribute('d',isLap(q)?'':q.kind=='sector'?line(part(t,q.from,1/3)):t.d);$('stage').hidden=false;$('ask').hidden=true;$('picks').className='';$('road').setAttribute('stroke-width',q.kind=='zoom'?9:6);$('lap').setAttribute('d','');$('line').setAttribute('d','');$('map').setAttribute('aria-label','Circuit outline to name');
+function scene(i){stage(G.s);const q=G.rs[i],t=T[q.a],rev=q.kind=='back';show('play');lights();
+  $('kind').textContent=rev?'REVERSE':label(q);$('kind').className=$('ready').className=rev?'rev':'';$('kind').hidden=!label(q);$('road').setAttribute('d',isLap(q)?'':q.kind=='sector'?line(part(t,q.from,1/3)):t.d);$('stage').hidden=false;$('ask').hidden=true;$('picks').className='';$('road').setAttribute('stroke-width',q.kind=='zoom'?9:6);$('lap').setAttribute('d','');$('line').setAttribute('d','');$('map').setAttribute('aria-label','Circuit outline to name');
   $('done').hidden=true;$('picks').hidden=false;$('lose').classList.remove('on');
-  $('picks').innerHTML=q.opts.map((j,k)=>q.kind=='pick'?`<button data-j="${j}" aria-label="Outline ${k+1}">${turned(T[j],q.turns[k])}<small>${T[j].name}</small></button>`:`<button data-j="${j}">${T[j].name}<small>${T[j].place}</small></button>`).join('');
-  const begin=()=>{$('ready').hidden=true;$('picks').classList.remove('off');if(q.kind=='pick'){$('stage').hidden=true;$('ask').hidden=false;$('ask').innerHTML=`<h2>${t.name}</h2><p>${t.place}</p>`;$('picks').classList.add('tiles')}if(!G.cur){G.cur={t0:Date.now(),no:[]};keep()}for(const j of G.cur.no)strike(j);tick()};
+  $('picks').innerHTML=q.opts.map((j,k)=>q.kind=='pick'?`<button data-j="${j}" aria-label="Outline ${k+1}">${turned(T[j],q.turns[k])}<small>${T[j].name}</small></button>`:`<button data-j="${j}">${T[j].name}<small>${T[j].place}</small></button>`).join('')}
+function round(){const i=G.res.length,q=G.rs[i],t=T[q.a],rev=q.kind=='back';scene(i);
+  const begin=()=>{$('ready').hidden=true;$('picks').classList.remove('off');if(q.kind=='pick'){$('stage').hidden=true;$('ask').hidden=false;$('ask').innerHTML=`<h2>${t.name}</h2><p>${t.place}</p>`;$('picks').classList.add('tiles')}if(!G.cur){G.cur={t0:Date.now(),no:[]};keep()}spot('run');for(const j of G.cur.no)strike(j);tick()};
   meter(q,0,0);
   if(G.cur)return begin();
+  spot('names');
   $('ready').hidden=false;$('picks').classList.add('off');$('ready').children[0].textContent=`Q${G.s+1}, round ${i+1}`;$('ready').children[1].innerHTML=[label(q),KIND[q.kind][1]].filter(Boolean).join('<br>');if(rev){$('ready').children[0].textContent='REVERSE';$('ready').children[1].innerHTML=`Q${G.s+1}, round ${i+1}<br>${KIND.back[1]}`};if(LAP&&!i){$('ready').children[0].textContent=S[G.s].pole?`Pole time: ${S[G.s].cutoff} seconds`:`Beat ${S[G.s].cutoff} seconds`;$('ready').children[1].innerHTML=`${S[G.s].pole?'Beat it in total to take pole position':`in total to reach Q${G.s+2}`}.<br>Five circuits, starting now.`}const names=()=>{$('picks').classList.remove('off');later(begin,R.read*1000)};
   i&&G.rs[i-1].kind==q.kind?names():later(names,(LAP&&!i?R.goal:R.intro)*1000)}
 const strike=j=>{const b=$('picks').querySelector(`[data-j="${j}"]`);b.classList.add('no');b.disabled=true};
@@ -311,13 +330,13 @@ function lapClock(now,ended){const n=G.res.length,c=cut(G.s),over=now>=c,pace=no
   $('secs').innerHTML=!ended?`<small>${pole?'Pole time':`To reach Q${G.s+2}, beat`}</small>${target}`:n<N?`<small>Pace ${goal}</small>${gap} ${pace<0?'ahead':'behind'}`:`<small>${pole?'Pole time':'Cutoff'} ${target}</small>${gap} ${pace<0?'under':pole?'off':'over'}`;$('secs').className=ended&&pace<0?'up':'';$('bar').firstChild.style.transform=`scaleX(${over?0:1-now/c})`}
 function meter(q,ms,miss){if(LAP)return lapClock(total(G)+ms+fine(miss,had())*1000);
   const p=worth(q.kind,ms,miss);$('pts').innerHTML=`${p}<small>points</small>`;$('secs').textContent=secs(ms)+' s';const b=$('bar').firstChild;b.style.transform=`scaleX(${p/R.points})`}
-function tick(){const q=G.rs[G.res.length],ms=Date.now()-G.cur.t0;if(LAP&&ms>=R.limit*1000)return answer(q,R.limit*1000,0,false);meter(q,ms,G.cur.no.length);if(isLap(q)){startLine(T[q.a],fit(T[q.a],0).w);const o=part(q.kind=='back'?backwards(T[q.a]):T[q.a],q.from,ms/1000/lapSecs(G.s,G.res.length)),c=o.at(-1);$('road').setAttribute('d',line(o));const L=$('lap');L.setAttribute('d',`M${c[0]} ${c[1]}h.01`);L.setAttribute('stroke',stc());L.setAttribute('stroke-width',16)}
+function tick(){const q=G.rs[G.res.length],ms=Date.now()-G.cur.t0;if(LAP&&ms>=R.limit*1000)return answer(q,R.limit*1000,0,false);if(Date.now()-noted>250)spot('run');meter(q,ms,G.cur.no.length);if(isLap(q)){startLine(T[q.a],fit(T[q.a],0).w);const o=part(q.kind=='back'?backwards(T[q.a]):T[q.a],q.from,ms/1000/lapSecs(G.s,G.res.length)),c=o.at(-1);$('road').setAttribute('d',line(o));const L=$('lap');L.setAttribute('d',`M${c[0]} ${c[1]}h.01`);L.setAttribute('stroke',stc());L.setAttribute('stroke-width',16)}
   if(q.kind!='pick')cam(...pose(q,ms));raf=requestAnimationFrame(tick)}
 $('picks').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!G?.cur)return;const q=G.rs[G.res.length],j=+b.dataset.j,ms=LAP?Math.min(R.limit*1000,Date.now()-G.cur.t0):Date.now()-G.cur.t0;
   if(j==q.a)return answer(q,ms,worth(q.kind,ms,G.cur.no.length),true);
   const was=worth(q.kind,ms,G.cur.no.length);G.cur.no.push(j);strike(j);const now=worth(q.kind,ms,G.cur.no.length);
   const l=$('lose');l.textContent=LAP?`${fine(1,had()+G.cur.no.length-1)}-second penalty`:'−'+(was-now);l.classList.remove('on');void l.offsetWidth;l.classList.add('on');
-  if(!LAP&&!now)return answer(q,ms,0,false);keep()};
+  if(!LAP&&!now)return answer(q,ms,0,false);keep();spot('run')};
 // Every fact for a circuit, in an order that spreads out the kinds and avoids the same driver twice running
 function factList(name){const F=FACTS[name],bank=BANK[name]||[],left=[['lap',`Lap record: ${F[4]}, ${F[5]}, ${F[6]}`],...bank];
   if(!bank.some(([k,t])=>k=='first-win'&&t.includes(F[2])&&t.includes(F[3])))left.unshift(['winner',`Won by ${F[2]} in ${F[3]}`]);
@@ -327,15 +346,19 @@ function factList(name){const F=FACTS[name],bank=BANK[name]||[],left=[['lap',`La
   return out.map(f=>f[1])}
 // The phone counts how often each circuit has come up, so a returning circuit brings its next fact
 let turns={};try{turns=JSON.parse(localStorage.getItem('trackmap-outline-facts'))||{}}catch{}
-function nextFact(a){const name=T[a].name,l=factList(name),n=turns[name]||0;turns[name]=n+1;try{localStorage.setItem('trackmap-outline-facts',JSON.stringify(turns))}catch{}return l[(n+a)%l.length]}
-function answer(q,ms,pts,ok){cancelAnimationFrame(raf);$('stage').hidden=false;$('ask').hidden=true;$('road').setAttribute('d',T[q.a].d);const t=T[q.a],from=pose(q,ms),f=fit(t,0),flip=from[4]||1;G.res.push({pts,ms,miss:G.cur.no.length,...(R.perStage?{had:had()}:{}),...(LAP&&!ok?{out:1}:{})});G.cur=null;keep();lights();if(LAP)lapClock(total(G),true);else{meter(q,ms,0);
+const factAt=(a,n)=>{const l=factList(T[a].name);return l[(n+a)%l.length]},lastFact=a=>factAt(a,(turns[T[a].name]||1)-1);
+function nextFact(a){const name=T[a].name;turns[name]=(turns[name]||0)+1;try{localStorage.setItem('trackmap-outline-facts',JSON.stringify(turns))}catch{}return lastFact(a)}
+function answer(q,ms,pts,ok){cancelAnimationFrame(raf);G.res.push({pts,ms,miss:G.cur.no.length,...(R.perStage?{had:had()}:{}),...(LAP&&!ok?{out:1}:{})});G.cur=null;keep();reveal(q,ms,pts,ok,nextFact);quickPop();spot('done')}
+// Shows the last answer's card once more, after a reload
+function again(){const i=G.res.length-1,r=G.res[i];scene(i);$('ready').hidden=true;reveal(G.rs[i],r.ms,r.pts,got(r),lastFact)}
+function reveal(q,ms,pts,ok,fact){const t=T[q.a],from=pose(q,ms),f=fit(t,0),flip=from[4]||1;$('stage').hidden=false;$('ask').hidden=true;$('road').setAttribute('d',t.d);lights();if(LAP)lapClock(total(G),true);else{meter(q,ms,0);
   $('pts').innerHTML=`${pts}<small>points</small>`;$('bar').firstChild.style.transform=`scaleX(${pts/R.points})`}
   $('picks').hidden=true;$('done').hidden=false;$('done').querySelector('h2').textContent=t.name;$('map').setAttribute('aria-label','Outline of '+t.name);
   const wrong=G.res.at(-1).miss;
   const F=FACTS[t.name];
   const now=G.res.at(-1),pen=LAP&&fined(now),place=F?F[1]:t.place;
   $('done').querySelector('p').innerHTML=`${pen?place.split(', ').pop():place}. `+(LAP?`<b>${ok?three(ms)+' s':'Out of time'}</b>${pen?` + ${pen} s ${now.miss+(now.out||0)==1?'penalty':'penalties'}`:''}`:ok?`<b>${secs(ms)} s</b>${wrong?', after a wrong answer':''}`:'<b>Out of points</b>');
-  $('done').querySelector('h2').className=t.name.length>17?'long':'';$('flag').hidden=!F;$('card').className=F?'':'bare';$('fact').textContent=F?nextFact(q.a):'';
+  $('done').querySelector('h2').className=t.name.length>17?'long':'';$('flag').hidden=!F;$('card').className=F?'':'bare';$('fact').textContent=F&&BANK[t.name]?fact(q.a):'';
   if(F){const f=$('flag');f.src=`flags/${F[0]}.svg`;f.alt=F[1].split(', ').pop()+' flag';f.style.animation='none';void f.offsetWidth;f.style.animation=''}
   $('next').textContent=G.res.length<N?'Next circuit':'See my result';$('next').focus({preventScroll:true});
   // Turn or zoom to the usual view, then run a lap in the round's colour
@@ -344,13 +367,13 @@ function answer(q,ms,pts,ok){cancelAnimationFrame(raf);$('stage').hidden=false;$
     // Zooming follows the angle so a turning circuit always fits
     const a=from[3]+da*e,z=q.kind=='turned'?fit(t,a):{x:from[0]+(f.x-from[0])*e,y:from[1]+(f.y-from[1])*e,w:from[2]*(f.w/from[2])**e};cam(z.x,z.y,z.w,a,flip<0?2*e-1||.01:1);
     L.setAttribute('d',g<1?line(part(t,q.from,g)):t.d);$('road').setAttribute('stroke-width',q.kind=='zoom'?9-3*e:6);
-    if(p<1||g<1)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go);quickPop()}
+    if(p<1||g<1)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
 
 const turned=(t,a)=>{const m=Math.max(...t.pts.map(v=>Math.hypot(...v)));return`<svg viewBox="${-m} ${-m} ${2*m} ${2*m}" aria-hidden="true"><path transform="rotate(${a})" d="${t.d}" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`};
 const thumb=(t,c)=>`<svg viewBox="${-t.w/2} ${-t.h/2} ${t.w} ${t.h}" aria-hidden="true" style="overflow:visible;padding:4px"><path d="${t.d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
 // The stage's colour for a good round, white for a slow or shaky one, black for a miss
 const squares=(q,i)=>q.res.map(r=>({s:['🟨','🟩','🟪'][i],h:'⬜',z:'⬛'})[col(r)]).join('');
-function end(){stage(G.s);show('end');lights();const p=G.day==null,q=p?null:store(G.day).q,done=p?[]:q.map((_,i)=>i).filter(i=>full(q[i])),many=done.length>1,n=done.length,more=!p&&n<S.length,through=more&&open(q,n);
+function end(){spot('end');stage(G.s);show('end');lights();const p=G.day==null,q=p?null:store(G.day).q,done=p?[]:q.map((_,i)=>i).filter(i=>full(q[i])),many=done.length>1,n=done.length,more=!p&&n<S.length,through=more&&open(q,n);
   $('score').className=(many?`score both n${n}`:'score')+(LAP?' lap':'');$('score').innerHTML=many?done.map(i=>`<div class="q${i+1}">Q${i+1}<div class="big two">${show1(total(q[i]))}</div>${LAP?`<small>${delta(total(q[i])-cut(i))}</small>`:''}</div>`).join(''):`<div>${p?'Practice':`Daily #${G.day+1}`}, Q${G.s+1}<div class="big">${show1(total(G))}</div></div><div>${LAP?gapTo(G,G.s).replace(/the (cutoff|pole time)/,`the ${S[G.s].cutoff}-second $1`):`out of ${MAXT}`}</div>`;
   const over=LAP&&!p&&!through?n-1:-1;$('gate').hidden=!more&&over<0;if(over>=0){const ok=beat(q[over],over);$('gate').innerHTML=S[over].pole?`<h2>${ok?'Pole position!':gapTo(q[over],over)}</h2><p>${ok?`You beat the ${S[over].cutoff}-second pole time by ${three(cut(over)-total(q[over]))}.`:`Your total was ${lapT(total(q[over]))}. The pole time was ${S[over].cutoff} seconds.`} There’s a new set tomorrow.</p>`
     :`<h2>Not through to Q${n+1} this time</h2><p>Your total was ${lapT(total(q[over]))}. You needed to beat ${S[over].cutoff} seconds. There’s a new set tomorrow.</p>`}else if(more)$('gate').innerHTML=through?`<h2>You’re through to Q${n+1}</h2><p>${LAP?`Now beat ${S[n].pole?`the ${S[n].cutoff}-second pole time`:`${S[n].cutoff} seconds to reach Q${n+2}`}. `:''}${S[n].about}</p><button class="main q${n+1}" id="up">${begun(q[n])?'Carry on with':'Play'} Q${n+1}</button>`:`<h2>Q${n+1} opens at ${S[n].opens}</h2><p>You were ${S[n].opens-total(q[n-1])} short in Q${n}. There’s a new set tomorrow.</p>`;
@@ -379,10 +402,10 @@ $('how').innerHTML=HOW.map(([h,t])=>`<li><b>${h}</b>${t}</li>`).join('');
 // An example: five answers adding up to less than the cutoff
 if(LAP){const eg=[.15,.2,.12,.17,.19].map(x=>Math.round(x*S[0].cutoff*10)/10);$('demo').innerHTML=`<p><span>For example</span><span>Beat ${S[0].cutoff}</span></p><div>${eg.map(x=>`<i style="flex:0 1 ${x/S[0].cutoff*100}%">${x.toFixed(1)}</i>`).join('')}<u></u></div><p>Total ${eg.reduce((a,b)=>a+b).toFixed(1)}: through to Q2</p>`}
 const SEEN='trackmap-outline-intro';let seen=false;try{seen=!!localStorage.getItem(SEEN)}catch{}
-function intro(go){show('intro');stage(0);$('start').textContent=go?'Start':'Got it';$('start').onclick=()=>{seen=true;try{localStorage.setItem(SEEN,1)}catch{}(go||home)()};$('intro').scrollTop=0}
+function intro(go){spot();show('intro');stage(0);$('start').textContent=go?'Start':'Got it';$('start').onclick=()=>{seen=true;try{localStorage.setItem(SEEN,1)}catch{}(go||home)()};$('intro').scrollTop=0}
 const first=go=>seen?go():intro(go);
 $('howto').onclick=()=>intro();
 {const t=T.find(t=>t.name=='Suzuka'),k=Math.min(330/t.w,220/t.h);$('hero').innerHTML=`<g transform="translate(195 150) scale(${k})" fill="none" stroke-linejoin="round"><path d="${t.d}" stroke="#b975ff" stroke-width="${26/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${26/k}" stroke-dasharray="${9/k} ${9/k}"/><path d="${t.d}" stroke="#0c0b11" stroke-width="${19/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${1.6/k}" stroke-dasharray="${7/k} ${7/k}"/></g>`}
-home();
+resume()||home();
 }
 </script></body></html>
