@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>TrackMap outline game</title>
-<meta name="claude:search" content="A daily motorsport quiz game: name the racing circuit from its outline, against the clock. Ten rounds with four choices each, from familiar views to circuits that are turned, rotating, mirrored, drawing themselves or zooming out from a corner. Dark timing-screen look in purple, green and yellow, with a score out of 1,000 to share, plus practice rounds.">
+<meta name="claude:search" content="A daily motorsport quiz game: name the racing circuit from its outline, against the clock. Q1 has five rounds with four choices each, including a lap that draws itself, a single sector and a zoom out from a corner. A high score opens Q2, with older and rarer circuits. Dark timing-screen look in purple, green and yellow, with a score to share, plus practice.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#15131c">
 <link rel="stylesheet" href="fonts/archivo.css">
@@ -13,8 +13,8 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.45 Archivo,Arial,sans
 [hidden]{display:none!important}
 h1,h2,.big{font-weight:800;font-stretch:125%;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
 button{font:700 17px/1.15 Archivo,Arial,sans-serif;color:inherit;border:0;border-radius:6px;cursor:pointer;touch-action:manipulation;min-height:48px;padding:0 16px;background:none}
-button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.main{width:100%;min-height:56px;font-size:19px;font-stretch:115%;background:var(--pur);color:var(--dark)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.main{width:100%;min-height:56px;font-size:19px;font-stretch:115%;background:var(--st);color:var(--on)}
 .out{width:100%;box-shadow:inset 0 0 0 2px var(--line)}
 header{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 18px}
 #logo{display:flex;align-items:center;gap:9px;padding:0;font-size:21px;font-stretch:125%;font-weight:800;letter-spacing:-.02em}
@@ -22,7 +22,9 @@ header{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;paddin
 #lights{margin-left:auto;display:grid;grid-template-columns:repeat(5,13px);gap:5px 6px}
 #lights i{width:13px;height:13px;border-radius:50%;background:var(--deep);box-shadow:inset 0 0 0 2px var(--line)}
 #lights i.now{box-shadow:inset 0 0 0 3px var(--ink)}
-.p{background:var(--pur)!important;box-shadow:none!important}.g{background:var(--grn)!important;box-shadow:none!important}.y{background:var(--yel)!important;box-shadow:none!important}.z{background:#6c667c!important;box-shadow:none!important}
+/* Each stage has its own colour: Q1 yellow, Q2 green, Q3 purple. How well a round went shows as how much is filled in */
+:root,.q3{--st:var(--pur);--on:var(--dark)}.q1{--st:var(--yel);--on:#1b1500}.q2{--st:var(--grn);--on:#04200e}
+#lights .s{background:var(--st);box-shadow:none}#lights .h{background:linear-gradient(0deg,var(--st) 50%,transparent 50%);box-shadow:inset 0 0 0 2px var(--st)}#lights .z{background:#6c667c;box-shadow:none}
 .kerb{height:10px;flex:none;background:repeating-linear-gradient(90deg,var(--pur) 0 26px,var(--ink) 26px 52px)}
 .screen{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
 .pad{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
@@ -36,12 +38,12 @@ header{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;paddin
 #clock{flex:none;display:grid;grid-template-columns:1fr auto;align-items:end;gap:0 12px;padding:4px 20px 8px}
 #pts{font-size:46px;font-variant-numeric:tabular-nums}#pts small{font-size:16px;font-weight:700;font-stretch:100%;letter-spacing:0;color:var(--mute);margin-left:6px}
 #secs{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.5}
-#bar{grid-column:1/-1;height:8px;background:var(--deep)}#bar i{display:block;height:8px;width:100%;background:var(--pur);transform-origin:0 0}
+#bar{grid-column:1/-1;height:8px;background:var(--deep)}#bar i{display:block;height:8px;width:100%;background:var(--st);transform-origin:0 0}
 #stage{flex:1;min-height:0;position:relative;background:var(--deep);overflow:hidden}
 #stage svg{position:absolute;inset:0;width:100%;height:100%}
 #kind{position:absolute;left:0;top:0;padding:5px 12px 6px 20px;background:var(--card);font-weight:700;font-size:14px;border-radius:0 0 6px 0}
 #ready{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;background:var(--deep);padding:20px}#ready h2{font-size:34px}#ready p{color:var(--mute)}
-#lose{position:absolute;right:20px;top:14px;color:var(--yel);font-size:34px;opacity:0}
+#lose{position:absolute;right:20px;top:14px;color:var(--ink);font-size:34px;opacity:0}
 #lose.on{animation:lose 1.1s ease-out}@keyframes lose{0%{opacity:1;transform:none}60%{opacity:1}100%{opacity:0;transform:translateY(34px)}}
 #picks{flex:none;height:172px;padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
 #picks button{background:var(--card);padding:6px 10px;font-size:17px;overflow-wrap:anywhere}
@@ -54,13 +56,16 @@ header{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;paddin
 #picks.tiles .no{text-decoration:none}#picks.tiles .no svg{opacity:.3}#picks.tiles .no small{display:block;position:relative;font-weight:700;font-size:16px;color:var(--ink)}
 #done{flex:none;height:172px;padding:14px 20px;display:flex;flex-direction:column;justify-content:space-between}
 #done h2{font-size:25px}#done p{color:var(--mute);margin-top:4px}#done p b{color:var(--ink)}
+#today,.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}#today div{background:var(--card);border-radius:6px;padding:9px 14px;display:flex;flex-direction:column}#today b{font-stretch:125%;font-weight:800;font-size:18px}#today span{color:var(--mute);font-size:14px}#today div{box-shadow:inset 5px 0 0 var(--st)}#today b,#today .has span{color:var(--st)}#today .has span{font-size:20px;font-weight:800;line-height:1.05}
 /* Result */
-.score{background:var(--pur);color:var(--dark);padding:18px 20px;font-weight:700;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#gate{background:var(--card);border-radius:6px;padding:16px;display:grid;gap:8px}#gate p{color:var(--mute)}#gate h2{font-size:22px}
+.score .big.two{font-size:clamp(28px,9.4vw,46px)}.score.both{padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0}.both>div{background:var(--st);color:var(--on);padding:16px 12px 12px 20px}
+.score{background:var(--st);color:var(--on);padding:18px 20px;font-weight:700;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .score .big{font-size:76px}
 .rows{display:grid;gap:6px;list-style:none;padding:0}
 .rows li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:6px;padding:7px 12px 7px 8px;line-height:1.2}
 .rows svg{width:62px;height:42px}.rows small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
-.rows em{font-style:normal;min-width:54px;text-align:center;padding:7px 6px;border-radius:6px;color:#130b1c;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+.rows .s{background:var(--st)!important;color:var(--on)!important}.rows .z{color:var(--mute)!important}.rows em{font-style:normal;min-width:54px;text-align:center;padding:7px 6px;border-radius:6px;color:var(--st);background:var(--deep);font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
 pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;font:500 16px/1.5 Archivo,Arial,sans-serif;-webkit-user-select:text;user-select:text}
 @media(max-width:359px){#picks button{font-size:15px;padding:4px 6px}#picks small{font-size:13px}}
 @media(max-height:620px){#picks,#done{height:148px;padding-top:10px;padding-bottom:10px}#pts{font-size:36px}#hero{min-height:120px}}
@@ -71,19 +76,19 @@ pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;f
 
 <main id="home" class="screen"><svg id="hero" viewBox="0 0 390 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div class="kerb"></div>
 <div class="pad"><h1>Name the circuit. Beat the clock.</h1>
-<ul id="how"></ul>
-<button class="main" id="go"></button><button class="out" id="prac">Practice with random circuits</button>
+<button class="main" id="go"></button><div id="today"></div>
+<ul id="how"></ul><div class="pair"><button class="out q1" id="prac1">Practise Q1</button><button class="out q2" id="prac2">Practise Q2</button></div>
 <p class="fine">TrackMap is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA 1, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V. Circuit shapes © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></div></main>
 
 <main id="play" class="screen" hidden>
 <div id="clock"><div id="pts" class="big"></div><div id="secs"></div><div id="bar"><i></i></div></div>
-<div id="stage"><svg id="map" role="img" aria-label="Circuit outline"><g id="cam"><path id="road" fill="none" stroke="#faf8ff" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path id="lap" fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g></svg><div id="kind"></div><div id="lose" class="big" aria-hidden="true"></div><div id="ready"><h2></h2><p></p></div></div>
+<div id="stage"><svg id="map" role="img" aria-label="Circuit outline"><g id="cam"><path id="road" fill="none" stroke="#faf8ff" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path id="line" fill="none" stroke="#faf8ff" stroke-width="4" vector-effect="non-scaling-stroke"/><path id="lap" fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g></svg><div id="kind"></div><div id="lose" class="big" aria-hidden="true"></div><div id="ready"><h2></h2><p></p></div></div>
 <div id="ask" hidden></div><div id="picks"></div>
 <div id="done" hidden><div aria-live="polite"><h2></h2><p></p></div><button class="main" id="next"></button></div>
 </main>
 
-<main id="end" class="screen" hidden><div class="score"><div><div id="etitle"></div><div class="big" id="total"></div></div><div>out of 1,000</div></div><div class="kerb"></div>
-<div class="pad"><pre id="share"></pre><button class="main" id="copy">Copy my result</button><ul class="rows" id="rows"></ul><button class="out" id="again">Practice with random circuits</button></div></main>
+<main id="end" class="screen" hidden><div class="score" id="score"></div><div class="kerb"></div>
+<div class="pad"><section id="gate"></section><pre id="text"></pre><button class="main" id="share">Share my score</button><button class="main" id="again"></button><ul class="rows" id="rows"></ul></div></main>
 </div>
 <script src="tracks.js"></script>
 <script>
@@ -91,28 +96,31 @@ pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;f
 // ---- Settings: change these to tune the game ----
 const RULES={
   first:'2026-12-31',   // the day of daily #1
-  points:100,           // a round starts here
-  wrong:50,             // lost for each wrong answer
-  least:10,             // the clock never takes a round below this
+  points:200,           // a round starts here
+  wrong:100,            // lost for each wrong answer
+  least:20,             // the clock never takes a round below this
   grace:1,              // seconds before the points start to fall
   time:20,              // seconds until the points reach `least`
-  slow:{zoom:30,draw:30,spin:25,mirror:25,sector:25,pick:25}, // the same, for rounds that need longer
+  slow:{zoom:30,draw:30,sector:25,spin:25,mirror:25,pick:25}, // the same, for rounds that need longer
   zoomOut:15,           // seconds for the zoom-out to show the whole circuit
   zoomStart:.17,        // how much of the circuit shows at first
+  drawOut:15,           // seconds for the flying lap to finish
   spin:24,              // degrees a second for the rotating rounds
-  drawOut:15,           // seconds for the lap to finish drawing itself
-  sector:.34,           // how much of the lap the one-sector round shows
-  purple:80,green:50,   // score colours; anything lower is yellow
-  rounds:['usual','usual','turned','turned','zoom','spin','draw','sector','pick','mirror'],
+  good:100,             // a round with this many points or more counts as a good one
+  gate:700,             // the Q1 score that opens Q2
+  link:'',              // the game's public address, added to shared results once it has one
+  // The rounds in each stage. Also built but not in use: turned, spin, pick, mirror
+  stages:[['usual','usual','zoom','sector','draw'],['draw','zoom','draw','sector','draw']],
 };
+const SECTOR=['Sector 1','Sector 2','Sector 3'],label=q=>q.kind=='sector'?SECTOR[q.sec]+' only':KIND[q.kind][0];
 const KIND={usual:['Usual view','Which circuit is this?'],turned:['Turned round','It isn’t the way you usually see it.'],zoom:['Zoom out','It starts on one corner.'],
-  spin:['Rotating','It won’t keep still.'],draw:['Flying lap','The track draws itself. Guess before it finishes.'],sector:['One sector','That’s all you get.'],pick:['Reversed','You get the name. Pick its outline.'],mirror:['Mirror image','It’s flipped, and it’s rotating.']};
+  spin:['Rotating','It won’t keep still.'],draw:['Flying lap','From the start line, the way they race it. Guess before it finishes.'],sector:['One sector','A third of the lap is all you get.'],pick:['Reversed','You get the name. Pick its outline.'],mirror:['Mirror image','It’s flipped, and it’s rotating.']};
 
-const $=i=>document.getElementById(i),R=RULES,MAX=R.rounds.length*R.points;
+const $=i=>document.getElementById(i),R=RULES,MAX=R.stages[0].length*R.points,MAXT=MAX.toLocaleString('en-GB');
 // Rounds off each joint so the line stays smooth when it's zoomed in
 const curve=p=>p.map((b,i)=>{const to=c=>{const l=Math.hypot(c[0]-b[0],c[1]-b[1])||1,f=Math.min(.5,30/l);return(b[0]+(c[0]-b[0])*f).toFixed(1)+' '+(b[1]+(c[1]-b[1])*f).toFixed(1)};
   return(i?'L':'M')+to(p.at(i-1))+'Q'+b.map(n=>n.toFixed(1)).join(' ')+' '+to(p[(i+1)%p.length])}).join('')+'Z';
-const T=TRACKS.map(([name,place,turn,d])=>{let x=0,y=0;const p=[];for(let i=0;i<d.length;i+=2)p.push([x+=d[i],y+=d[i+1]]);
+const T=[...TRACKS,...EXTRA].map(([name,place,turn,d])=>{let x=0,y=0;const p=[];for(let i=0;i<d.length;i+=2)p.push([x+=d[i],y+=d[i+1]]);
   const a=turn*Math.PI/180,c=Math.cos(a),s=Math.sin(a),q=p.map(([x,y])=>[x*c-y*s,x*s+y*c]); // now the usual way round
   const X=q.map(v=>v[0]),Y=q.map(v=>v[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
   const pts=q.map(v=>[v[0]-(x0+x1)/2,v[1]-(y0+y1)/2]);
@@ -121,10 +129,9 @@ const T=TRACKS.map(([name,place,turn,d])=>{let x=0,y=0;const p=[];for(let i=0;i<
 // Seeded random numbers, so everyone gets the same daily five
 const rng=s=>{let h=1779033703;for(const c of s)h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const shuffle=(a,r)=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(r()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
-const ids=T.map((_,i)=>i),N=R.rounds.length,CYCLE=Math.floor(T.length/N);
-const deck=c=>shuffle(ids,rng('deck'+c));
+const all=T.map((_,i)=>i),POOL=[all.slice(0,TRACKS.length),all.slice(TRACKS.length)],N=R.stages[0].length;
 // Every circuit comes up at most once in a run of days, and never two days running
-function dealt(day){const c=Math.floor(day/CYCLE),k=day%CYCLE;let d=deck(0);
+function dealt(day,s){const CYCLE=Math.floor(POOL[s].length/N),deck=c=>shuffle(POOL[s],rng(`deck${s}-${c}`)),c=Math.floor(day/CYCLE),k=day%CYCLE;let d=deck(0);
   for(let i=1;i<=c;i++){const y=d.slice((CYCLE-1)*N,CYCLE*N),e=deck(i);d=[...e.filter(j=>!y.includes(j)),...e.filter(j=>y.includes(j))]}
   return d.slice(k*N,k*N+N)}
 // Corners sharp enough to start a zoom on
@@ -136,31 +143,34 @@ function corners(t){const p=t.pts,L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]
 // How long and thin, and how twisty, each circuit is. Close matches make harder choices, whichever way up they are
 const looks=T.map(t=>{let xx=0,yy=0,xy=0,A=0,L=0;t.pts.forEach((b,i)=>{const a=t.pts.at(i-1),l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;L+=l;A+=(a[0]*b[1]-b[0]*a[1])/2;xx+=l*x*x;yy+=l*y*y;xy+=l*x*y});
   const m=(xx+yy)/2,d=Math.hypot((xx-yy)/2,xy);return[Math.sqrt((m-d)/(m+d)),3*Math.sqrt(Math.abs(A))/L]});
-const alike=a=>ids.filter(j=>j!==a).sort((i,j)=>gap(a,i)-gap(a,j)).slice(0,8),gap=(a,b)=>Math.hypot(looks[a][0]-looks[b][0],looks[a][1]-looks[b][1]);
-const HARD=['spin','draw','sector','pick','mirror'],SPINS=['spin','mirror'];
-function rounds(seed,five){const r=rng(seed);return R.rounds.map((kind,i)=>{const a=five[i],c=corners(T[a]);
-  return{kind,a,opts:shuffle([a,...shuffle(HARD.includes(kind)?alike(a):ids.filter(j=>j!==a),r).slice(0,3)],r),turn:kind=='turned'||SPINS.includes(kind)?60+Math.round(r()*240):0,dir:r()<.5?-1:1,from:r(),turns:[0,0,0,0].map(()=>60+Math.round(r()*240)),corner:c[Math.floor(r()*c.length)]}})}
+const others=a=>POOL[a<TRACKS.length?0:1].filter(j=>j!==a),alike=a=>others(a).sort((i,j)=>gap(a,i)-gap(a,j)).slice(0,8),gap=(a,b)=>Math.hypot(looks[a][0]-looks[b][0],looks[a][1]-looks[b][1]);
+const SPINS=['spin','mirror'];
+function rounds(seed,five,s){const r=rng(seed);let sec=Math.floor(r()*3);return R.stages[s].map((kind,i)=>{const a=five[i],c=corners(T[a]);
+  return{kind,a,opts:shuffle([a,...shuffle(s?alike(a):others(a),r).slice(0,3)],r),turn:kind=='turned'||SPINS.includes(kind)?60+Math.round(r()*240):0,dir:r()<.5?-1:1,sec,from:kind=='sector'?sec/3:0,turns:[0,0,0,0].map(()=>60+Math.round(r()*240)),corner:c[Math.floor(r()*c.length)]}})}
 
 // ---- Saved play ----
-const KEY='trackmap-outline-2';let mem={};
+const KEY='trackmap-outline-3';let mem={};
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||mem}catch{return mem}},save=s=>{mem=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 const today=()=>{const n=new Date(),f=R.first.split('-');return Math.max(0,Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(f[0],f[1]-1,f[2]))/864e5))};
 
 let G=null,raf=0,timers=[];
-// G: {day (or null for practice), rs, res:[{pts,ms,miss}], cur:{t0,no:[]}|null}
-const keep=()=>{if(G&&G.day!=null)save({day:G.day,res:G.res,cur:G.cur})};
-const col=p=>p>=R.purple?'p':p>=R.green?'g':p>0?'y':'z',sum=()=>G.res.reduce((a,b)=>a+b.pts,0);
+// Saved: {day, q:[stage, stage]}, a stage being {res:[{pts,ms,miss}], cur:{t0,no:[]}|null}. G adds day (null for practice), s (0 for Q1, 1 for Q2) and rs, its rounds
+const blank=()=>({res:[],cur:null}),store=(day=today())=>{const s=load();return s.day===day?s:{day,q:[blank(),blank()]}};
+const keep=()=>{if(G&&G.day!=null){const {q}=store(G.day);q[G.s]={res:G.res,cur:G.cur};save({day:G.day,q})}};
+const total=q=>q.res.reduce((a,b)=>a+b.pts,0),full=q=>q.res.length==N,num=n=>n.toLocaleString('en-GB');
+const col=p=>p>=R.good?'s':p>0?'h':'z',stage=i=>$('app').className='q'+(i+1),stc=()=>getComputedStyle($('app')).getPropertyValue('--st'),sum=()=>G.res.reduce((a,b)=>a+b.pts,0);
 const secs=ms=>(ms/1000).toFixed(1);
 function worth(kind,ms,miss){const end=R.slow[kind]||R.time,f=Math.min(1,Math.max(0,(ms/1000-R.grace)/(end-R.grace)));return Math.max(0,Math.round(R.points-(R.points-R.least)*f)-R.wrong*miss)}
 function show(id){for(const s of['home','play','end'])$(s).hidden=s!=id;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[]}
 const later=(f,t)=>timers.push(setTimeout(f,t));
 function lights(){$('lights').hidden=!G||!$('home').hidden;if(G)$('lights').innerHTML=G.rs.map((_,i)=>`<i class="${G.res[i]?col(G.res[i].pts):i==G.res.length?'now':''}"></i>`).join('')}
 
-function home(){const s=load(),d=today();G=null;show('home');lights();
-  const mine=s.day==d,over=mine&&s.res.length==N;
-  $('go').textContent=over?`See today’s result: ${s.res.reduce((a,b)=>a+b.pts,0)}`:mine?'Carry on with today’s ten':'Play today’s ten'}
-function daily(){const d=today(),s=load(),five=dealt(d);G={day:d,rs:rounds('day'+d,five),res:[],cur:null};if(s.day==d){G.res=s.res;G.cur=s.cur}G.res.length==N?end():round()}
-function practice(){const sd=Math.random()+'';G={day:null,rs:rounds(sd,shuffle(ids,rng(sd+'five')).slice(0,N)),res:[],cur:null};round()}
+function home(){const {q}=store();G=null;show('home');lights();const on=q=>q.res.length||q.cur,through=full(q[0])&&total(q[0])>=R.gate;
+  $('go').textContent=!full(q[0])?(on(q[0])?'Carry on with today’s Q1':'Play today’s Q1'):through&&!full(q[1])?(on(q[1])?'Carry on with today’s Q2':'Play today’s Q2'):'See today’s result';
+  stage(through?1:0);$('go').onclick=()=>!full(q[0])?daily(0):through&&!full(q[1])?daily(1):daily(full(q[1])?1:0);
+  $('today').innerHTML=[0,1].map(i=>`<div class="q${i+1} ${full(q[i])?'has':''}"><b>Q${i+1}</b><span>${full(q[i])?num(total(q[i])):i?(through?'Open':`Score ${R.gate} in Q1`):'For everyone'}</span></div>`).join('')}
+function daily(s){const d=today(),{q}=store();G={day:d,s,rs:rounds(`day${d}-${s}`,dealt(d,s),s),res:q[s].res,cur:q[s].cur};full(G)?end():round()}
+function practice(s){const sd=Math.random()+'';G={day:null,s,rs:rounds(sd,shuffle(POOL[s],rng(sd+'five')).slice(0,N),s),res:[],cur:null};round()}
 
 // Camera: centre x, y, width of circuit shown, and angle
 function cam(x,y,w,a,flip=1){const b=$('stage').getBoundingClientRect(),k=1/w;$('cam').setAttribute('transform',`translate(${b.width/2} ${b.height/2+8}) scale(${k*flip} ${k}) rotate(${a}) translate(${-x} ${-y})`)}
@@ -170,25 +180,27 @@ function fit(t,a,pts=t.pts){const b=$('stage').getBoundingClientRect(),r=a*Math.
 function zoomAt(q,t,ms){const f=fit(t,0),b=$('stage').getBoundingClientRect(),w0=Math.max(t.w,t.h)*R.zoomStart/Math.min(b.width,b.height-40),p=Math.min(1,Math.max(0,ms/1000/R.zoomOut)),w=w0*(f.w/w0)**p,m=(w-w0)/(f.w-w0);
   return[q.corner[0]+(f.x-q.corner[0])*m,q.corner[1]+(f.y-q.corner[1])*m,w,0]}
 // The part of the lap that starts `from` of the way round and covers `share` of it
-function part(t,from,share){const p=t.pts,n=p.length,l=t.l||(t.l=p.map((a,i)=>Math.hypot(p[(i+1)%n][0]-a[0],p[(i+1)%n][1]-a[1]))),tot=l.reduce((a,b)=>a+b);let i=Math.floor(from*n)%n,left=tot*Math.min(1,share);const o=[p[i]];
-  while(left>.01){const b=p[(i+1)%n],a=p[i];if(l[i]>left){const f=left/l[i];o.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);break}o.push(b);left-=l[i];i=(i+1)%n}return o}
+function part(t,from,share){const p=t.pts,n=p.length,l=t.l||(t.l=p.map((a,i)=>Math.hypot(p[(i+1)%n][0]-a[0],p[(i+1)%n][1]-a[1]))),tot=l.reduce((a,b)=>a+b),mix=(i,d)=>{const a=p[i],b=p[(i+1)%n],f=d/(l[i]||1);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+  let i=0,skip=tot*from;while(skip>l[i]&&i<n-1)skip-=l[i++];let left=tot*Math.min(1,share)+skip;const o=[mix(i,skip)];
+  for(;;){if(l[i]>=left||o.length>2*n){o.push(mix(i,Math.min(left,l[i])));return o}left-=l[i];i=(i+1)%n;o.push(p[i])}}
+function startLine(t,w){const[a,b]=t.pts,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=-(b[1]-a[1])/l*13*w,y=(b[0]-a[0])/l*13*w;$('line').setAttribute('d',line([[a[0]-x,a[1]-y],[a[0]+x,a[1]+y]]))}
 const line=o=>'M'+o.map(v=>v[0].toFixed(1)+' '+v[1].toFixed(1)).join('L');
 function pose(q,ms){const t=T[q.a];if(q.kind=='zoom')return zoomAt(q,t,ms);
   if(SPINS.includes(q.kind)){const b=$('stage').getBoundingClientRect(),m=Math.max(...t.pts.map(v=>Math.hypot(...v)));return[0,0,2*m/(Math.min(b.width,b.height)-28),((q.turn+q.dir*R.spin*ms/1000)%360+360)%360,q.kind=='mirror'?-1:1]}
-  if(q.kind=='sector'){const f=fit(t,0,part(t,q.from,R.sector));return[f.x,f.y,f.w,0]}
+  if(q.kind=='sector'){const f=fit(t,0,part(t,q.from,1/3));return[f.x,f.y,f.w,0]}
   if(q.kind=='pick'){const f=fit(t,0);return[f.x,f.y,f.w,0]}const f=fit(t,q.turn);return[f.x,f.y,f.w,q.turn]}
 
-function round(){const i=G.res.length,q=G.rs[i],t=T[q.a];show('play');lights();
-  $('kind').textContent=KIND[q.kind][0];$('road').setAttribute('d',q.kind=='draw'?'':q.kind=='sector'?line(part(t,q.from,R.sector)):t.d);$('stage').hidden=false;$('ask').hidden=true;$('picks').className='';$('road').setAttribute('stroke-width',q.kind=='zoom'?9:6);$('lap').setAttribute('d','');$('map').setAttribute('aria-label','Circuit outline to name');
+function round(){stage(G.s);const i=G.res.length,q=G.rs[i],t=T[q.a];show('play');lights();
+  $('kind').textContent=label(q);$('road').setAttribute('d',q.kind=='draw'?'':q.kind=='sector'?line(part(t,q.from,1/3)):t.d);$('stage').hidden=false;$('ask').hidden=true;$('picks').className='';$('road').setAttribute('stroke-width',q.kind=='zoom'?9:6);$('lap').setAttribute('d','');$('line').setAttribute('d','');$('map').setAttribute('aria-label','Circuit outline to name');
   $('done').hidden=true;$('picks').hidden=false;$('lose').classList.remove('on');
   $('picks').innerHTML=q.opts.map((j,k)=>q.kind=='pick'?`<button data-j="${j}" aria-label="Outline ${k+1}">${turned(T[j],q.turns[k])}<small>${T[j].name}</small></button>`:`<button data-j="${j}">${T[j].name}<small>${T[j].place}</small></button>`).join('');
   const begin=()=>{$('ready').hidden=true;$('picks').classList.remove('off');if(q.kind=='pick'){$('stage').hidden=true;$('ask').hidden=false;$('ask').innerHTML=`<h2>${t.name}</h2><p>${t.place}</p>`;$('picks').classList.add('tiles')}if(!G.cur){G.cur={t0:Date.now(),no:[]};keep()}for(const j of G.cur.no)strike(j);tick()};
   meter(q,0,0);
   if(G.cur)return begin();
-  $('ready').hidden=false;$('picks').classList.add('off');$('ready').children[0].textContent=`Round ${i+1}`;$('ready').children[1].innerHTML=`${KIND[q.kind][0]}<br>${KIND[q.kind][1]}`;later(begin,1400)}
+  $('ready').hidden=false;$('picks').classList.add('off');$('ready').children[0].textContent=`Q${G.s+1}, round ${i+1}`;$('ready').children[1].innerHTML=`${label(q)}<br>${KIND[q.kind][1]}`;later(begin,1400)}
 const strike=j=>{const b=$('picks').querySelector(`[data-j="${j}"]`);b.classList.add('no');b.disabled=true};
-function meter(q,ms,miss){const p=worth(q.kind,ms,miss);$('pts').innerHTML=`${p}<small>points</small>`;$('secs').textContent=secs(ms)+' s';const b=$('bar').firstChild;b.style.transform=`scaleX(${p/R.points})`;b.className=col(p)}
-function tick(){const q=G.rs[G.res.length],ms=Date.now()-G.cur.t0;meter(q,ms,G.cur.no.length);if(q.kind=='draw'){const o=part(T[q.a],q.from,ms/1000/R.drawOut),c=o.at(-1);$('road').setAttribute('d',line(o));const L=$('lap');L.setAttribute('d',`M${c[0]} ${c[1]}h.01`);L.setAttribute('stroke','#b975ff');L.setAttribute('stroke-width',16)}
+function meter(q,ms,miss){const p=worth(q.kind,ms,miss);$('pts').innerHTML=`${p}<small>points</small>`;$('secs').textContent=secs(ms)+' s';const b=$('bar').firstChild;b.style.transform=`scaleX(${p/R.points})`}
+function tick(){const q=G.rs[G.res.length],ms=Date.now()-G.cur.t0;meter(q,ms,G.cur.no.length);if(q.kind=='draw'){startLine(T[q.a],fit(T[q.a],0).w);const o=part(T[q.a],q.from,ms/1000/R.drawOut),c=o.at(-1);$('road').setAttribute('d',line(o));const L=$('lap');L.setAttribute('d',`M${c[0]} ${c[1]}h.01`);L.setAttribute('stroke',stc());L.setAttribute('stroke-width',16)}
   if(q.kind!='pick')cam(...pose(q,ms));raf=requestAnimationFrame(tick)}
 $('picks').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!G?.cur)return;const q=G.rs[G.res.length],j=+b.dataset.j,ms=Date.now()-G.cur.t0;
   if(j==q.a)return answer(q,ms,worth(q.kind,ms,G.cur.no.length),true);
@@ -196,12 +208,12 @@ $('picks').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!G?
   const l=$('lose');l.textContent='−'+(was-now);l.classList.remove('on');void l.offsetWidth;l.classList.add('on');
   if(!now)return answer(q,ms,0,false);keep()};
 function answer(q,ms,pts,ok){cancelAnimationFrame(raf);$('stage').hidden=false;$('ask').hidden=true;$('road').setAttribute('d',T[q.a].d);const t=T[q.a],from=pose(q,ms),f=fit(t,0),flip=from[4]||1;G.res.push({pts,ms,miss:G.cur.no.length});G.cur=null;keep();lights();meter(q,ms,0);
-  $('pts').innerHTML=`${pts}<small>points</small>`;$('bar').firstChild.style.transform=`scaleX(${pts/R.points})`;$('bar').firstChild.className=col(pts);
+  $('pts').innerHTML=`${pts}<small>points</small>`;$('bar').firstChild.style.transform=`scaleX(${pts/R.points})`;
   $('picks').hidden=true;$('done').hidden=false;$('done').querySelector('h2').textContent=t.name;$('map').setAttribute('aria-label','Outline of '+t.name);
   $('done').querySelector('p').innerHTML=ok?`${t.place}. You got it in <b>${secs(ms)} seconds</b>${G.res.at(-1).miss?', after a wrong answer':''}.`:`${t.place}. Out of points this time.`;
   $('next').textContent=G.res.length<N?'Next circuit':'See my result';$('next').focus({preventScroll:true});
   // Turn or zoom to the usual view, then run a lap in the round's colour
-  const L=$('lap');L.setAttribute('d','');L.setAttribute('stroke',ok?{p:'#b975ff',g:'#43d67a',y:'#ffd84a'}[col(pts)]:'#6c667c');L.setAttribute('stroke-width',6);
+  const L=$('lap');L.setAttribute('d','');L.setAttribute('stroke',ok?stc():'#6c667c');L.setAttribute('stroke-width',6);
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches,s0=performance.now(),da=from[3]>180?360-from[3]:-from[3],go=n=>{const p=still?1:Math.min(1,(n-s0)/800),e=1-(1-p)**3,g=still?1:Math.min(1,Math.max(0,(n-s0-300)/1500));
     // Zooming follows the angle so a turning circuit always fits
     const a=from[3]+da*e,z=q.kind=='turned'?fit(t,a):{x:from[0]+(f.x-from[0])*e,y:from[1]+(f.y-from[1])*e,w:from[2]*(f.w/from[2])**e};cam(z.x,z.y,z.w,a,flip<0?2*e-1||.01:1);
@@ -210,15 +222,25 @@ function answer(q,ms,pts,ok){cancelAnimationFrame(raf);$('stage').hidden=false;$
 
 const turned=(t,a)=>{const m=Math.max(...t.pts.map(v=>Math.hypot(...v)));return`<svg viewBox="${-m} ${-m} ${2*m} ${2*m}" aria-hidden="true"><path transform="rotate(${a})" d="${t.d}" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`};
 const thumb=(t,c)=>`<svg viewBox="${-t.w/2} ${-t.h/2} ${t.w} ${t.h}" aria-hidden="true" style="overflow:visible;padding:4px"><path d="${t.d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
-function end(){show('end');lights();const p=G.day==null;$('etitle').textContent=p?'Practice':`Daily #${G.day+1}`;$('total').textContent=sum().toLocaleString('en-GB');
-  $('rows').innerHTML=G.res.map((r,i)=>{const t=T[G.rs[i].a];return`<li>${thumb(t,'#faf8ff')}<div><b>${t.name}</b><small>${KIND[G.rs[i].kind][0]}, ${r.pts?secs(r.ms)+' s':'missed'}${r.pts&&r.miss?', 1 wrong':''}</small></div><em class="${col(r.pts)}">${r.pts}</em></li>`}).join('');
-  $('share').textContent=`TrackMap #${G.day+1}: ${sum().toLocaleString('en-GB')} out of 1,000\n${G.res.map(r=>({p:'🟪',g:'🟩',y:'🟨',z:'⬛'})[col(r.pts)]).join('').replace(/^(.{10})/,'$1\n')} ${secs(G.res.reduce((a,r)=>a+r.ms,0))} s`;
-  $('share').hidden=$('copy').hidden=p;$('copy').textContent='Copy my result';$('again').className=p?'main':'out';$('end').scrollTop=0}
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('share').textContent);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('share'));$('copy').textContent='Selected: hold to copy'}};
+// The stage's colour for a good round, white for a slow or shaky one, black for a miss
+const squares=(q,i)=>q.res.map(r=>({s:['🟨','🟩','🟪'][i],h:'⬜',z:'⬛'})[col(r.pts)]).join('');
+function end(){stage(G.s);show('end');lights();const p=G.day==null,q=p?null:store(G.day).q,both=q&&full(q[1]),mine=total(G),through=!p&&total(q[0])>=R.gate;
+  $('score').className=both?'score both':'score';$('score').innerHTML=both?[0,1].map(i=>`<div class="q${i+1}">Q${i+1}<div class="big two">${num(total(q[i]))}</div></div>`).join(''):`<div>${p?'Practice':`Daily #${G.day+1}`}, Q${G.s+1}<div class="big">${num(mine)}</div></div><div>out of ${MAXT}</div>`;
+  $('gate').hidden=p||both;$('gate').innerHTML=through?`<h2>You’re through to Q2</h2><p>Five harder rounds, on older and rarer circuits with lookalike answers.</p><button class="main q2" id="q2">${q[1].res.length||q[1].cur?'Carry on with Q2':'Play Q2'}</button>`:`<h2>Q2 opens at ${R.gate}</h2><p>You were ${R.gate-(q?total(q[0]):0)} short. There’s a new five tomorrow.</p>`;
+  if($('q2'))$('q2').onclick=()=>daily(1);
+  const rows=(res,rs,i)=>res.map((r,k)=>{const q=rs[k],t=T[q.a];return`<li class="q${i+1}">${thumb(t,'#faf8ff')}<div><b>${t.name}</b><small>${label(q)}, ${r.pts?secs(r.ms)+' s':'missed'}${r.pts&&r.miss?', 1 wrong':''}</small></div><em class="${col(r.pts)}">${r.pts}</em></li>`}).join('');
+  $('rows').innerHTML=(both?rows(q[1].res,rounds(`day${G.day}-1`,dealt(G.day,1),1),1)+rows(q[0].res,rounds(`day${G.day}-0`,dealt(G.day,0),0),0):rows(G.res,G.rs,G.s));
+  if(!p)$('text').textContent=[`TrackMap #${G.day+1}`,`Q1 ${num(total(q[0]))} ${squares(q[0],0)}`,...(both?[`Q2 ${num(total(q[1]))} ${squares(q[1],1)}`]:[]),...(R.link?[R.link]:[])].join('\n');
+  $('text').hidden=$('share').hidden=p;$('share').textContent='Share my score';$('share').className=through&&!both?'out':'main';$('again').hidden=!p;$('again').textContent=`Practise Q${G.s+1} again`;$('again').onclick=()=>practice(G.s);$('end').scrollTop=0}
+// The phone's share sheet where the browser allows it, otherwise copy
+$('share').onclick=async()=>{const text=$('text').textContent,b=$('share');
+  let can=false;try{can=!!navigator.canShare?.({text})}catch{}
+  if(can)try{return await navigator.share({text})}catch(e){if(e.name=='AbortError')return}
+  try{await navigator.clipboard.writeText(text);b.textContent='Copied. Paste it to your mates'}catch{getSelection().selectAllChildren($('text'));b.textContent='Selected. Hold it to copy'}};
 $('next').onclick=()=>G.res.length<N?round():end();
-$('go').onclick=daily;$('prac').onclick=$('again').onclick=practice;$('logo').onclick=home;
+$('prac1').onclick=()=>practice(0);$('prac2').onclick=()=>practice(1);$('logo').onclick=home;
 addEventListener('resize',()=>{if(!$('play').hidden&&!G.cur&&!$('done').hidden){const f=fit(T[G.rs[G.res.length-1].a],0);cam(f.x,f.y,f.w,0)}});
-$('how').innerHTML=[`<b>Ten rounds, four choices.</b> It starts with outlines you know. Then they turn, zoom, draw themselves and flip.`,`<b>Be quick.</b> Each round starts at ${R.points} points and the clock eats them.`,`<b>Be right.</b> A wrong answer costs ${R.wrong}.`].map(x=>`<li>${x}</li>`).join('');
+$('how').innerHTML=[`<b>Q1 is for everyone.</b> Five rounds on today’s circuits. Name each one from four choices.`,`<b>Be quick.</b> Each round starts at ${R.points} points and the clock eats them.`,`<b>Be right.</b> A wrong answer costs ${R.wrong}.`,`<b>Score ${R.gate} to reach Q2.</b> Older and rarer circuits, for the real anoraks.`].map(x=>`<li>${x}</li>`).join('');
 {const t=T.find(t=>t.name=='Suzuka'),k=Math.min(330/t.w,220/t.h);$('hero').innerHTML=`<g transform="translate(195 150) scale(${k})" fill="none" stroke-linejoin="round"><path d="${t.d}" stroke="#b975ff" stroke-width="${26/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${26/k}" stroke-dasharray="${9/k} ${9/k}"/><path d="${t.d}" stroke="#0c0b11" stroke-width="${19/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${1.6/k}" stroke-dasharray="${7/k} ${7/k}"/></g>`}
 home();
 }
