@@ -113,7 +113,7 @@ pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;f
 <div class="pad"><section id="gate"></section><pre id="text"></pre><button class="main" id="share">Share my score</button><button class="main" id="again"></button><button class="out" id="fresh2">Play the daily again (testing)</button><ul class="rows" id="rows"></ul></div></main>
 <div id="pops" role="status"></div>
 </div>
-<script src="tracks.js"></script><script src="facts.js"></script>
+<script src="tracks.js"></script><script src="facts.js"></script><script src="bank.js"></script>
 <script>
 {
 // ---- Settings: change these to tune the game ----
@@ -306,14 +306,23 @@ $('picks').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!G?
   const was=worth(q.kind,ms,G.cur.no.length);G.cur.no.push(j);strike(j);const now=worth(q.kind,ms,G.cur.no.length);
   const l=$('lose');l.textContent=LAP?`+${R.penalty} s`:'−'+(was-now);l.classList.remove('on');void l.offsetWidth;l.classList.add('on');
   if(!LAP&&!now)return answer(q,ms,0,false);keep()};
+// Every fact for a circuit, in an order that spreads out the kinds and avoids the same driver twice running
+function factList(name){const F=FACTS[name],bank=BANK[name]||[],left=[['lap',`Lap record: ${F[4]}, ${F[5]}, ${F[6]}`],...bank];
+  if(!bank.some(([k,t])=>k=='first-win'&&t.includes(F[2])&&t.includes(F[3])))left.unshift(['winner',`Won by ${F[2]} in ${F[3]}`]);
+  const all={},used={},who=t=>t.match(/\p{Lu}[\p{L}-]{3,}/gu)?.filter(w=>!/^(First|Held|Hosted|Pole|Lap|Sprint|Formula|Took|Grand|Prix|Spanish|European)$/.test(w))||[],out=[];left.forEach(([k])=>all[k]=(all[k]||0)+1);
+  while(left.length){const [pk,pt]=out.at(-1)||['',''],prev=who(pt),bad=([k,t])=>(k==pk?9:0)+(who(t).some(w=>prev.includes(w))?6:0)+((used[k]||0)+.5)/all[k];
+    const i=left.reduce((m,f,j)=>bad(f)<bad(left[m])-1e-9?j:m,0),f=left.splice(i,1)[0];used[f[0]]=(used[f[0]]||0)+1;out.push(f)}
+  return out.map(f=>f[1])}
+// The phone counts how often each circuit has come up, so a returning circuit brings its next fact
+let turns={};try{turns=JSON.parse(localStorage.getItem('trackmap-outline-facts'))||{}}catch{}
+function nextFact(a){const name=T[a].name,l=factList(name),n=turns[name]||0;turns[name]=n+1;try{localStorage.setItem('trackmap-outline-facts',JSON.stringify(turns))}catch{}return l[(n+a)%l.length]}
 function answer(q,ms,pts,ok){cancelAnimationFrame(raf);$('stage').hidden=false;$('ask').hidden=true;$('road').setAttribute('d',T[q.a].d);const t=T[q.a],from=pose(q,ms),f=fit(t,0),flip=from[4]||1;G.res.push({pts,ms,miss:G.cur.no.length,...(LAP&&!ok?{out:1}:{})});G.cur=null;keep();lights();if(LAP)lapClock(total(G),true);else{meter(q,ms,0);
   $('pts').innerHTML=`${pts}<small>points</small>`;$('bar').firstChild.style.transform=`scaleX(${pts/R.points})`}
   $('picks').hidden=true;$('done').hidden=false;$('done').querySelector('h2').textContent=t.name;$('map').setAttribute('aria-label','Outline of '+t.name);
   const wrong=G.res.at(-1).miss,pen=wrong*R.penalty;
-  const F=FACTS[t.name],n=(G.day??Math.floor(Math.random()*2))+q.a;
+  const F=FACTS[t.name];
   $('done').querySelector('p').innerHTML=`${F?F[1]:t.place}. `+(LAP?(ok?`<b>${three(ms)} s</b>${wrong?` +${pen} s`:''}`:`<b>Out of time</b>`):ok?`<b>${secs(ms)} s</b>${wrong?', after a wrong answer':''}`:'<b>Out of points</b>');
-  // The last winner one day, the lap record another
-  $('done').querySelector('h2').className=t.name.length>17?'long':'';$('flag').hidden=!F;$('card').className=F?'':'bare';$('fact').textContent=!F?'':n%2?`Won by ${F[2]} in ${F[3]}`:`Lap record: ${F[4]}, ${F[5]}, ${F[6]}`;
+  $('done').querySelector('h2').className=t.name.length>17?'long':'';$('flag').hidden=!F;$('card').className=F?'':'bare';$('fact').textContent=F?nextFact(q.a):'';
   if(F){const f=$('flag');f.src=`flags/${F[0]}.svg`;f.alt=F[1].split(', ').pop()+' flag';f.style.animation='none';void f.offsetWidth;f.style.animation=''}
   $('next').textContent=G.res.length<N?'Next circuit':'See my result';$('next').focus({preventScroll:true});
   // Turn or zoom to the usual view, then run a lap in the round's colour
