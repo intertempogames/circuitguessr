@@ -1,6 +1,6 @@
 # Counting plays and the daily report
 
-- `count.js` runs in the game. It sends small counts (opened, stage started, stage finished, shared) for the daily only.
+- `count.js` runs in the game. It sends small counts (opened, stage started, stage finished, shared, bonus round and its vote) for the daily only.
 - `worker.js` runs on Cloudflare, stores them in a D1 database and shows the report. `report.js` works out the report.
 - Nothing here is live. It starts counting only when the game has its own address, `RULES.testing` is false and the settings below are deployed.
 
@@ -23,10 +23,13 @@ Add `stats/worker.js`, `stats/report.js`, `stats/README.md`, `stats/tests` to `.
 The report is at `/stats/<key>`, or `/stats/<key>.txt` for the short morning message. `?day=12` picks a day. The key is not in this repository: only its SHA-256 fingerprint is.
 
 ## Changes to the game
-`tests/hooks.cjs` holds the exact edits to the game's `index.html` and is what the tests run with. The stage's settings go with each result, so results from before and after a change to a cutoff or speed stay apart.
+The hooks are in `outline/index.html` on `claude/project-thread-mgjjnz`, with a copy of `count.js` beside it: keep the two copies the same. `tests/hooks.cjs` is the original list of edits, kept for reference. The stage's settings go with each result, so results from before and after a change to a cutoff or speed stay apart.
+
+## Bonus rounds and votes
+`COUNT.bonus(day, type, step)`: `type` is the name shown in the report, spelled the same every time; `step` is offered, started, finished, up or down. Each counts once a day per phone, and only the first vote. A sixth item on each round in `COUNT.end` is the number of extra sectors shown.
 
 ## Tests
 `node stats/tests/sums.mjs` checks the report against simulated players. `node stats/tests/play.cjs <game folder> <address>` plays the real game in a browser.
 
 ## Limits
-One person on two devices, or who clears their browser, counts as two. Cloudflare's free plan allows 100,000 stored rows a day, and a player uses up to about 9 rows and index entries for each, so roughly 5,000 daily players. Past that, counting stops until midnight UTC and the game carries on. Someone determined could send false counts, so don't build a league on these numbers.
+One person on two devices, or who clears their browser, counts as two. Cloudflare's free plan allows 100,000 stored rows a day, and a player uses up to about 13 rows and index entries for each, so roughly 3,800 daily players if every one of them reached the bonus round, and more in practice. Past that, counting stops until midnight UTC and the game carries on. Someone determined could send false counts, so don't build a league on these numbers.

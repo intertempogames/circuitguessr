@@ -7,7 +7,7 @@ export function range(a,b){if(!b)return null;const z=1.96,p=a/b,d=1+z*z/b,m=(p+z
 export async function report(db,day,first,today){
   const q=async(sql,...a)=>(await db.prepare(sql).bind(...a).all()).results,one=async(...a)=>(await q(...a))[0];
   const wk=day-6;
-  const [days,open,share,funnel,next,week2,tune,medians,tracks]=await Promise.all([
+  const [days,open,share,funnel,next,week2,tune,medians,tracks,bonus,more]=await Promise.all([
     q("SELECT n,COUNT(*) players,SUM(days=1) fresh FROM ev WHERE e='play' AND n BETWEEN ? AND ? GROUP BY n",day-13,day),
     one("SELECT COUNT(*) all_,COALESCE(SUM(via),0) via,COALESCE(SUM(via=1 AND days=0),0) viaNew FROM ev WHERE e='open' AND n=?",day),
     one("SELECT COALESCE(SUM(n=?1),0) today,COUNT(*) week FROM ev WHERE e='share' AND n BETWEEN ?2 AND ?1",day,wk),
@@ -20,6 +20,9 @@ export async function report(db,day,first,today){
     q("SELECT s,rules,days=1 fresh,COUNT(*) c,SUM(ok) ok,MIN(n) a,MAX(n) b FROM ev WHERE e='end' AND n BETWEEN ? AND ? GROUP BY s,rules,fresh",day-27,day),
     q("SELECT s,rules,fresh,AVG(ms) ms FROM(SELECT s,rules,days=1 fresh,ms,ROW_NUMBER() OVER(PARTITION BY s,rules,days=1 ORDER BY ms) i,COUNT(*) OVER(PARTITION BY s,rules,days=1) c FROM ev WHERE e='end' AND n BETWEEN ? AND ?) WHERE i IN((c+1)/2,(c+2)/2) GROUP BY s,rules,fresh",day-27,day),
     q("SELECT json_extract(j.value,'$[0]') name,COUNT(*) c,SUM(json_extract(j.value,'$[3]')>0 OR json_extract(j.value,'$[4]')=1) bad,AVG(json_extract(j.value,'$[2]')) ms FROM ev,json_each(ev.r) j WHERE e='end' AND n BETWEEN ? AND ? GROUP BY name HAVING c>=10 ORDER BY 1.0*bad/c DESC,ms DESC",wk,day),
+    q("SELECT t,"+['offered','started','finished','up','down'].map(s=>`SUM(step='${s}') ${s},SUM(step='${s}' AND n=?1) ${s}1`).join()+" FROM ev WHERE e='bonus' AND n BETWEEN ?2 AND ?1 GROUP BY t ORDER BY 1.0*SUM(step='up')/MAX(1,SUM(step IN('up','down'))) DESC,t",day,day-27),
+    // Single-sector rounds where another sector was asked for
+    q("SELECT json_extract(j.value,'$[0]') name,COUNT(*) c,SUM(json_extract(j.value,'$[5]')>0) used FROM ev,json_each(ev.r) j WHERE e='end' AND n BETWEEN ? AND ? AND json_extract(j.value,'$[1]')='sector' AND json_array_length(j.value)=6 GROUP BY name ORDER BY 1.0*used/c DESC,c DESC",day-27,day),
   ]);
   const at=n=>days.find(d=>d.n==n)||{players:0,fresh:0},sets=[];
   for(const t of tune){let g=sets.find(x=>x.s==t.s&&x.rules==t.rules);if(!g)sets.push(g={s:t.s,rules:t.rules,a:t.a,b:t.b});
@@ -27,7 +30,7 @@ export async function report(db,day,first,today){
   sets.sort((x,y)=>x.s-y.s||y.b-x.b||y.a-x.a);
   return {day,today,date:new Date(Date.parse(first)+day*864e5),first,now:at(day),before:at(day-1),
     days:Array.from({length:14},(_,i)=>({...at(day-13+i),n:day-13+i})).filter(d=>d.n>=0),
-    open,share,funnel:[0,1,2].map(s=>funnel.find(f=>f.s==s)||{s,started:0,finished:0,through:0}),next,week2,sets,tracks};
+    open,share,funnel:[0,1,2].map(s=>funnel.find(f=>f.s==s)||{s,started:0,finished:0,through:0}),next,week2,sets,tracks,bonus,more};
 }
 const date=(d,o={weekday:'long',day:'numeric',month:'long'})=>d.toLocaleDateString('en-GB',{...o,timeZone:'UTC'}),many=(n,w)=>`${n.toLocaleString('en-GB')} ${w}${n==1?'':'s'}`,sec=ms=>ms==null?'–':(ms/1000).toFixed(1)+' s',
   back=x=>x.fresh?`${x.back} of ${x.fresh} (${pc(x.back,x.fresh)}%)`:'nobody to count yet';
@@ -40,6 +43,7 @@ export function words(x){
   L.push(`Shared their time: ${x.share.today}. Came from a shared link: ${x.open.via}, ${x.open.viaNew} of them new.`);
   L.push(`Progress: ${f[0].started} started Q1, ${f[0].through} beat it, ${f[1].through} beat Q2, ${f[2].through} took pole.`);
   const t=x.tracks[0];if(t)L.push(`Hardest circuit this week: ${t.name}, missed first time by ${pc(t.bad,t.c)}%.`);
+  const b=x.bonus.filter(y=>y.offered1||y.up1||y.down1);if(b.length)L.push(`Bonus round: ${b.reduce((a,y)=>a+y.started1,0)} of ${b.reduce((a,y)=>a+y.offered1,0)} played it. Votes: ${b.filter(y=>y.up1||y.down1).map(y=>`${y.t} ${y.up1} up, ${y.down1} down`).join('; ')||'none'}.`);
   return L.join('\n')+'\n';
 }
 const versus=x=>{const d=x.now.players-x.before.players;return !x.day?'the first day':d?`${Math.abs(d)} ${d>0?'more':'fewer'} than the day before`:'the same as the day before'},
@@ -66,5 +70,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}th{text-
 <section><h2>How far they got</h2>${steps.map(([l,v],i)=>`<div class="bar ${i&&i%3==0?'gap':''}"><span>${l}</span><div><i style="width:${v/top*82}%"></i>${v}</div></div>`).join('')}</section>
 <section><h2>Are the cutoffs right?</h2><p>The share who beat each one, over the last 4 weeks. A new row starts whenever the cutoff or a speed changes.</p>${[0,1,2].map(s=>{const g=x.sets.filter(y=>y.s==s);return g.length?`<h3>Q${s+1}</h3><table><tr><th>First daily</th><th>Played before</th></tr>${g.slice(0,4).map(y=>`<tr><td colspan="2">${esc(y.rules)}<small>${short(y.a)} to ${short(y.b)}</small></td></tr><tr class="in">${cell(y.fresh)}${cell(y.again)}</tr>`).join('')}</table>`:''}).join('')||'<p>No results yet.</p>'}</section>
 <section><h2>Circuits this week</h2>${hard.length?`<h3>Hardest</h3>${list(hard)}${easy.length?`<h3>Easiest</h3>${list(easy)}`:''}`:'<p>Shown once a circuit has 10 answers.</p>'}</section>
+${x.bonus.length?`<section><h2>Bonus rounds</h2><p>The last 4 weeks. Only pole winners get one, so the votes are from your strongest players.</p><table><tr><th style="width:34%">Type</th><th style="width:26%">Played</th><th>Thumbs up</th></tr>${x.bonus.map(y=>{const v=y.up+y.down,r=range(y.up,v);return `<tr><td>${esc(y.t)}</td><td>${y.started} of ${y.offered}<small>${y.finished} finished</small></td><td>${v?`<b>${pc(y.up,v)}%</b> of ${v}<small>${y.up} up, ${y.down} down<br>${v<FEW?'Too early to judge':`Likely ${r[0]} to ${r[1]}%`}</small>`:'No votes yet'}</td></tr>`}).join('')}</table></section>`:''}
+${x.more.length?`<section><h2>Asked for another sector</h2><p>Single-sector rounds, last 4 weeks.</p><table><tr><th>Circuit</th><th>Asked</th></tr>${x.more.slice(0,10).map(y=>`<tr><td>${esc(y.name)}</td><td><b>${pc(y.used,y.c)}%</b> of ${y.c}${y.c<FEW?'<small>Too early to judge</small>':''}</td></tr>`).join('')}</table></section>`:''}
 <p class="k">Counts are totals, with no names or player IDs. One person on two devices counts as two players, and anyone who switches counting off isn’t here.</p></main></body></html>`;
 }

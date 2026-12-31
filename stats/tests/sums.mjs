@@ -14,7 +14,7 @@ const names=['Monza','Suzuka','Spa-Francorchamps','Silverstone','Monaco','Interl
 const truth=[],people=[];
 for(let n=0;n<DAYS;n++){
   env.FIRST=new Date(Date.now()-n*864e5).toISOString().slice(0,10);
-  const t={players:0,fresh:0,share:0,via:0,viaNew:0,st:[0,0,0],fin:[0,0,0],ok:[0,0,0]};truth.push(t);
+  const t={players:0,fresh:0,share:0,via:0,viaNew:0,st:[0,0,0],fin:[0,0,0],ok:[0,0,0],sec:0,more:0,T:'',b:{offered:0,started:0,finished:0,up:0,down:0}};truth.push(t);
   for(let i=0;i<5+n/3;i++)people.push({open:phone(),keen:rnd()**1.7,skill:rnd(),on:[],born:n});
   for(const p of people){if(p.born<n&&rnd()>.03+p.keen*.75)continue;
     const via=rnd()<(p.born==n?.45:.05),c=p.open(via?'?m':'');c.open(true,n);if(via){t.via++;if(!p.on.length)t.viaNew++}
@@ -23,7 +23,8 @@ for(let n=0;n<DAYS;n++){
     for(let s=0;s<3;s++){c.start(n,s);p.open('').open(true,n);t.st[s]++;if(rnd()<.07)break; // a reload mid-stage changes nothing
       const r=[0,1,2,3,4].map(k=>{const a=Math.floor(rnd()*names.length);return [names[a],'usual',Math.round(1500+rnd()*6000),rnd()<a/14-p.skill/8?1:0,0]});
       const ms=r.reduce((a,x)=>a+x[2]+x[3]*5000,0),ok=rnd()<[.72,n<DAYS-9?.62:.45,.2][s]+p.skill*.15+(p.on.length>1?.08:-.05);
-      c.end(n,s,ms,ok,SET(s,n),r);c.end(n,s,ms,ok,SET(s,n),r);t.fin[s]++;if(!ok)break;t.ok[s]++}
+      if(s==2)r.forEach((x,k)=>{if(k%2){x[1]='sector';x[5]=rnd()<.3?1:0;t.sec++;t.more+=x[5]}else x[5]=0});c.end(n,s,ms,ok,SET(s,n),r);c.end(n,s,ms,ok,SET(s,n),r);t.fin[s]++;if(!ok)break;t.ok[s]++;
+      if(s==2){const T=['Rotating tracks','Classic era','UK club circuits'][n%3],g=(k,again=k)=>{c.bonus(n,T,k);c.bonus(n,T,again);t.b[k]++};t.T=T;g('offered');if(rnd()<.8){g('started');if(rnd()<.9){g('finished');if(rnd()<.7)rnd()<[.8,.6,.35][n%3]?g('up','down'):g('down','up')}}}}
     if(rnd()<.24){c.share(n);c.share(n);t.share++}}
   for(const b of sent)assert.equal((await worker.fetch(new Request('https://x.test/stats',{method:'POST',body:b,headers:{origin:'https://x.test'}}),env)).status,204);
   sent=[];
@@ -36,10 +37,14 @@ assert.deepEqual([x.next.fresh,x.next.back],[coh(d-7,d-1).length,coh(d-7,d-1).fi
 assert.deepEqual([x.week2.fresh,x.week2.back],[coh(d-20,d-14).length,coh(d-20,d-14).filter(p=>p.on.some(n=>n>=p.on[0]+8&&n<=p.on[0]+14)).length]);
 assert.equal(x.sets.filter(s=>s.s==1).length,2); // the cutoff change is kept apart
 assert.equal(x.sets.reduce((a,s)=>a+(s.fresh?.c||0)+(s.again?.c||0),0),truth.slice(-28).reduce((a,t)=>a+t.fin.reduce((p,q)=>p+q),0));
+const day=x.bonus.find(y=>y.t==t.T);for(const k in t.b)assert.equal(day?.[k+1]||0,t.b[k],k);
+const sum=(k,l)=>l.reduce((a,y)=>a+k(y),0),four=truth.slice(-28);
+for(const T of new Set(four.map(y=>y.T).filter(Boolean)))for(const k in t.b)assert.equal(x.bonus.find(y=>y.t==T)[k],sum(y=>y.T==T?y.b[k]:0,four),T+k);
+assert.deepEqual([sum(y=>y.c,x.more),sum(y=>y.used,x.more)],[sum(y=>y.sec,four),sum(y=>y.more,four)]);
 assert.deepEqual(range(50,100),[40,60]);
 // Bad input is dropped, and the report needs its key
 const good={e:'play',n:5,first:5,prev:null,days:1,via:0};assert(check(good,5));
-for(const bad of [null,{},{...good,e:'x'},{...good,n:9},{...good,first:6},{...good,prev:5},{...good,days:99},{...good,e:'end',s:0}])assert.equal(check(bad,5),null);
+for(const bad of [null,{},{...good,e:'x'},{...good,n:9},{...good,first:6},{...good,prev:5},{...good,days:99},{...good,e:'end',s:0},{...good,e:'bonus',t:'X',step:'maybe'},{...good,e:'bonus',t:'x'.repeat(41),step:'up'}])assert.equal(check(bad,5),null);
 const n0=rows(),get=p=>worker.fetch(new Request('https://x.test'+p),env);
 await worker.fetch(new Request('https://x.test/stats',{method:'POST',body:JSON.stringify({...good,n:d,first:d}),headers:{origin:'https://evil.test'}}),env);assert.equal(rows(),n0);
 assert.equal((await get('/stats/wrong-key-wrong-key-wrong')).status,404);assert.equal((await get('/stats')).status,404);assert.equal((await get('/stats/'+KEY)).headers.get('cache-control'),'no-store');

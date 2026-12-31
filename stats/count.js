@@ -17,9 +17,11 @@ const COUNT=(()=>{
       go('open',n,d=>{d.via=m?1:0})},
     // A stage's first clock has started. The day's first one also counts the player
     start(n,s){go('play',n,d=>{if(d.last!==n){d.prev=d.last??null;d.last=n;d.first??=n;d.days=(d.days||0)+1}});go('start '+s,n,()=>({s}))},
-    // A stage's fifth answer. rules: the settings it was played with. rounds: [circuit, kind, ms, wrong answers, ran out]
+    // A stage's fifth answer. rules: the settings it was played with. rounds: [circuit, kind, ms, wrong answers, ran out, extra sectors shown]
     end(n,s,ms,through,rules,rounds){go('end '+s,n,()=>({s,ms:Math.round(ms),ok:through?1:0,rules,r:rounds}))},
     share(n){go('share',n)},
+    // The bonus round. type: its name, as the report shows it. step: offered, started, finished, up or down. Only a day's first vote counts
+    bonus(n,type,step){go(step=='up'||step=='down'?'vote':'bonus '+step,n,()=>({e:'bonus',t:type,step}))},
     get off(){return !!read()?.off},
     set off(v){keep(v?{off:1}:{})}, // off also clears what the phone remembered
   };
