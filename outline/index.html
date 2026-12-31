@@ -57,6 +57,16 @@ header{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;paddin
 #done{flex:none;height:172px;padding:14px 20px;display:flex;flex-direction:column;justify-content:space-between}
 #done h2{font-size:25px}#done p{color:var(--mute);margin-top:4px}#done p b{color:var(--ink)}
 #today,.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pair button{padding:0 4px;font-size:15px}#today div{background:var(--card);border-radius:6px;padding:9px 14px;display:flex;flex-direction:column}#today b{font-stretch:125%;font-weight:800;font-size:18px}#today span{color:var(--mute);font-size:14px}#today div{box-shadow:inset 5px 0 0 var(--st)}#today b,#today .has span{color:var(--st)}#today .has span{font-size:20px;font-weight:800;line-height:1.05}
+/* Pop-ups: they come and go by themselves, and never block a tap */
+#pops{position:fixed;z-index:9;left:0;right:0;top:calc(env(safe-area-inset-top) + 172px);display:grid;justify-items:center;gap:8px;pointer-events:none;padding:0 16px}
+#pops.low{top:auto;bottom:calc(env(safe-area-inset-bottom) + 20px)}
+#pops div{background:var(--ink);color:var(--bg);border-radius:6px;border-left:10px solid var(--st);padding:9px 16px 10px 13px;max-width:350px;font-size:15px;line-height:1.3;opacity:0;animation:pop 2.2s both}
+#pops.low div{width:100%;animation-duration:4s}#pops div+div{animation-delay:.35s}
+#pops b{display:block;font-size:20px;font-weight:800;font-stretch:125%;letter-spacing:-.01em;line-height:1.15}
+#pops i{position:fixed;left:50%;top:150px;width:9px;height:16px;animation:bit 1.5s cubic-bezier(.15,.7,.5,1) both}
+@keyframes pop{0%{opacity:0;transform:translateY(16px) scale(.92)}9%{opacity:1;transform:translateY(-3px) scale(1.03)}14%{transform:none}86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes bit{0%{transform:none;opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media(prefers-reduced-motion:reduce){#pops div{animation-name:fade}@keyframes fade{0%,100%{opacity:0}8%,90%{opacity:1}}}
 /* Result */
 #gate{background:var(--card);border-radius:6px;padding:16px;display:grid;gap:8px}#gate p{color:var(--mute)}#gate h2{font-size:22px}
 .score .big.two{font-size:clamp(22px,7.6vw,42px)}.score.both{padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0}.both>div{background:var(--st);color:var(--on);padding:16px 4px 12px 14px}.both>div:first-child{padding-left:20px}
@@ -89,6 +99,7 @@ pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;f
 
 <main id="end" class="screen" hidden><div class="score" id="score"></div><div class="kerb"></div>
 <div class="pad"><section id="gate"></section><pre id="text"></pre><button class="main" id="share">Share my score</button><button class="main" id="again"></button><ul class="rows" id="rows"></ul></div></main>
+<div id="pops" role="status"></div>
 </div>
 <script src="tracks.js"></script>
 <script>
@@ -109,6 +120,9 @@ const RULES={
   drawOut:15,           // seconds for the flying lap to finish
   spin:24,              // degrees a second for the rotating rounds
   good:100,             // a round with this many points or more counts as a good one
+  quick:2,              // an answer within this many seconds gets a pop-up
+  quickLap:4,           // the same, for a flying lap
+  runs:[3,7,14,30,50,100,200,365], // days in a row that get a pop-up
   link:'',              // the game's public address, added to shared results once it has one
   // The stages. rounds: what each round is (also built but not in use: turned, spin, pick, mirror).
   // from: the list each round's circuit comes from. alike: wrong answers have similar shapes. opens: the score needed in the stage before
@@ -186,7 +200,28 @@ const total=q=>q.res.reduce((a,b)=>a+b.pts,0),full=q=>q.res.length==N,num=n=>n.t
 const col=p=>p>=R.good?'s':p>0?'h':'z',stage=i=>$('app').className='q'+(i+1),stc=()=>getComputedStyle($('app')).getPropertyValue('--st'),sum=()=>G.res.reduce((a,b)=>a+b.pts,0);
 const secs=ms=>(ms/1000).toFixed(1);
 function worth(kind,ms,miss){const end=R.slow[kind]||R.time,f=Math.min(1,Math.max(0,(ms/1000-R.grace)/(end-R.grace)));return Math.max(0,Math.round(R.points-(R.points-R.least)*f)-R.wrong*miss)}
-function show(id){for(const s of['home','play','end'])$(s).hidden=s!=id;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[]}
+// ---- Pop-ups. Nothing is collected: the phone only remembers a best score for each stage and the run of days ----
+const PASS='trackmap-outline-best',recall=()=>{try{return JSON.parse(localStorage.getItem(PASS))||{}}catch{return {}}};
+function pop(list,low,party=low&&list.length){const b=$('pops');b.className=low?'low':'';b.innerHTML=list.map(([h,t])=>`<div><b>${h}</b>${t}</div>`).join('');
+  if(party&&!matchMedia('(prefers-reduced-motion:reduce)').matches)b.insertAdjacentHTML('beforeend',Array.from({length:28},(_,i)=>`<i style="background:var(--${i%2?'st':'ink'});--x:${Math.round(Math.random()*360-180)}px;--y:${Math.round(Math.random()*420-90)}px;--r:${Math.round(Math.random()*900)}deg"></i>`).join(''))}
+$('pops').addEventListener('animationend',e=>e.target.remove());
+const drawn=ms=>Math.max(1,Math.round(ms/10/R.drawOut)),clean=q=>full(q)&&q.res.every(r=>r.pts&&!r.miss);
+// A quick answer, but only when it beats the ones before it in the stage, so it stays special
+function quickPop(){const k=G.rs.map(q=>q.kind),i=G.res.length-1,r=G.res[i],lap=k[i]=='draw',lim=(lap?R.quickLap:R.quick)*1000;
+  if(!r.pts||r.miss||r.ms>lim||G.res.some((o,j)=>j<i&&(k[j]=='draw')==lap&&o.pts&&!o.miss&&o.ms<=r.ms))return;
+  pop([lap?['Flying!',`You only needed ${drawn(r.ms)}% of the lap`]:['Lightning!',`Named in ${secs(r.ms)} seconds`]])}
+// At the end of a stage: the best two of these
+function stagePops(){const out=[],mine=total(G),n=G.s+1;if(clean(G))out.push(['Five out of five',`All right first time in Q${n}`]);
+  if(G.day!=null){const m=recall(),was=m.best?.[G.s];m.best=m.best||[];m.newBest=m.newBest||[];
+    if(!G.s&&m.last!==G.day){m.run=m.last===G.day-1?m.run+1:1;m.last=G.day;if(R.runs.includes(m.run))out.push([`${m.run} days in a row`,'Same again tomorrow?'])}
+    if(was!=null&&mine>was){out.push(['New personal best',`${num(mine)} in Q${n}, up from ${num(was)}`]);m.newBest[G.s]=G.day}
+    m.best[G.s]=Math.max(was??0,mine);try{localStorage.setItem(PASS,JSON.stringify(m))}catch{}
+}
+  return out.slice(0,2)}
+// The day's best moment, for the shared message
+function moment(q,day){const m=recall(),c=q.findLastIndex(clean),each=lap=>q.flatMap((x,i)=>x.res.filter((r,k)=>r.pts&&!r.miss&&(S[i].rounds[k]=='draw')==lap).map(r=>r.ms)),lap=Math.min(...each(true)),fast=Math.min(...each(false));
+  return c>=0?`All five right first time in Q${c+1}`:m.last===day&&R.runs.includes(m.run)?`${m.run} days in a row`:m.newBest?.includes(day)?`New personal best in Q${m.newBest.lastIndexOf(day)+1}`:lap<=R.quickLap*1000?`Named a flying lap with ${drawn(lap)}% of it drawn`:fast<=R.quick*1000?`Fastest answer: ${secs(fast)} s`:''}
+function show(id){$('pops').innerHTML='';for(const s of['home','play','end'])$(s).hidden=s!=id;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[]}
 const later=(f,t)=>timers.push(setTimeout(f,t));
 function lights(){$('lights').hidden=!G||!$('home').hidden;if(G)$('lights').innerHTML=G.rs.map((_,i)=>`<i class="${G.res[i]?col(G.res[i].pts):i==G.res.length?'now':''}"></i>`).join('')}
 
@@ -244,7 +279,7 @@ function answer(q,ms,pts,ok){cancelAnimationFrame(raf);$('stage').hidden=false;$
     // Zooming follows the angle so a turning circuit always fits
     const a=from[3]+da*e,z=q.kind=='turned'?fit(t,a):{x:from[0]+(f.x-from[0])*e,y:from[1]+(f.y-from[1])*e,w:from[2]*(f.w/from[2])**e};cam(z.x,z.y,z.w,a,flip<0?2*e-1||.01:1);
     L.setAttribute('d',g<1?line(part(t,q.from,g)):t.d);$('road').setAttribute('stroke-width',q.kind=='zoom'?9-3*e:6);
-    if(p<1||g<1)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
+    if(p<1||g<1)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go);quickPop()}
 
 const turned=(t,a)=>{const m=Math.max(...t.pts.map(v=>Math.hypot(...v)));return`<svg viewBox="${-m} ${-m} ${2*m} ${2*m}" aria-hidden="true"><path transform="rotate(${a})" d="${t.d}" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`};
 const thumb=(t,c)=>`<svg viewBox="${-t.w/2} ${-t.h/2} ${t.w} ${t.h}" aria-hidden="true" style="overflow:visible;padding:4px"><path d="${t.d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
@@ -256,14 +291,17 @@ function end(){stage(G.s);show('end');lights();const p=G.day==null,q=p?null:stor
   if(through)$('up').onclick=()=>daily(n);
   const rows=(res,rs,i)=>res.map((r,k)=>{const q=rs[k],t=T[q.a];return`<li class="q${i+1}">${thumb(t,'#faf8ff')}<div><b>${t.name}</b><small>${label(q)}, ${r.pts?secs(r.ms)+' s':'missed'}${r.pts&&r.miss?', 1 wrong':''}</small></div><em class="${col(r.pts)}">${r.pts}</em></li>`}).join('');
   $('rows').innerHTML=p?rows(G.res,G.rs,G.s):[...done].reverse().map(i=>rows(q[i].res,rounds(`day${G.day}-${i}`,dealt(G.day,i),i),i)).join('');
-  if(!p)$('text').textContent=[`TrackMap #${G.day+1}`,...done.map(i=>`Q${i+1} ${num(total(q[i]))} ${squares(q[i],i)}`),...(R.link?[R.link]:[])].join('\n');
+  if(!p)$('text').textContent=[`TrackMap #${G.day+1}`,...done.map(i=>`Q${i+1} ${num(total(q[i]))} ${squares(q[i],i)}`),...[moment(q,G.day),'Can you beat me?',R.link].filter(Boolean)].join('\n');
   $('text').hidden=$('share').hidden=p;$('share').textContent='Share my score';$('share').className=through?'out':'main';$('again').hidden=!p;$('again').textContent=`Practise Q${G.s+1} again`;$('again').onclick=()=>practice(G.s);$('end').scrollTop=0}
 // The phone's share sheet where the browser allows it, otherwise copy
 $('share').onclick=async()=>{const text=$('text').textContent,b=$('share');
   let can=false;try{can=!!navigator.canShare?.({text})}catch{}
   if(can)try{return await navigator.share({text})}catch(e){if(e.name=='AbortError')return}
   try{await navigator.clipboard.writeText(text);b.textContent='Copied. Paste it to your mates'}catch{getSelection().selectAllChildren($('text'));b.textContent='Selected. Hold it to copy'}};
-$('next').onclick=()=>G.res.length<N?round():end();
+// The pop-ups are worked out first, so the shared message can mention a new best
+function finish(){const list=stagePops();end();
+  pop(list,true,list.length||(G.day!=null&&S[G.s+1]&&total(G)>=S[G.s+1].opens))} // getting through has its own card, so it only adds confetti
+$('next').onclick=()=>G.res.length<N?round():finish();
 for(const i of S.keys())$(`prac${i+1}`).onclick=()=>practice(i);$('logo').onclick=home;
 addEventListener('resize',()=>{if(!$('play').hidden&&!G.cur&&!$('done').hidden){const f=fit(T[G.rs[G.res.length-1].a],0);cam(f.x,f.y,f.w,0)}});
 $('how').innerHTML=[`<b>Read the names first.</b> The circuit appears two seconds later and the clock starts.`,`<b>Be quick.</b> Each round starts at ${R.points} points and they soon drop.`,`<b>Be right.</b> A wrong answer costs ${R.wrong}.`,`<b>Score ${S[1].opens} to reach Q2</b>, which is all flying laps, and again for Q3.`].map(x=>`<li>${x}</li>`).join('');
