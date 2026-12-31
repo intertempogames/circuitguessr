@@ -1,7 +1,14 @@
 {
-  // Cloudflare puts these files online as they are. There's nothing to build.
+  // Cloudflare puts everything in outline/ online as it is. server/ holds the code for the grid and the play counter.
   // The name must match the project in the Cloudflare dashboard.
   "name": "circuitguessr",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "." }
+  "main": "server/worker.js",
+  "assets": { "directory": "outline" },
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  "vars": {
+    "FIRST": "2026-12-31", // the day of daily #1: must equal RULES.first in outline/index.html
+    "REPORT_KEY_HASH": "5b2865edf5eedf04924ef582159b0728b93e1097ecc23c01db837889d936e8d8"
+  }
 }

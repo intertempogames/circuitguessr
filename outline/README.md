@@ -1,6 +1,6 @@
 # TrackMap outline game
 
-Name the circuit from its outline, against the clock. A trial, separate from the globe game at the root. Open `index.html`; there's nothing to build.
+Name the circuit from its outline, against the clock. This folder is what Cloudflare puts online (see `wrangler.jsonc` at the root); there's nothing to build. The globe game at the root is parked: its code stays there, but Cloudflare no longer serves it.
 
 - Three stages of five rounds, all on current circuits. Q1: four usual views and a flying lap. Q2: flying laps. Q3: zoom outs and single sectors with lookalike answers. Each opens with a good score in the one before.
 - The other circuits (`EXTRA` and the `famous` list) aren't in use. They're ready for separate, harder challenges.
@@ -38,9 +38,9 @@ The page notes where the player is (`trackmap-outline-spot`), so if it reloads b
 
 ## Logo and play counter
 
-`logo/` holds AB's chosen symbol, "Hot lap" (31 December 2026), from the brand kit. The home screen draws it once, when the game opens. `share-preview.png` is for `og:image` once there is a public address; the 192, 512 and maskable icons are for a web manifest then.
+`logo/` holds AB's chosen symbol, "Hot lap" (31 December 2026), from the brand kit. The home screen draws it once, when the game opens. `share-preview.png` is the picture on shared links. If the address changes, update the `og:` tags in `index.html`.
 
-`count.js` is a copy of `stats/count.js` on branch `claude/project-thread-7d2po0`, whose README explains the counting. It does nothing, and its notice on "How it works" stays hidden, until `RULES.testing` is false and `RULES.link` is set. `RULES.first` must then equal `FIRST` in the Worker's settings.
+`count.js` is a copy of `stats/count.js` on branch `claude/project-thread-7d2po0`, whose README explains the counting. It does nothing, and its notice on "How it works" stays hidden, until `RULES.testing` is false and the game is online. `RULES.first` must equal `FIRST` in `wrangler.jsonc`.
 
 ## Extra sectors
 
@@ -53,3 +53,11 @@ Everyone who finishes Q3 is offered one (`RULES.bonus.unlock`: `'q3'`, `'pole'` 
 ## Your best today, and the stories
 
 When a player's run ends, `bestCard` shows their fastest clean answer, using today's answers only. Its button opens the circuit's story from `stories.js`, which holds the 27 current circuits and is fetched when first needed. Recheck the stories once a season.
+
+## The grid
+
+One table for the day (`gridCard`, `board`), kept by `../server/grid.js`. Furthest stage first, then the quickest time there; the fastest Q3 is on pole. The gold stopwatch shows beside a name and never changes the order. Nickname only, asked for when someone joins; the phone keeps a secret key under `trackmap-grid`, and the server stores only a scrambled form of it. Nothing is sent for the grid until the player joins.
+
+The phone sends each answer's time, wrong answers, extra sectors and time-outs, and the server works out the totals, so `RULE` in `grid.js` must match `RULES` here: `node server/tests/grid.mjs` checks that. Results that break the rules or are too quick to be real are refused, and a stage can't be sent again with a better time. Someone determined could still send a believable made-up time. While `testing` is true every replay has a grid of its own, away from the real days.
+
+To add separate groups of mates later, keep the results as they are and add a list of who is in each group. The grid hides itself where there's no server, such as inside Claude.
