@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>TrackMap outline game</title>
-<meta name="claude:search" content="A daily motorsport quiz game: name the racing circuit from its outline, against the clock. Five rounds with four choices each: two circuits the usual way round, two turned round and one that zooms out from a corner. Dark timing-screen look in purple, green and yellow, with a score out of 1,000 to share, plus practice rounds.">
+<meta name="claude:search" content="A daily motorsport quiz game: name the racing circuit from its outline, against the clock. Ten rounds with four choices each, from familiar views to circuits that are turned, rotating, mirrored, drawing themselves or zooming out from a corner. Dark timing-screen look in purple, green and yellow, with a score out of 1,000 to share, plus practice rounds.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#15131c">
 <link rel="stylesheet" href="fonts/archivo.css">
@@ -19,8 +19,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset
 header{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 18px}
 #logo{display:flex;align-items:center;gap:9px;padding:0;font-size:21px;font-stretch:125%;font-weight:800;letter-spacing:-.02em}
 #logo svg{width:36px;height:36px}
-#lights{margin-left:auto;display:flex;gap:6px}
-#lights i{width:15px;height:15px;border-radius:50%;background:var(--deep);box-shadow:inset 0 0 0 2px var(--line)}
+#lights{margin-left:auto;display:grid;grid-template-columns:repeat(5,13px);gap:5px 6px}
+#lights i{width:13px;height:13px;border-radius:50%;background:var(--deep);box-shadow:inset 0 0 0 2px var(--line)}
 #lights i.now{box-shadow:inset 0 0 0 3px var(--ink)}
 .p{background:var(--pur)!important;box-shadow:none!important}.g{background:var(--grn)!important;box-shadow:none!important}.y{background:var(--yel)!important;box-shadow:none!important}.z{background:#6c667c!important;box-shadow:none!important}
 .kerb{height:10px;flex:none;background:repeating-linear-gradient(90deg,var(--pur) 0 26px,var(--ink) 26px 52px)}
@@ -48,6 +48,10 @@ header{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;paddin
 #picks small{display:block;font-weight:500;font-size:14px;color:var(--mute);margin-top:3px}
 #picks button.no{background:none;box-shadow:inset 0 0 0 2px var(--line);color:var(--mute);text-decoration:line-through;cursor:default}#picks .no small{color:inherit}
 #picks.off button{visibility:hidden}
+#ask{flex:none;padding:14px 20px 0;text-align:center}#ask h2{font-size:26px}#ask p{color:var(--mute)}
+#picks.tiles{flex:1;min-height:0;height:auto}#picks.tiles button{position:relative;padding:8px;background:var(--deep);box-shadow:inset 0 0 0 2px var(--card)}
+#picks.tiles svg{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px)}#picks.tiles small{display:none}
+#picks.tiles .no{text-decoration:none}#picks.tiles .no svg{opacity:.3}#picks.tiles .no small{display:block;position:relative;font-weight:700;font-size:16px;color:var(--ink)}
 #done{flex:none;height:172px;padding:14px 20px;display:flex;flex-direction:column;justify-content:space-between}
 #done h2{font-size:25px}#done p{color:var(--mute);margin-top:4px}#done p b{color:var(--ink)}
 /* Result */
@@ -73,13 +77,13 @@ pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;f
 
 <main id="play" class="screen" hidden>
 <div id="clock"><div id="pts" class="big"></div><div id="secs"></div><div id="bar"><i></i></div></div>
-<div id="stage"><svg id="map" role="img" aria-label="Circuit outline"><g id="cam"><path id="road" fill="none" stroke="#faf8ff" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path id="lap" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg><div id="kind"></div><div id="lose" class="big" aria-hidden="true"></div><div id="ready"><h2></h2><p></p></div></div>
-<div id="picks"></div>
+<div id="stage"><svg id="map" role="img" aria-label="Circuit outline"><g id="cam"><path id="road" fill="none" stroke="#faf8ff" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path id="lap" fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g></svg><div id="kind"></div><div id="lose" class="big" aria-hidden="true"></div><div id="ready"><h2></h2><p></p></div></div>
+<div id="ask" hidden></div><div id="picks"></div>
 <div id="done" hidden><div aria-live="polite"><h2></h2><p></p></div><button class="main" id="next"></button></div>
 </main>
 
 <main id="end" class="screen" hidden><div class="score"><div><div id="etitle"></div><div class="big" id="total"></div></div><div>out of 1,000</div></div><div class="kerb"></div>
-<div class="pad"><ul class="rows" id="rows"></ul><pre id="share"></pre><button class="main" id="copy">Copy my result</button><button class="out" id="again">Practice with random circuits</button></div></main>
+<div class="pad"><pre id="share"></pre><button class="main" id="copy">Copy my result</button><ul class="rows" id="rows"></ul><button class="out" id="again">Practice with random circuits</button></div></main>
 </div>
 <script src="tracks.js"></script>
 <script>
@@ -87,18 +91,22 @@ pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;f
 // ---- Settings: change these to tune the game ----
 const RULES={
   first:'2026-12-31',   // the day of daily #1
-  points:200,           // a round starts here
-  wrong:100,            // lost for each wrong answer
-  least:20,             // the clock never takes a round below this
+  points:100,           // a round starts here
+  wrong:50,             // lost for each wrong answer
+  least:10,             // the clock never takes a round below this
   grace:1,              // seconds before the points start to fall
   time:20,              // seconds until the points reach `least`
-  zoomTime:30,          // the same, for the zoom-out round
+  slow:{zoom:30,draw:30,spin:25,mirror:25,sector:25,pick:25}, // the same, for rounds that need longer
   zoomOut:15,           // seconds for the zoom-out to show the whole circuit
   zoomStart:.17,        // how much of the circuit shows at first
-  purple:160,green:100, // score colours; anything lower is yellow
-  rounds:['usual','usual','turned','turned','zoom'],
+  spin:24,              // degrees a second for the rotating rounds
+  drawOut:15,           // seconds for the lap to finish drawing itself
+  sector:.34,           // how much of the lap the one-sector round shows
+  purple:80,green:50,   // score colours; anything lower is yellow
+  rounds:['usual','usual','turned','turned','zoom','spin','draw','sector','pick','mirror'],
 };
-const KIND={usual:['Usual view','Which circuit is this?'],turned:['Turned round','It isn’t the way you usually see it.'],zoom:['Zoom out','It starts on one corner.']};
+const KIND={usual:['Usual view','Which circuit is this?'],turned:['Turned round','It isn’t the way you usually see it.'],zoom:['Zoom out','It starts on one corner.'],
+  spin:['Rotating','It won’t keep still.'],draw:['Flying lap','The track draws itself. Guess before it finishes.'],sector:['One sector','That’s all you get.'],pick:['Reversed','You get the name. Pick its outline.'],mirror:['Mirror image','It’s flipped, and it’s rotating.']};
 
 const $=i=>document.getElementById(i),R=RULES,MAX=R.rounds.length*R.points;
 // Rounds off each joint so the line stays smooth when it's zoomed in
@@ -125,11 +133,16 @@ function corners(t){const p=t.pts,L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]
   const o=[];for(let s=0;s<tot;s+=20){const a=at(s-70),b=at(s),c=at(s+70);let g=Math.atan2(c[1]-b[1],c[0]-b[0])-Math.atan2(b[1]-a[1],b[0]-a[0]);g=Math.abs(Math.atan2(Math.sin(g),Math.cos(g)));o.push({b,g})}
   const top=o.filter((v,i)=>v.g>=o[(i+1)%o.length].g&&v.g>o[(i+o.length-1)%o.length].g).sort((a,b)=>b.g-a.g);
   return top.filter((v,i)=>v.g>1||i<3).map(v=>v.b)}
+// How long and thin, and how twisty, each circuit is. Close matches make harder choices, whichever way up they are
+const looks=T.map(t=>{let xx=0,yy=0,xy=0,A=0,L=0;t.pts.forEach((b,i)=>{const a=t.pts.at(i-1),l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;L+=l;A+=(a[0]*b[1]-b[0]*a[1])/2;xx+=l*x*x;yy+=l*y*y;xy+=l*x*y});
+  const m=(xx+yy)/2,d=Math.hypot((xx-yy)/2,xy);return[Math.sqrt((m-d)/(m+d)),3*Math.sqrt(Math.abs(A))/L]});
+const alike=a=>ids.filter(j=>j!==a).sort((i,j)=>gap(a,i)-gap(a,j)).slice(0,8),gap=(a,b)=>Math.hypot(looks[a][0]-looks[b][0],looks[a][1]-looks[b][1]);
+const HARD=['spin','draw','sector','pick','mirror'],SPINS=['spin','mirror'];
 function rounds(seed,five){const r=rng(seed);return R.rounds.map((kind,i)=>{const a=five[i],c=corners(T[a]);
-  return{kind,a,opts:shuffle([a,...shuffle(ids.filter(j=>j!==a),r).slice(0,3)],r),turn:kind=='turned'?60+Math.round(r()*240):0,corner:c[Math.floor(r()*c.length)]}})}
+  return{kind,a,opts:shuffle([a,...shuffle(HARD.includes(kind)?alike(a):ids.filter(j=>j!==a),r).slice(0,3)],r),turn:kind=='turned'||SPINS.includes(kind)?60+Math.round(r()*240):0,dir:r()<.5?-1:1,from:r(),turns:[0,0,0,0].map(()=>60+Math.round(r()*240)),corner:c[Math.floor(r()*c.length)]}})}
 
 // ---- Saved play ----
-const KEY='trackmap-outline-1';let mem={};
+const KEY='trackmap-outline-2';let mem={};
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||mem}catch{return mem}},save=s=>{mem=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 const today=()=>{const n=new Date(),f=R.first.split('-');return Math.max(0,Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(f[0],f[1]-1,f[2]))/864e5))};
 
@@ -138,65 +151,74 @@ let G=null,raf=0,timers=[];
 const keep=()=>{if(G&&G.day!=null)save({day:G.day,res:G.res,cur:G.cur})};
 const col=p=>p>=R.purple?'p':p>=R.green?'g':p>0?'y':'z',sum=()=>G.res.reduce((a,b)=>a+b.pts,0);
 const secs=ms=>(ms/1000).toFixed(1);
-function worth(kind,ms,miss){const end=kind=='zoom'?R.zoomTime:R.time,f=Math.min(1,Math.max(0,(ms/1000-R.grace)/(end-R.grace)));return Math.max(0,Math.round(R.points-(R.points-R.least)*f)-R.wrong*miss)}
+function worth(kind,ms,miss){const end=R.slow[kind]||R.time,f=Math.min(1,Math.max(0,(ms/1000-R.grace)/(end-R.grace)));return Math.max(0,Math.round(R.points-(R.points-R.least)*f)-R.wrong*miss)}
 function show(id){for(const s of['home','play','end'])$(s).hidden=s!=id;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[]}
 const later=(f,t)=>timers.push(setTimeout(f,t));
 function lights(){$('lights').hidden=!G||!$('home').hidden;if(G)$('lights').innerHTML=G.rs.map((_,i)=>`<i class="${G.res[i]?col(G.res[i].pts):i==G.res.length?'now':''}"></i>`).join('')}
 
 function home(){const s=load(),d=today();G=null;show('home');lights();
   const mine=s.day==d,over=mine&&s.res.length==N;
-  $('go').textContent=over?`See today’s result: ${s.res.reduce((a,b)=>a+b.pts,0)}`:mine?'Carry on with today’s five':'Play today’s five'}
+  $('go').textContent=over?`See today’s result: ${s.res.reduce((a,b)=>a+b.pts,0)}`:mine?'Carry on with today’s ten':'Play today’s ten'}
 function daily(){const d=today(),s=load(),five=dealt(d);G={day:d,rs:rounds('day'+d,five),res:[],cur:null};if(s.day==d){G.res=s.res;G.cur=s.cur}G.res.length==N?end():round()}
 function practice(){const sd=Math.random()+'';G={day:null,rs:rounds(sd,shuffle(ids,rng(sd+'five')).slice(0,N)),res:[],cur:null};round()}
 
 // Camera: centre x, y, width of circuit shown, and angle
-function cam(x,y,w,a){const b=$('stage').getBoundingClientRect(),k=1/w;$('cam').setAttribute('transform',`translate(${b.width/2} ${b.height/2+8}) scale(${k}) rotate(${a}) translate(${-x} ${-y})`)}
+function cam(x,y,w,a,flip=1){const b=$('stage').getBoundingClientRect(),k=1/w;$('cam').setAttribute('transform',`translate(${b.width/2} ${b.height/2+8}) scale(${k*flip} ${k}) rotate(${a}) translate(${-x} ${-y})`)}
 // metres per pixel that fits the circuit at this angle
-function fit(t,a){const b=$('stage').getBoundingClientRect(),r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[x,y]of t.pts){const u=x*c-y*s,v=x*s+y*c;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)}
+function fit(t,a,pts=t.pts){const b=$('stage').getBoundingClientRect(),r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[x,y]of pts){const u=x*c-y*s,v=x*s+y*c;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)}
   const cx=(x0+x1)/2,cy=(y0+y1)/2;return{w:Math.max((x1-x0)/(b.width-48),(y1-y0)/(b.height-76)),x:cx*c+cy*s,y:-cx*s+cy*c}}
 function zoomAt(q,t,ms){const f=fit(t,0),b=$('stage').getBoundingClientRect(),w0=Math.max(t.w,t.h)*R.zoomStart/Math.min(b.width,b.height-40),p=Math.min(1,Math.max(0,ms/1000/R.zoomOut)),w=w0*(f.w/w0)**p,m=(w-w0)/(f.w-w0);
   return[q.corner[0]+(f.x-q.corner[0])*m,q.corner[1]+(f.y-q.corner[1])*m,w,0]}
-function pose(q,ms){const t=T[q.a];if(q.kind=='zoom')return zoomAt(q,t,ms);const f=fit(t,q.turn);return[f.x,f.y,f.w,q.turn]}
+// The part of the lap that starts `from` of the way round and covers `share` of it
+function part(t,from,share){const p=t.pts,n=p.length,l=t.l||(t.l=p.map((a,i)=>Math.hypot(p[(i+1)%n][0]-a[0],p[(i+1)%n][1]-a[1]))),tot=l.reduce((a,b)=>a+b);let i=Math.floor(from*n)%n,left=tot*Math.min(1,share);const o=[p[i]];
+  while(left>.01){const b=p[(i+1)%n],a=p[i];if(l[i]>left){const f=left/l[i];o.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);break}o.push(b);left-=l[i];i=(i+1)%n}return o}
+const line=o=>'M'+o.map(v=>v[0].toFixed(1)+' '+v[1].toFixed(1)).join('L');
+function pose(q,ms){const t=T[q.a];if(q.kind=='zoom')return zoomAt(q,t,ms);
+  if(SPINS.includes(q.kind)){const b=$('stage').getBoundingClientRect(),m=Math.max(...t.pts.map(v=>Math.hypot(...v)));return[0,0,2*m/(Math.min(b.width,b.height)-28),((q.turn+q.dir*R.spin*ms/1000)%360+360)%360,q.kind=='mirror'?-1:1]}
+  if(q.kind=='sector'){const f=fit(t,0,part(t,q.from,R.sector));return[f.x,f.y,f.w,0]}
+  if(q.kind=='pick'){const f=fit(t,0);return[f.x,f.y,f.w,0]}const f=fit(t,q.turn);return[f.x,f.y,f.w,q.turn]}
 
 function round(){const i=G.res.length,q=G.rs[i],t=T[q.a];show('play');lights();
-  $('kind').textContent=KIND[q.kind][0];$('road').setAttribute('d',t.d);$('road').setAttribute('stroke-width',q.kind=='zoom'?9:6);$('lap').setAttribute('d','');$('map').setAttribute('aria-label','Circuit outline to name');
+  $('kind').textContent=KIND[q.kind][0];$('road').setAttribute('d',q.kind=='draw'?'':q.kind=='sector'?line(part(t,q.from,R.sector)):t.d);$('stage').hidden=false;$('ask').hidden=true;$('picks').className='';$('road').setAttribute('stroke-width',q.kind=='zoom'?9:6);$('lap').setAttribute('d','');$('map').setAttribute('aria-label','Circuit outline to name');
   $('done').hidden=true;$('picks').hidden=false;$('lose').classList.remove('on');
-  $('picks').innerHTML=q.opts.map(j=>`<button data-j="${j}">${T[j].name}<small>${T[j].place}</small></button>`).join('');
-  const begin=()=>{$('ready').hidden=true;$('picks').classList.remove('off');if(!G.cur){G.cur={t0:Date.now(),no:[]};keep()}for(const j of G.cur.no)strike(j);tick()};
+  $('picks').innerHTML=q.opts.map((j,k)=>q.kind=='pick'?`<button data-j="${j}" aria-label="Outline ${k+1}">${turned(T[j],q.turns[k])}<small>${T[j].name}</small></button>`:`<button data-j="${j}">${T[j].name}<small>${T[j].place}</small></button>`).join('');
+  const begin=()=>{$('ready').hidden=true;$('picks').classList.remove('off');if(q.kind=='pick'){$('stage').hidden=true;$('ask').hidden=false;$('ask').innerHTML=`<h2>${t.name}</h2><p>${t.place}</p>`;$('picks').classList.add('tiles')}if(!G.cur){G.cur={t0:Date.now(),no:[]};keep()}for(const j of G.cur.no)strike(j);tick()};
   meter(q,0,0);
   if(G.cur)return begin();
   $('ready').hidden=false;$('picks').classList.add('off');$('ready').children[0].textContent=`Round ${i+1}`;$('ready').children[1].innerHTML=`${KIND[q.kind][0]}<br>${KIND[q.kind][1]}`;later(begin,1400)}
 const strike=j=>{const b=$('picks').querySelector(`[data-j="${j}"]`);b.classList.add('no');b.disabled=true};
 function meter(q,ms,miss){const p=worth(q.kind,ms,miss);$('pts').innerHTML=`${p}<small>points</small>`;$('secs').textContent=secs(ms)+' s';const b=$('bar').firstChild;b.style.transform=`scaleX(${p/R.points})`;b.className=col(p)}
-function tick(){const q=G.rs[G.res.length],ms=Date.now()-G.cur.t0;meter(q,ms,G.cur.no.length);cam(...pose(q,ms));raf=requestAnimationFrame(tick)}
+function tick(){const q=G.rs[G.res.length],ms=Date.now()-G.cur.t0;meter(q,ms,G.cur.no.length);if(q.kind=='draw'){const o=part(T[q.a],q.from,ms/1000/R.drawOut),c=o.at(-1);$('road').setAttribute('d',line(o));const L=$('lap');L.setAttribute('d',`M${c[0]} ${c[1]}h.01`);L.setAttribute('stroke','#b975ff');L.setAttribute('stroke-width',16)}
+  if(q.kind!='pick')cam(...pose(q,ms));raf=requestAnimationFrame(tick)}
 $('picks').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!G?.cur)return;const q=G.rs[G.res.length],j=+b.dataset.j,ms=Date.now()-G.cur.t0;
   if(j==q.a)return answer(q,ms,worth(q.kind,ms,G.cur.no.length),true);
   const was=worth(q.kind,ms,G.cur.no.length);G.cur.no.push(j);strike(j);const now=worth(q.kind,ms,G.cur.no.length);
   const l=$('lose');l.textContent='−'+(was-now);l.classList.remove('on');void l.offsetWidth;l.classList.add('on');
   if(!now)return answer(q,ms,0,false);keep()};
-function answer(q,ms,pts,ok){cancelAnimationFrame(raf);const t=T[q.a],from=pose(q,ms),f=fit(t,0);G.res.push({pts,ms,miss:G.cur.no.length});G.cur=null;keep();lights();meter(q,ms,0);
+function answer(q,ms,pts,ok){cancelAnimationFrame(raf);$('stage').hidden=false;$('ask').hidden=true;$('road').setAttribute('d',T[q.a].d);const t=T[q.a],from=pose(q,ms),f=fit(t,0),flip=from[4]||1;G.res.push({pts,ms,miss:G.cur.no.length});G.cur=null;keep();lights();meter(q,ms,0);
   $('pts').innerHTML=`${pts}<small>points</small>`;$('bar').firstChild.style.transform=`scaleX(${pts/R.points})`;$('bar').firstChild.className=col(pts);
   $('picks').hidden=true;$('done').hidden=false;$('done').querySelector('h2').textContent=t.name;$('map').setAttribute('aria-label','Outline of '+t.name);
   $('done').querySelector('p').innerHTML=ok?`${t.place}. You got it in <b>${secs(ms)} seconds</b>${G.res.at(-1).miss?', after a wrong answer':''}.`:`${t.place}. Out of points this time.`;
   $('next').textContent=G.res.length<N?'Next circuit':'See my result';$('next').focus({preventScroll:true});
   // Turn or zoom to the usual view, then run a lap in the round's colour
-  const L=$('lap');L.setAttribute('d',t.d);L.setAttribute('stroke',ok?{p:'#b975ff',g:'#43d67a',y:'#ffd84a'}[col(pts)]:'#6c667c');L.setAttribute('stroke-width',6);L.setAttribute('pathLength',1);
+  const L=$('lap');L.setAttribute('d','');L.setAttribute('stroke',ok?{p:'#b975ff',g:'#43d67a',y:'#ffd84a'}[col(pts)]:'#6c667c');L.setAttribute('stroke-width',6);
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches,s0=performance.now(),da=from[3]>180?360-from[3]:-from[3],go=n=>{const p=still?1:Math.min(1,(n-s0)/800),e=1-(1-p)**3,g=still?1:Math.min(1,Math.max(0,(n-s0-300)/1500));
     // Zooming follows the angle so a turning circuit always fits
-    const a=from[3]+da*e,z=q.kind=='turned'?fit(t,a):{x:from[0]+(f.x-from[0])*e,y:from[1]+(f.y-from[1])*e,w:from[2]*(f.w/from[2])**e};cam(z.x,z.y,z.w,a);
-    L.setAttribute('stroke-dasharray',`${g} 2`);$('road').setAttribute('stroke-width',q.kind=='zoom'?9-3*e:6);
+    const a=from[3]+da*e,z=q.kind=='turned'?fit(t,a):{x:from[0]+(f.x-from[0])*e,y:from[1]+(f.y-from[1])*e,w:from[2]*(f.w/from[2])**e};cam(z.x,z.y,z.w,a,flip<0?2*e-1||.01:1);
+    L.setAttribute('d',g<1?line(part(t,q.from,g)):t.d);$('road').setAttribute('stroke-width',q.kind=='zoom'?9-3*e:6);
     if(p<1||g<1)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
 
+const turned=(t,a)=>{const m=Math.max(...t.pts.map(v=>Math.hypot(...v)));return`<svg viewBox="${-m} ${-m} ${2*m} ${2*m}" aria-hidden="true"><path transform="rotate(${a})" d="${t.d}" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`};
 const thumb=(t,c)=>`<svg viewBox="${-t.w/2} ${-t.h/2} ${t.w} ${t.h}" aria-hidden="true" style="overflow:visible;padding:4px"><path d="${t.d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
 function end(){show('end');lights();const p=G.day==null;$('etitle').textContent=p?'Practice':`Daily #${G.day+1}`;$('total').textContent=sum().toLocaleString('en-GB');
   $('rows').innerHTML=G.res.map((r,i)=>{const t=T[G.rs[i].a];return`<li>${thumb(t,'#faf8ff')}<div><b>${t.name}</b><small>${KIND[G.rs[i].kind][0]}, ${r.pts?secs(r.ms)+' s':'missed'}${r.pts&&r.miss?', 1 wrong':''}</small></div><em class="${col(r.pts)}">${r.pts}</em></li>`}).join('');
-  $('share').textContent=`TrackMap #${G.day+1}: ${sum().toLocaleString('en-GB')} out of 1,000\n${G.res.map(r=>({p:'🟪',g:'🟩',y:'🟨',z:'⬛'})[col(r.pts)]).join('')} ${secs(G.res.reduce((a,r)=>a+r.ms,0))} s`;
+  $('share').textContent=`TrackMap #${G.day+1}: ${sum().toLocaleString('en-GB')} out of 1,000\n${G.res.map(r=>({p:'🟪',g:'🟩',y:'🟨',z:'⬛'})[col(r.pts)]).join('').replace(/^(.{10})/,'$1\n')} ${secs(G.res.reduce((a,r)=>a+r.ms,0))} s`;
   $('share').hidden=$('copy').hidden=p;$('copy').textContent='Copy my result';$('again').className=p?'main':'out';$('end').scrollTop=0}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('share').textContent);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('share'));$('copy').textContent='Selected: hold to copy'}};
 $('next').onclick=()=>G.res.length<N?round():end();
 $('go').onclick=daily;$('prac').onclick=$('again').onclick=practice;$('logo').onclick=home;
 addEventListener('resize',()=>{if(!$('play').hidden&&!G.cur&&!$('done').hidden){const f=fit(T[G.rs[G.res.length-1].a],0);cam(f.x,f.y,f.w,0)}});
-$('how').innerHTML=[`<b>Five rounds, four choices.</b> Two circuits the usual way round, two turned round and one that zooms out from a corner.`,`<b>Be quick.</b> Each round starts at ${R.points} points and the clock eats them.`,`<b>Be right.</b> A wrong answer costs ${R.wrong}.`].map(x=>`<li>${x}</li>`).join('');
+$('how').innerHTML=[`<b>Ten rounds, four choices.</b> It starts with outlines you know. Then they turn, zoom, draw themselves and flip.`,`<b>Be quick.</b> Each round starts at ${R.points} points and the clock eats them.`,`<b>Be right.</b> A wrong answer costs ${R.wrong}.`].map(x=>`<li>${x}</li>`).join('');
 {const t=T.find(t=>t.name=='Suzuka'),k=Math.min(330/t.w,220/t.h);$('hero').innerHTML=`<g transform="translate(195 150) scale(${k})" fill="none" stroke-linejoin="round"><path d="${t.d}" stroke="#b975ff" stroke-width="${26/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${26/k}" stroke-dasharray="${9/k} ${9/k}"/><path d="${t.d}" stroke="#0c0b11" stroke-width="${19/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${1.6/k}" stroke-dasharray="${7/k} ${7/k}"/></g>`}
 home();
 }
