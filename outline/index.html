@@ -86,7 +86,7 @@ header{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;paddin
 .rows svg{width:62px;height:42px}.rows small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
 .rows .s{background:var(--st)!important;color:var(--on)!important}.rows .z{color:var(--mute)!important}.rows em{font-style:normal;min-width:54px;text-align:center;padding:7px 6px;border-radius:6px;color:var(--st);background:var(--deep);font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
 pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;font:500 16px/1.5 Archivo,Arial,sans-serif;-webkit-user-select:text;user-select:text}
-@media(max-width:359px){#today .has span{font-size:14px;line-height:1.3}#done h2{font-size:18px}#done h2.long{font-size:16px}#done p{font-size:12.4px}#card{column-gap:9px}#flag{width:36px;height:27px}#done #fact{margin-top:4px;font-size:12.3px}#picks button{font-size:15px;padding:4px 6px}#picks small{font-size:13px}}
+@media(max-width:359px){.rows li{grid-template-columns:46px minmax(0,1fr) auto;gap:9px;font-size:15px}.rows svg{width:46px;height:36px}.rows em{font-size:17px}#today .has span{font-size:14px;line-height:1.3}#done h2{font-size:18px}#done h2.long{font-size:16px}#done p{font-size:12.4px}#card{column-gap:9px}#flag{width:36px;height:27px}#done #fact{margin-top:4px;font-size:12.3px}#picks button{font-size:15px;padding:4px 6px}#picks small{font-size:13px}}
 @media(max-height:620px){#picks,#done{height:148px;padding-top:10px;padding-bottom:10px}#pts{font-size:36px}#hero{min-height:120px}}
 @media(max-width:359px){#pts{font-size:31px}#secs{font-size:17px}}
 @media(prefers-reduced-motion:reduce){#lose.on{animation-timing-function:step-end}}
@@ -145,13 +145,13 @@ const RULES={
   runs:[3,7,14,30,50,100,200,365], // days in a row that get a pop-up
   link:'',              // the game's public address, added to shared results once it has one
   // The stages. rounds: what each round is (back is a flying lap in reverse; also built but not in use: turned, spin, pick, mirror).
-  // cutoff: the lap time to beat, in seconds, to go through
+  // cutoff: the lap time to beat, in seconds, to go through. pole: call it the pole time instead, as nothing comes after it
   // from: the list each round's circuit comes from. alike: wrong answers have similar shapes. opens: with points, the score needed in the stage before
   stages:[
     {rounds:['usual','usual','usual','usual','draw'],from:['now','now','now','now','now'],cutoff:42},
     {rounds:['draw','draw','draw','back','back'],from:['now','now','now','now','now'],opens:700,cutoff:32,drawOut:9,
       about:'Five faster flying laps. The last two are in reverse.'},
-    {rounds:['zoom','sector','zoom','sector','zoom'],from:['now','now','now','now','now'],alike:true,opens:700,cutoff:32,zoomOut:8,
+    {rounds:['zoom','sector','zoom','sector','zoom'],from:['now','now','now','now','now'],alike:true,opens:700,cutoff:32,pole:true,zoomOut:8,
       about:'Quick zoom outs and single sectors, with lookalike answers.'},
   ],
   // The lists: now is TRACKS and extra is EXTRA, both in tracks.js. famous is picked from extra by name.
@@ -159,7 +159,7 @@ const RULES={
   famous:['Imola','Mugello','Nürburgring','Hockenheim','Brands Hatch','Donington Park','Le Mans','Laguna Seca','Bathurst','Paul Ricard','Indianapolis','Magny-Cours'],
 };
 const SECTOR=['Sector 1','Sector 2','Sector 3'],label=q=>q.kind=='sector'?SECTOR[q.sec]+' only':KIND[q.kind][0];
-const KIND={full:['Full circuit','The whole lap in view.'],usual:['Usual view','Which circuit is this?'],turned:['Turned round','It isn’t the way you usually see it.'],zoom:['Zoom out','It starts on one corner.'],
+const KIND={full:['Full circuit','The whole lap in view.'],usual:['','Which circuit is this?'],turned:['Turned round','It isn’t the way you usually see it.'],zoom:['Zoom out','It starts on one corner.'],
   spin:['Rotating','It won’t keep still.'],draw:['Flying lap','From the start line, the way they race it. Guess before it finishes.'],back:['Flying lap, in reverse','From the start line, but going backwards.'],sector:['One sector','A third of the lap is all you get.'],pick:['Reversed','You get the name. Pick its outline.'],mirror:['Mirror image','It’s flipped, and it’s rotating.']};
 
 const $=i=>document.getElementById(i),R=RULES,MAX=R.stages[0].rounds.length*R.points,MAXT=MAX.toLocaleString('en-GB'),LAP=R.scoring=='lap';
@@ -227,9 +227,10 @@ const keep=()=>{if(G&&G.day!=null){const {q}=store(G.day);q[G.s]={res:G.res,cur:
 const cost=r=>r.ms+R.penalty*1000*(r.miss+(r.out?1:0)),got=r=>LAP?!r.out:r.pts>0;
 // Penalties in words: a wrong answer is one, and so is running out of time
 const pens=r=>r.miss+(r.out?1:0),penalty=n=>n==1?`${R.penalty}-second penalty`:`${n*R.penalty} seconds of penalties`;
-const total=q=>q.res.reduce((a,b)=>a+(LAP?cost(b):b.pts),0),cut=i=>S[i].cutoff*1000,better=(a,b)=>LAP?a<b:a>b;
+const total=q=>q.res.reduce((a,b)=>a+(LAP?cost(b):b.pts),0),cut=i=>S[i].cutoff*1000, // the one place to change if the pole time becomes the day's fastest real time
+  better=(a,b)=>LAP?a<b:a>b;
 const three=ms=>(ms/1000).toFixed(3),lapT=ms=>ms<6e4?three(ms):`${Math.floor(ms/6e4)}:${three(ms%6e4).padStart(6,'0')}`,delta=ms=>(ms<0?'−':'+')+three(Math.abs(ms)),show1=n=>LAP?lapT(n):num(n);
-const gapTo=(q,i)=>{const d=total(q)-cut(i);return`${three(Math.abs(d))} ${d<0?'under':'over'} the cutoff`};
+const gapTo=(q,i)=>{const d=total(q)-cut(i);return S[i].pole&&d>=0?`${three(d)} off pole`:`${three(Math.abs(d))} ${d<0?'under':'over'} the ${S[i].pole?'pole time':'cutoff'}`};
 const full=q=>q.res.length==N,num=n=>n.toLocaleString('en-GB');
 const col=r=>!got(r)?'z':(LAP?cost(r)<=R.goodLap*1000:r.pts>=R.good)?'s':'h',stage=i=>$('app').className='q'+(i+1),stc=()=>getComputedStyle($('app')).getPropertyValue('--st');
 const secs=ms=>(ms/1000).toFixed(1);
@@ -245,7 +246,7 @@ function quickPop(){const i=G.res.length-1,r=G.res[i],lap=isLap(G.rs[i]),lim=(la
   if(!got(r)||r.miss||r.ms>lim||G.res.some((o,j)=>j<i&&isLap(G.rs[j])==lap&&got(o)&&!o.miss&&o.ms<=r.ms))return;
   pop([lap?['Flying!',`You only needed ${drawn(r.ms,G.s)}% of the lap`]:['Lightning!',`Named in ${secs(r.ms)} seconds`]])}
 // At the end of a stage: the best two of these
-function stagePops(){const out=[],mine=total(G),n=G.s+1;if(clean(G))out.push(['Five out of five',`All right first time in Q${n}`]);
+function stagePops(){const out=[],mine=total(G),n=G.s+1;if(S[G.s].pole&&LAP&&beat(G,G.s))out.push(['Pole position!',gapTo(G,G.s)]);if(clean(G))out.push(['Five out of five',`All right first time in Q${n}`]);
   if(G.day!=null){const m=recall(),was=m.best?.[G.s];m.best=m.best||[];m.newBest=m.newBest||[];
     if(!G.s&&m.last!==G.day){m.run=m.last===G.day-1?m.run+1:1;m.last=G.day;if(R.runs.includes(m.run))out.push([`${m.run} days in a row`,'Same again tomorrow?'])}
     if(was!=null&&better(mine,was)){out.push(['New personal best',LAP?`${lapT(mine)} in Q${n}, ${three(was-mine)} faster`:`${num(mine)} in Q${n}, up from ${num(was)}`]);m.newBest[G.s]=G.day}
@@ -254,7 +255,7 @@ function stagePops(){const out=[],mine=total(G),n=G.s+1;if(clean(G))out.push(['F
   return out.slice(0,2)}
 // The day's best moment, for the shared message
 function moment(q,day){const m=recall(),c=q.findLastIndex(clean),each=lap=>q.flatMap((x,i)=>x.res.filter((r,k)=>got(r)&&!r.miss&&isLap({kind:S[i].rounds[k]})==lap).map(r=>lap?drawn(r.ms,i):r.ms)),lap=Math.min(...each(true)),fast=Math.min(...each(false));
-  return c>=0?`All five right first time in Q${c+1}`:m.last===day&&R.runs.includes(m.run)?`${m.run} days in a row`:m.newBest?.includes(day)?`New personal best in Q${m.newBest.lastIndexOf(day)+1}`:lap<=R.quickLap*100?`Named a flying lap with ${lap}% of it drawn`:fast<=R.quick*1000?`Fastest answer: ${secs(fast)} s`:''}
+  return LAP&&q.some((x,i)=>S[i].pole&&beat(x,i))?'Pole position in Q3':c>=0?`All five right first time in Q${c+1}`:m.last===day&&R.runs.includes(m.run)?`${m.run} days in a row`:m.newBest?.includes(day)?`New personal best in Q${m.newBest.lastIndexOf(day)+1}`:lap<=R.quickLap*100?`Named a flying lap with ${lap}% of it drawn`:fast<=R.quick*1000?`Fastest answer: ${secs(fast)} s`:''}
 function show(id){$('pops').innerHTML='';for(const s of['home','intro','play','end'])$(s).hidden=s!=id;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[]}
 const later=(f,t)=>timers.push(setTimeout(f,t));
 function lights(){$('lights').hidden=!G||!$('home').hidden;if(G)$('lights').innerHTML=G.rs.map((_,i)=>`<i class="${G.res[i]?col(G.res[i]):i==G.res.length?'now':''}"></i>`).join('')}
@@ -263,7 +264,7 @@ function lights(){$('lights').hidden=!G||!$('home').hidden;if(G)$('lights').inne
 const beat=(x,i)=>full(x)&&(LAP?total(x)<cut(i):!!S[i+1]&&total(x)>=S[i+1].opens),open=(q,i)=>!i||beat(q[i-1],i-1)&&open(q,i-1),last=q=>q.findLastIndex(full),begun=q=>q.res.length||q.cur;
 function home(){const {q}=store();G=null;show('home');lights();const next=q.findIndex((x,i)=>!full(x)&&open(q,i)),go=next<0?last(q):next;
   $('go').textContent=next<0?'See today’s result':`${begun(q[next])?'Carry on with':'Play'} today’s Q${next+1}`;stage(go);$('go').onclick=()=>first(()=>daily(go));
-  $('fresh1').hidden=!RULES.testing||!LAP&&!q.some(begun);$('today').innerHTML=q.map((x,i)=>`<div class="q${i+1} ${full(x)?'has':''}"><b>Q${i+1}</b><span>${full(x)?show1(total(x)):LAP?open(q,i)?`Beat ${S[i].cutoff} s`:'Locked':!i?'For all':open(q,i)?'Open':`Needs ${S[i].opens}`}</span></div>`).join('')}
+  $('fresh1').hidden=!RULES.testing||!LAP&&!q.some(begun);$('today').innerHTML=q.map((x,i)=>`<div class="q${i+1} ${full(x)?'has':''}"><b>Q${i+1}</b><span>${full(x)?show1(total(x)):LAP?open(q,i)?`${S[i].pole?'Pole':'Beat'} ${S[i].cutoff} s`:'Locked':!i?'For all':open(q,i)?'Open':`Needs ${S[i].opens}`}</span></div>`).join('')}
 // Fetches the stage's flags ahead of time, so each one is ready when its round ends
 const flags=()=>G.rs.forEach(q=>{const F=FACTS[T[q.a].name];if(F)new Image().src=`flags/${F[0]}.svg`});
 function daily(s){const d=today(),{q}=store();G={day:d,s,rs:rounds(`day${d}-${s}`,dealt(d,s),s),res:q[s].res,cur:q[s].cur};full(G)?end():(flags(),round())}
@@ -290,19 +291,19 @@ function pose(q,ms){const t=T[q.a];if(q.kind=='zoom')return zoomAt(q,t,ms);
   if(q.kind=='pick'){const f=fit(t,0);return[f.x,f.y,f.w,0]}const f=fit(t,q.turn);return[f.x,f.y,f.w,q.turn]}
 
 function round(){stage(G.s);const i=G.res.length,q=G.rs[i],t=T[q.a];show('play');lights();
-  $('kind').textContent=label(q);$('road').setAttribute('d',isLap(q)?'':q.kind=='sector'?line(part(t,q.from,1/3)):t.d);$('stage').hidden=false;$('ask').hidden=true;$('picks').className='';$('road').setAttribute('stroke-width',q.kind=='zoom'?9:6);$('lap').setAttribute('d','');$('line').setAttribute('d','');$('map').setAttribute('aria-label','Circuit outline to name');
+  $('kind').textContent=label(q);$('kind').hidden=!label(q);$('road').setAttribute('d',isLap(q)?'':q.kind=='sector'?line(part(t,q.from,1/3)):t.d);$('stage').hidden=false;$('ask').hidden=true;$('picks').className='';$('road').setAttribute('stroke-width',q.kind=='zoom'?9:6);$('lap').setAttribute('d','');$('line').setAttribute('d','');$('map').setAttribute('aria-label','Circuit outline to name');
   $('done').hidden=true;$('picks').hidden=false;$('lose').classList.remove('on');
   $('picks').innerHTML=q.opts.map((j,k)=>q.kind=='pick'?`<button data-j="${j}" aria-label="Outline ${k+1}">${turned(T[j],q.turns[k])}<small>${T[j].name}</small></button>`:`<button data-j="${j}">${T[j].name}<small>${T[j].place}</small></button>`).join('');
   const begin=()=>{$('ready').hidden=true;$('picks').classList.remove('off');if(q.kind=='pick'){$('stage').hidden=true;$('ask').hidden=false;$('ask').innerHTML=`<h2>${t.name}</h2><p>${t.place}</p>`;$('picks').classList.add('tiles')}if(!G.cur){G.cur={t0:Date.now(),no:[]};keep()}for(const j of G.cur.no)strike(j);tick()};
   meter(q,0,0);
   if(G.cur)return begin();
-  $('ready').hidden=false;$('picks').classList.add('off');$('ready').children[0].textContent=`Q${G.s+1}, round ${i+1}`;$('ready').children[1].innerHTML=`${label(q)}<br>${KIND[q.kind][1]}`;if(LAP&&!i){$('ready').children[0].textContent=`Beat ${S[G.s].cutoff} seconds`;$('ready').children[1].innerHTML=`in total ${S[G.s+1]?`to reach Q${G.s+2}`:'to finish Q3 under the cutoff'}.<br>Five circuits, starting now.`}const names=()=>{$('picks').classList.remove('off');later(begin,R.read*1000)};
+  $('ready').hidden=false;$('picks').classList.add('off');$('ready').children[0].textContent=`Q${G.s+1}, round ${i+1}`;$('ready').children[1].innerHTML=[label(q),KIND[q.kind][1]].filter(Boolean).join('<br>');if(LAP&&!i){$('ready').children[0].textContent=S[G.s].pole?`Pole time: ${S[G.s].cutoff} seconds`:`Beat ${S[G.s].cutoff} seconds`;$('ready').children[1].innerHTML=`${S[G.s].pole?'Beat it in total to take pole position':`in total to reach Q${G.s+2}`}.<br>Five circuits, starting now.`}const names=()=>{$('picks').classList.remove('off');later(begin,R.read*1000)};
   i&&G.rs[i-1].kind==q.kind?names():later(names,(LAP&&!i?R.goal:R.intro)*1000)}
 const strike=j=>{const b=$('picks').querySelector(`[data-j="${j}"]`);b.classList.add('no');b.disabled=true};
 // The lap clock carries on from round to round, and the bar is the time left before the cutoff
 function lapClock(now,ended){const n=G.res.length,c=cut(G.s),over=now>=c,pace=now-c*n/N;$('pts').textContent=ended||!now?lapT(now):lapT(now).slice(0,-2);
-  const goal=S[G.s+1]?`reach Q${G.s+2}`:'beat Q3',gap=(Math.abs(pace)/1000).toFixed(1)+(Math.abs(pace)<1e5?' s':'');
-  $('secs').innerHTML=!ended?`<small>${S[G.s+1]?`To ${goal}, beat`:'Time to beat'}</small>${S[G.s].cutoff.toFixed(1)}`:n<N?`<small>Pace to ${goal}</small>${gap} ${pace<0?'ahead':'behind'}`:`<small>Cutoff ${S[G.s].cutoff.toFixed(1)}</small>${gap} ${pace<0?'under':'over'}`;$('secs').className=ended&&pace<0?'up':'';$('bar').firstChild.style.transform=`scaleX(${over?0:1-now/c})`}
+  const pole=S[G.s].pole,goal=pole?'for pole':`to reach Q${G.s+2}`,gap=(Math.abs(pace)/1000).toFixed(1)+(Math.abs(pace)<1e5?' s':''),target=S[G.s].cutoff.toFixed(1);
+  $('secs').innerHTML=!ended?`<small>${pole?'Pole time':`To reach Q${G.s+2}, beat`}</small>${target}`:n<N?`<small>Pace ${goal}</small>${gap} ${pace<0?'ahead':'behind'}`:`<small>${pole?'Pole time':'Cutoff'} ${target}</small>${gap} ${pace<0?'under':pole?'off':'over'}`;$('secs').className=ended&&pace<0?'up':'';$('bar').firstChild.style.transform=`scaleX(${over?0:1-now/c})`}
 function meter(q,ms,miss){if(LAP)return lapClock(total(G)+ms+miss*R.penalty*1000);
   const p=worth(q.kind,ms,miss);$('pts').innerHTML=`${p}<small>points</small>`;$('secs').textContent=secs(ms)+' s';const b=$('bar').firstChild;b.style.transform=`scaleX(${p/R.points})`}
 function tick(){const q=G.rs[G.res.length],ms=Date.now()-G.cur.t0;if(LAP&&ms>=R.limit*1000)return answer(q,R.limit*1000,0,false);meter(q,ms,G.cur.no.length);if(isLap(q)){startLine(T[q.a],fit(T[q.a],0).w);const o=part(q.kind=='back'?backwards(T[q.a]):T[q.a],q.from,ms/1000/lapSecs(G.s)),c=o.at(-1);$('road').setAttribute('d',line(o));const L=$('lap');L.setAttribute('d',`M${c[0]} ${c[1]}h.01`);L.setAttribute('stroke',stc());L.setAttribute('stroke-width',16)}
@@ -345,10 +346,11 @@ const thumb=(t,c)=>`<svg viewBox="${-t.w/2} ${-t.h/2} ${t.w} ${t.h}" aria-hidden
 // The stage's colour for a good round, white for a slow or shaky one, black for a miss
 const squares=(q,i)=>q.res.map(r=>({s:['🟨','🟩','🟪'][i],h:'⬜',z:'⬛'})[col(r)]).join('');
 function end(){stage(G.s);show('end');lights();const p=G.day==null,q=p?null:store(G.day).q,done=p?[]:q.map((_,i)=>i).filter(i=>full(q[i])),many=done.length>1,n=done.length,more=!p&&n<S.length,through=more&&open(q,n);
-  $('score').className=(many?`score both n${n}`:'score')+(LAP?' lap':'');$('score').innerHTML=many?done.map(i=>`<div class="q${i+1}">Q${i+1}<div class="big two">${show1(total(q[i]))}</div>${LAP?`<small>${delta(total(q[i])-cut(i))}</small>`:''}</div>`).join(''):`<div>${p?'Practice':`Daily #${G.day+1}`}, Q${G.s+1}<div class="big">${show1(total(G))}</div></div><div>${LAP?gapTo(G,G.s).replace('the cutoff',`the ${S[G.s].cutoff}-second cutoff`):`out of ${MAXT}`}</div>`;
-  const over=LAP&&!p&&!through?n-1:-1;$('gate').hidden=!more&&over<0;if(over>=0){const ok=beat(q[over],over);$('gate').innerHTML=`<h2>${ok?'You beat every cutoff today':more?`Not through to Q${n+1} this time`:`Over the Q${n} cutoff this time`}</h2><p>${ok?'':`Your total was ${lapT(total(q[over]))}. You needed to beat ${S[over].cutoff} seconds. `}There’s a new set tomorrow.</p>`}else if(more)$('gate').innerHTML=through?`<h2>You’re through to Q${n+1}</h2><p>${LAP?`Now beat ${S[n].cutoff} seconds${S[n+1]?` to reach Q${n+2}`:''}. `:''}${S[n].about}</p><button class="main q${n+1}" id="up">${begun(q[n])?'Carry on with':'Play'} Q${n+1}</button>`:`<h2>Q${n+1} opens at ${S[n].opens}</h2><p>You were ${S[n].opens-total(q[n-1])} short in Q${n}. There’s a new set tomorrow.</p>`;
+  $('score').className=(many?`score both n${n}`:'score')+(LAP?' lap':'');$('score').innerHTML=many?done.map(i=>`<div class="q${i+1}">Q${i+1}<div class="big two">${show1(total(q[i]))}</div>${LAP?`<small>${delta(total(q[i])-cut(i))}</small>`:''}</div>`).join(''):`<div>${p?'Practice':`Daily #${G.day+1}`}, Q${G.s+1}<div class="big">${show1(total(G))}</div></div><div>${LAP?gapTo(G,G.s).replace(/the (cutoff|pole time)/,`the ${S[G.s].cutoff}-second $1`):`out of ${MAXT}`}</div>`;
+  const over=LAP&&!p&&!through?n-1:-1;$('gate').hidden=!more&&over<0;if(over>=0){const ok=beat(q[over],over);$('gate').innerHTML=S[over].pole?`<h2>${ok?'Pole position!':gapTo(q[over],over)}</h2><p>${ok?`You beat the ${S[over].cutoff}-second pole time by ${three(cut(over)-total(q[over]))}.`:`Your total was ${lapT(total(q[over]))}. The pole time was ${S[over].cutoff} seconds.`} There’s a new set tomorrow.</p>`
+    :`<h2>Not through to Q${n+1} this time</h2><p>Your total was ${lapT(total(q[over]))}. You needed to beat ${S[over].cutoff} seconds. There’s a new set tomorrow.</p>`}else if(more)$('gate').innerHTML=through?`<h2>You’re through to Q${n+1}</h2><p>${LAP?`Now beat ${S[n].pole?`the ${S[n].cutoff}-second pole time`:`${S[n].cutoff} seconds to reach Q${n+2}`}. `:''}${S[n].about}</p><button class="main q${n+1}" id="up">${begun(q[n])?'Carry on with':'Play'} Q${n+1}</button>`:`<h2>Q${n+1} opens at ${S[n].opens}</h2><p>You were ${S[n].opens-total(q[n-1])} short in Q${n}. There’s a new set tomorrow.</p>`;
   if(through)$('up').onclick=()=>daily(n);
-  const rows=(res,rs,i)=>res.map((r,k)=>{const q=rs[k],t=T[q.a];return`<li class="q${i+1}">${thumb(t,'#faf8ff')}<div><b>${t.name}</b><small>${label(q)}${LAP?`${r.out?', out of time':''}${pens(r)?`, ${penalty(pens(r))}`:''}`:`, ${r.pts?secs(r.ms)+' s':'missed'}${r.pts&&r.miss?', 1 wrong':''}`}</small></div><em class="${col(r)}">${LAP?lapT(cost(r)):r.pts}</em></li>`}).join('');
+  const rows=(res,rs,i)=>res.map((r,k)=>{const q=rs[k],t=T[q.a];return`<li class="q${i+1}">${thumb(t,'#faf8ff')}<div><b>${t.name}</b><small>${[label(q),...(LAP?[r.out&&'Out of time',pens(r)&&penalty(pens(r))]:[r.pts?secs(r.ms)+' s':'Missed',r.pts&&r.miss&&'1 wrong'])].filter(Boolean).join(', ')}</small></div><em class="${col(r)}">${LAP?lapT(cost(r)):r.pts}</em></li>`}).join('');
   $('rows').innerHTML=p?rows(G.res,G.rs,G.s):[...done].reverse().map(i=>rows(q[i].res,rounds(`day${G.day}-${i}`,dealt(G.day,i),i),i)).join('');
   if(!p)$('text').textContent=[`TrackMap #${G.day+1}`,...done.map(i=>LAP?`Q${i+1}: ${lapT(total(q[i]))}, ${gapTo(q[i],i)}\n${squares(q[i],i)}${(n=>n?` ${penalty(n)}`:'')(q[i].res.reduce((a,r)=>a+pens(r),0))}`:`Q${i+1} ${num(total(q[i]))} ${squares(q[i],i)}`),...[moment(q,G.day),'Can you beat me?',R.link].filter(Boolean)].join('\n');
   $('text').hidden=$('share').hidden=p;$('fresh2').hidden=!RULES.testing||p;$('share').textContent=LAP?'Share my time':'Share my score';$('share').className=through?'out':'main';$('again').hidden=!p;$('again').textContent=`Practise Q${G.s+1} again`;$('again').onclick=()=>practice(G.s);$('end').scrollTop=0}
@@ -366,13 +368,13 @@ for(const i of S.keys())$(`prac${i+1}`).onclick=()=>first(()=>practice(i));$('lo
 addEventListener('resize',()=>{if(!$('play').hidden&&!G.cur&&!$('done').hidden){const f=fit(T[G.rs[G.res.length-1].a],0);cam(f.x,f.y,f.w,0)}});
 // How it works: shown by itself the first time someone plays, and from the link on the home screen after that
 const HOW=LAP?[[`Name five circuits`,`Read the four names, then tap the right one as fast as you can when the outline appears.`],
-    [`Five answers, one total time`,`Every wrong answer is a ${penalty(1)}.`],[`Beat ${S[0].cutoff} seconds to reach Q2`,`Then beat ${S[1].cutoff} seconds in Q2 to reach Q3.`]]
+    [`Five answers, one total time`,`Every wrong answer is a ${penalty(1)}.`],[`Beat ${S[0].cutoff} seconds to reach Q2`,`Then beat ${S[1].cutoff} seconds in Q2 to reach Q3, and go for the pole time.`]]
   :[[`Name five circuits`,`Read the four names, then tap the right one when the outline appears.`],[`Be quick`,`Each round starts at ${R.points} points and they soon drop. A wrong answer costs ${R.wrong}.`],[`Score ${S[1].opens} to reach Q2`,`Then score ${S[2].opens} in Q2 to reach Q3.`]];
 $('how').innerHTML=HOW.map(([h,t])=>`<li><b>${h}</b>${t}</li>`).join('');
 // An example: five answers adding up to less than the cutoff
 if(LAP){const eg=[.15,.2,.12,.17,.19].map(x=>Math.round(x*S[0].cutoff*10)/10);$('demo').innerHTML=`<p><span>For example</span><span>Beat ${S[0].cutoff}</span></p><div>${eg.map(x=>`<i style="flex:0 1 ${x/S[0].cutoff*100}%">${x.toFixed(1)}</i>`).join('')}<u></u></div><p>Total ${eg.reduce((a,b)=>a+b).toFixed(1)}: through to Q2</p>`}
 const SEEN='trackmap-outline-intro';let seen=false;try{seen=!!localStorage.getItem(SEEN)}catch{}
-function intro(go){show('intro');$('start').textContent=go?'Start':'Got it';$('start').onclick=()=>{seen=true;try{localStorage.setItem(SEEN,1)}catch{}(go||home)()};$('intro').scrollTop=0}
+function intro(go){show('intro');stage(0);$('start').textContent=go?'Start':'Got it';$('start').onclick=()=>{seen=true;try{localStorage.setItem(SEEN,1)}catch{}(go||home)()};$('intro').scrollTop=0}
 const first=go=>seen?go():intro(go);
 $('howto').onclick=()=>intro();
 {const t=T.find(t=>t.name=='Suzuka'),k=Math.min(330/t.w,220/t.h);$('hero').innerHTML=`<g transform="translate(195 150) scale(${k})" fill="none" stroke-linejoin="round"><path d="${t.d}" stroke="#b975ff" stroke-width="${26/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${26/k}" stroke-dasharray="${9/k} ${9/k}"/><path d="${t.d}" stroke="#0c0b11" stroke-width="${19/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${1.6/k}" stroke-dasharray="${7/k} ${7/k}"/></g>`}

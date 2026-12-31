@@ -28,3 +28,6 @@ A one-screen explanation shows the first time someone plays, then only from the 
 
 ## Speeds
 `drawOut` and `zoomOut` are how long a flying lap or zoom out takes to finish. A stage can set its own: Q1's flying lap takes 15 s, Q2's take 9 s (rounds 4 and 5 are `back`, in reverse) and Q3's zoom outs take 8 s.
+
+## Pole time
+Q3 has `pole: true`, so its `cutoff` is shown as the pole time. To use the day's fastest real time later, change `cut()`, and the places that show `cutoff` as whole seconds.
