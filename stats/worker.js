@@ -19,7 +19,7 @@ export function check(b,today){
     if(!b.r.every(x=>Array.isArray(x)&&(x.length==5||x.length==6&&int(x[5],0,2))&&typeof x[0]=='string'&&x[0].length<=40&&/^[a-z]{1,10}$/.test(x[1])&&int(x[2],0,12e4)&&int(x[3],0,3)&&int(x[4],0,1)))return null;
     row.splice(7,4,b.ms,b.ok,b.rules,J(b.r));
   }
-  if(b.e=='bonus'){if(typeof b.t!='string'||!b.t||b.t.length>40||!['offered','started','finished','up','down'].includes(b.step))return null;row[11]=b.t;row[12]=b.step}
+  if(b.e=='bonus'){if(typeof b.t!='string'||!b.t||b.t.length>40||!['offered','started','finished','up','down'].includes(b.step))return null;if(!int(b.ok,0,1))return null;row[8]=b.ok;row[11]=b.t;row[12]=b.step}
   return row;
 }
 async function take(req,env,today){

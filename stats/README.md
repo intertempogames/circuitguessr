@@ -26,7 +26,7 @@ The report is at `/stats/<key>`, or `/stats/<key>.txt` for the short morning mes
 The hooks are in `outline/index.html` on `claude/project-thread-mgjjnz`, with a copy of `count.js` beside it: keep the two copies the same. `tests/hooks.cjs` is the original list of edits, kept for reference. The stage's settings go with each result, so results from before and after a change to a cutoff or speed stay apart.
 
 ## Bonus rounds and votes
-`COUNT.bonus(day, type, step)`: `type` is the name shown in the report, spelled the same every time; `step` is offered, started, finished, up or down. Each counts once a day per phone, and only the first vote. A sixth item on each round in `COUNT.end` is the number of extra sectors shown.
+`COUNT.bonus(day, type, step)`: `type` is the name shown in the report, spelled the same every time; `step` is offered, started, finished, up or down. Each counts once a day per phone, and only the first vote. The counter adds whether the player took pole in Q3 that day, so votes can be split. A sixth item on each round in `COUNT.end` is the number of extra sectors shown.
 
 ## Tests
 `node stats/tests/sums.mjs` checks the report against simulated players. `node stats/tests/play.cjs <game folder> <address>` plays the real game in a browser.
