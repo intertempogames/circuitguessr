@@ -75,6 +75,9 @@ header{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;paddin
 #done h2{font-size:25px}#done p{color:var(--mute);margin-top:4px}#done p b{color:var(--ink)}
 #card{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-content:start}#card.bare{grid-template-columns:1fr}#flag{grid-row:1/3;align-self:center;border-radius:3px;box-shadow:0 0 0 1px var(--line);animation:flag .45s cubic-bezier(.2,1.4,.5,1) both}#done h2{font-size:23px;white-space:nowrap}#done h2.long{font-size:20px}#done p{margin-top:2px;font-size:15px;line-height:1.35}#done #fact{grid-column:1/-1;margin-top:6px;color:var(--ink)}
 @keyframes flag{0%{opacity:0;transform:scale(.4) rotate(-12deg)}100%{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#flag{animation:none}}
+#tryb p{font-weight:700;font-size:15px;margin:4px 0 8px}#tryb div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#tryb button{padding:0 8px;font-size:15px}
+#best{background:var(--card);border-radius:6px;padding:16px;display:grid;grid-template-columns:86px minmax(0,1fr);gap:4px 14px;align-items:center}#best>svg{width:86px;height:80px;grid-row:1/4}#best small{color:var(--mute);font-size:14px;font-weight:700}#best h2{font-size:22px}#best .t{color:var(--st);font-weight:700}#best ul{grid-column:1/-1;list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px;color:var(--mute);line-height:1.35}#best button{grid-column:1/-1;margin-top:10px;padding:10px 14px}
+#story .pad{gap:14px;max-width:640px;line-height:1.5;padding-bottom:32px}#story h1{font-size:32px}#story h2{font-size:21px;margin-top:8px;color:var(--st)}#story dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}#story dl div{background:var(--card);border-radius:6px;padding:9px 12px}#story dt{color:var(--mute);font-size:13px;font-weight:700}#story dd{margin:0;font-weight:700;overflow-wrap:anywhere}#story .talk{border-left:8px solid var(--st);background:var(--card);border-radius:6px;padding:12px 14px}#story .pic{width:100%;height:170px}
 #today,.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pair button{padding:0 4px;font-size:15px}#today div{background:var(--card);border-radius:6px;padding:9px 6px 9px 14px;display:flex;flex-direction:column}#today b{font-stretch:125%;font-weight:800;font-size:18px}#today span{color:var(--mute);font-size:14px}#today div{box-shadow:inset 5px 0 0 var(--st)}#today b,#today .has span{color:var(--st)}#today .has span{font-size:17px;font-weight:800;line-height:1.05}
 /* Pop-ups: they come and go by themselves, and never block a tap */
 #pops{position:fixed;z-index:9;left:0;right:0;top:calc(env(safe-area-inset-top) + 172px);display:grid;justify-items:center;gap:8px;pointer-events:none;padding:0 16px}
@@ -87,7 +90,8 @@ header{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;paddin
 @keyframes bit{0%{transform:none;opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 @media(prefers-reduced-motion:reduce){#pops div{animation-name:fade}@keyframes fade{0%,100%{opacity:0}8%,90%{opacity:1}}}
 /* Result */
-#gate{background:var(--card);border-radius:6px;padding:16px;display:grid;gap:8px}#gate p{color:var(--mute)}#gate h2{font-size:22px}
+#gate,#bonus{background:var(--card);border-radius:6px;padding:16px;display:grid;gap:8px}#gate p,#bonus p{color:var(--mute)}#gate h2,#bonus h2{font-size:22px}#gate[hidden],#bonus[hidden]{display:none}
+#bonus.locked{grid-template-columns:auto 1fr;align-items:center;gap:12px;color:var(--mute)}#bonus b{color:var(--ink)}.votes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.votes button{min-height:60px;display:grid;place-content:center}
 .score .big.two{font-size:clamp(22px,7.6vw,42px)}.score.both{padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0}.both>div{background:var(--st);color:var(--on);padding:16px 4px 12px 14px}.both>div:first-child{padding-left:20px}
 .score{background:var(--st);color:var(--on);padding:18px 20px;font-weight:700;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .score .big{font-size:76px}.score.lap .big{font-size:clamp(44px,15.5vw,68px);font-variant-numeric:tabular-nums}.score.lap>div:last-child:not([class]){font-size:19px}
@@ -109,6 +113,7 @@ pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;f
 <div class="pad"><h1>Name the circuit. Beat the clock.</h1>
 <button class="main" id="go"></button><div id="today"></div><button class="out" id="fresh1">Play the daily again (testing)</button>
 <button id="howto">How it works</button><div class="pair"><button class="out q1" id="prac1">Practise Q1</button><button class="out q2" id="prac2">Practise Q2</button><button class="out q3" id="prac3">Practise Q3</button></div>
+<div id="tryb" hidden><p>Try each bonus round (testing)</p><div></div></div>
 <p class="fine">TrackMap is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA 1, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V. Circuit shapes © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></div></main>
 
 <main id="intro" class="screen" hidden><div class="pad"><h1>How it works</h1><ol id="how"></ol><div id="demo" aria-hidden="true"></div><p id="count" hidden style="margin:0;font-size:14px;line-height:1.4;color:#c9c4d6"><span></span> <button id="countoff" style="text-decoration:underline;padding:0;min-height:0;font-size:14px"></button></p><button class="main" id="start"></button></div></main>
@@ -122,7 +127,8 @@ pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;f
 </main>
 
 <main id="end" class="screen" hidden><div class="score" id="score"></div><div class="kerb"></div>
-<div class="pad"><section id="gate"></section><pre id="text"></pre><button class="main" id="share">Share my score</button><button class="main" id="again"></button><button class="out" id="fresh2">Play the daily again (testing)</button><ul class="rows" id="rows"></ul></div></main>
+<div class="pad"><section id="gate"></section><section id="bonus" hidden></section><pre id="text"></pre><button class="main" id="share">Share my score</button><section id="best" hidden></section><button class="main" id="again"></button><button class="out" id="fresh2">Play the daily again (testing)</button><ul class="rows" id="rows"></ul></div></main>
+<main id="story" class="screen" hidden><div class="pad"></div></main>
 <div id="pops" role="status"></div>
 </div>
 <script src="tracks.js"></script><script src="facts.js"></script><script src="bank.js"></script><script src="count.js"></script>
@@ -172,6 +178,18 @@ const RULES={
   ],
   // The lists: now is TRACKS and extra is EXTRA, both in tracks.js. famous is picked from extra by name.
   // extra and famous aren't in use at the moment: they're ready for separate, harder challenges
+  classic:['Brands Hatch','Donington Park','Imola','Mugello','Nürburgring','Hockenheim','Paul Ricard','Sebring','Watkins Glen','Magny-Cours','Zolder','Estoril','Buddh','Indianapolis','Dijon','Jerez','Kyalami','Mosport','Fuji'],
+  world:['Le Mans','Laguna Seca','Daytona','Bathurst','Misano','Sachsenring','Phillip Island','Road America','Road Atlanta','Motegi','Valencia'],
+  uk:['Brands Hatch','Donington Park','Oulton Park','Snetterton','Cadwell Park','Thruxton','Goodwood','Knockhill'],
+  // The bonus round: one theme a day, the same for everyone, in this order. Add a line to add a theme. Its name goes into the
+  // daily report, so don't reword one once people are playing. about: one line for the offer. list and rounds: as for the stages
+  bonus:{unlock:'q3',   // who can play it once Q3 is finished. 'q3': everyone. 'pole': only those who beat the pole time. '': no bonus round
+    themes:[
+      {name:'Classic era circuits',about:'Three circuits from racing’s past.',list:'classic',rounds:['usual','usual','draw']},
+      {name:'Rotating circuits',about:'Three current circuits that won’t keep still.',list:'now',rounds:['spin','spin','spin']},
+      {name:'UK club circuits',about:'Three British circuits, from Kent to Fife.',list:'uk',rounds:['usual','usual','draw']},
+      {name:'World circuits',about:'Three famous circuits from the rest of motorsport.',list:'world',rounds:['usual','usual','draw']},
+    ]},
   famous:['Imola','Mugello','Nürburgring','Hockenheim','Brands Hatch','Donington Park','Le Mans','Laguna Seca','Bathurst','Paul Ricard','Indianapolis','Magny-Cours'],
 };
 const SECTOR=['Sector 1','Sector 2','Sector 3'],label=(q,more=0)=>q.kind!='sector'?KIND[q.kind][0]:more>1?'The whole lap':more?`Sectors ${q.sec+1} and ${(q.sec+1)%3+1}`:SECTOR[q.sec]+' only';
@@ -191,7 +209,7 @@ const T=[...TRACKS,...EXTRA].map(([name,place,turn,d])=>{let x=0,y=0;const p=[];
 // Seeded random numbers, so everyone gets the same daily five
 const rng=s=>{let h=1779033703;for(const c of s)h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const shuffle=(a,r)=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(r()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
-const all=T.map((_,i)=>i),S=R.stages,LIST={now:all.slice(0,TRACKS.length),extra:all.slice(TRACKS.length),famous:R.famous.map(n=>T.findIndex(t=>t.name===n))},N=S[0].rounds.length;
+const all=T.map((_,i)=>i),S=R.stages,LIST={now:all.slice(0,TRACKS.length),extra:all.slice(TRACKS.length),...Object.fromEntries(['famous','classic','world','uk'].map(l=>[l,R[l].map(n=>T.findIndex(t=>t.name===n))]))},N=S[0].rounds.length;
 // The current circuits for every stage of a day. With 15 a day from 27, some must come back the next day: it takes the
 // ones seen longest ago, and moves each to the stage it has been in least, and not the one it was in last
 const NOW=S.map(x=>x.from.filter(l=>l=='now').length),plan={};
@@ -226,6 +244,13 @@ const SPINS=['spin','mirror'];
 function rounds(seed,five,s){const r=rng(seed);let sec=Math.floor(r()*3);return S[s].rounds.map((kind,i)=>{const a=five[i],c=corners(T[a]);
   return{kind,a,opts:shuffle([a,...shuffle(S[s].alike?alike(a,S[s].from[i]):others(a,S[s].from[i]),r).slice(0,3)],r),turn:kind=='turned'||SPINS.includes(kind)?60+Math.round(r()*240):0,dir:r()<.5?-1:1,sec:(sec+i)%3,from:kind=='sector'?(sec+i)%3/3:0,turns:[0,0,0,0].map(()=>60+Math.round(r()*240)),corner:c[Math.floor(r()*c.length)]}})}
 
+// ---- The bonus round ----
+// It's played as a stage called 'b', which S only holds under that name, so the three real stages are counted as before
+const B=LAP&&R.bonus.unlock?R.bonus.themes:[],theme=day=>day%B.length,setBonus=k=>{const t=B[k];S.b=t&&{...t,k,from:t.rounds.map(()=>t.list)};return !!t};
+function bonusDeal(k,day,seed){const t=B[k],n=t.rounds.length;if(day==null)return shuffle(LIST[t.list],rng(seed+'b')).slice(0,n);
+  if(t.list!='now')return deal(t.list,n,Math.floor(day/B.length),'bonus'+t.list);
+  const used=S.flatMap((_,i)=>dealt(day,i));return shuffle(LIST.now.filter(i=>!used.includes(i)),rng('bonus'+day)).slice(0,n)}
+
 // ---- Saved play ----
 const TEST=RULES.testing?'-test':'',KEY=`trackmap-outline-${LAP?6:5}`+TEST; // testing keeps its own scores, so nothing carries over when it is switched off
 let mem={};
@@ -238,7 +263,10 @@ const today=()=>{const n=new Date(),f=R.first.split('-');return Math.max(0,Math.
 let G=null,raf=0,timers=[];
 // Saved: {day, q:[stage, stage]}, a stage being {res:[{pts,ms,miss,out}], cur:{t0,no:[]}|null}. G adds day (null for practice), s (0 for Q1, 1 for Q2) and rs, its rounds
 const blank=()=>({res:[],cur:null}),store=(day=today())=>{const s=load();return{day,q:S.map((_,i)=>s.day===day&&s.q[i]||blank())}};
-const keep=()=>{if(G&&G.day!=null){const {q}=store(G.day);q[G.s]={res:G.res,cur:G.cur};save({day:G.day,q})}};
+const BKEY='trackmap-outline-bonus'+TEST;let bmem={}; // {day, res, cur, vote}
+const bstore=day=>{let b;try{b=JSON.parse(localStorage.getItem(BKEY))}catch{}b=b||bmem;return b.day===day?b:{day,...blank()}},bsave=b=>{bmem=b;try{localStorage.setItem(BKEY,JSON.stringify(b))}catch{}};
+const bcount=step=>{if(G.day!=null)COUNT.bonus(G.day,B[theme(G.day)].name,step)};
+const keep=()=>{if(G&&G.day!=null&&G.s=='b')bsave({...bstore(G.day),res:G.res,cur:G.cur});else if(G&&G.day!=null){const {q}=store(G.day);q[G.s]={res:G.res,cur:G.cur};save({day:G.day,q})}};
 // What a round adds to the lap time, in thousandths of a second. out: ran out of time
 // miss: wrong answers on this circuit. had: wrong answers earlier in the stage, when those count
 const fine=(miss,had=0)=>{let t=0;for(let k=had;k<had+miss;k++)t+=R.penalty[k?1:0];return t},had=()=>R.perStage?G.res.reduce((a,r)=>a+r.miss,0):0;
@@ -250,8 +278,8 @@ const total=q=>q.res.reduce((a,b)=>a+(LAP?cost(b):b.pts),0),cut=i=>S[i].cutoff*1
   better=(a,b)=>LAP?a<b:a>b;
 const three=ms=>(ms/1000).toFixed(3),lapT=ms=>ms<6e4?three(ms):`${Math.floor(ms/6e4)}:${three(ms%6e4).padStart(6,'0')}`,delta=ms=>(ms<0?'−':'+')+three(Math.abs(ms)),show1=n=>LAP?lapT(n):num(n);
 const gapTo=(q,i)=>{const d=total(q)-cut(i);return S[i].pole&&d>=0?`${three(d)} off pole`:`${three(Math.abs(d))} ${d<0?'under':'over'} the ${S[i].pole?'pole time':'cutoff'}`};
-const full=q=>q.res.length==N,num=n=>n.toLocaleString('en-GB');
-const col=r=>!got(r)?'z':(LAP?!r.miss&&cost(r)<=R.goodLap*1000:r.pts>=R.good)?'s':'h',stage=i=>$('app').className='q'+(i+1),stc=()=>getComputedStyle($('app')).getPropertyValue('--st');
+const full=q=>q.res.length==(q.rs?.length||N),num=n=>n.toLocaleString('en-GB');
+const col=r=>!got(r)?'z':(LAP?!r.miss&&cost(r)<=R.goodLap*1000:r.pts>=R.good)?'s':'h',stage=i=>$('app').className=i=='b'?'q3':'q'+(i+1),stc=()=>getComputedStyle($('app')).getPropertyValue('--st');
 const secs=ms=>(ms/1000).toFixed(1);
 function worth(kind,ms,miss){const end=R.slow[kind]||R.time,f=Math.min(1,Math.max(0,(ms/1000-R.grace)/(end-R.grace)));return Math.max(0,Math.round(R.points-(R.points-R.least)*f)-R.wrong*miss)}
 // ---- Pop-ups. Nothing is collected: the phone only remembers a best score for each stage and the run of days ----
@@ -265,7 +293,7 @@ function quickPop(){const i=G.res.length-1,r=G.res[i],lap=isLap(G.rs[i]),lim=(la
   if(!got(r)||r.miss||r.more||r.ms>lim||G.res.some((o,j)=>j<i&&isLap(G.rs[j])==lap&&got(o)&&!o.miss&&o.ms<=r.ms))return;
   pop([lap?['Flying!',`You only needed ${drawn(r.ms,G.s,i)}% of the lap`]:['Lightning!',`Named in ${secs(r.ms)} seconds`]])}
 // At the end of a stage: the best two of these
-function stagePops(){const out=[],mine=total(G),n=G.s+1;if(S[G.s].pole&&LAP&&beat(G,G.s))out.push(['Pole position!',gapTo(G,G.s)]);if(clean(G))out.push(['Five out of five',`All right first time in Q${n}`]);
+function stagePops(){const out=[],mine=total(G),n=G.s+1;if(clean(G))out.push(['Five out of five',`All right first time in Q${n}`]);
   if(G.day!=null){const m=recall(),was=m.best?.[G.s];m.best=m.best||[];m.newBest=m.newBest||[];
     if(!G.s&&m.last!==G.day){m.run=m.last===G.day-1?m.run+1:1;m.last=G.day;if(R.runs.includes(m.run))out.push([`${m.run} days in a row`,'Same again tomorrow?'])}
     if(was!=null&&better(mine,was)){out.push(['New personal best',LAP?`${lapT(mine)} in Q${n}, ${three(was-mine)} faster`:`${num(mine)} in Q${n}, up from ${num(was)}`]);m.newBest[G.s]=G.day}
@@ -279,17 +307,17 @@ function moment(q,day){const m=recall(),c=q.findLastIndex(clean),each=lap=>q.fla
 // Notes where the player is, so a page that reloads itself goes back there and not to the home screen.
 // at: names (reading the four names), run (clock running), done (a round's answer) or end (a stage's result)
 const SPOT='trackmap-outline-spot'+TEST;let slipped=false,noted=0;
-function spot(at){noted=Date.now();try{at?localStorage.setItem(SPOT,JSON.stringify({at,t:noted,slipped,day:G.day,s:G.s,...(G.day==null?{sd:G.sd,res:G.res,cur:G.cur}:{})})):localStorage.removeItem(SPOT)}catch{}}
-function resume(){let p;try{p=JSON.parse(localStorage.getItem(SPOT))}catch{}if(!p||!S[p.s])return false;
+function spot(at){noted=Date.now();try{at?localStorage.setItem(SPOT,JSON.stringify({at,t:noted,slipped,day:G.day,s:G.s,k:S.b?.k,...(G.day==null?{sd:G.sd,res:G.res,cur:G.cur}:{})})):localStorage.removeItem(SPOT)}catch{}}
+function resume(){let p;try{p=JSON.parse(localStorage.getItem(SPOT))}catch{}if(!p||p.s=='b'&&!setBonus(p.k)||!S[p.s])return false;
   const gap=Date.now()-p.t;if(!(gap>=0&&gap<(p.at=='done'||p.at=='end'?1800:30)*1000)||p.day!=null&&p.day!==today())return false;
   deal5(p.day,p.s,p.sd,p);slipped=p.slipped;const n=G.res.length;
-  if(p.at=='end'&&full(G))return end(),true;
+  if(p.at=='end'&&full(G))return G.s=='b'?bonusEnd():end(),true;
   if(p.at=='done'&&n)return flags(),again(),true;
   if(full(G)||(p.at=='run')!=!!G.cur)return false;
   // The clock only stops for the reload itself. A longer gap counts, so reloading is no way to think for longer
   if(G.cur&&!slipped&&gap<=R.slip*1000){G.cur.t0+=gap;slipped=true;keep()}
   flags();round();return true}
-function show(id){$('pops').innerHTML='';for(const s of['home','intro','play','end'])$(s).hidden=s!=id;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[]}
+function show(id){$('pops').innerHTML='';for(const s of['home','intro','play','end','story'])$(s).hidden=s!=id;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[]}
 const later=(f,t)=>timers.push(setTimeout(f,t));
 function lights(){$('lights').hidden=!G||!$('home').hidden;if(G)$('lights').innerHTML=G.rs.map((_,i)=>`<i class="${G.res[i]?col(G.res[i]):i==G.res.length?'now':''}"></i>`).join('')}
 
@@ -301,8 +329,10 @@ function home(){const {q}=store();G=null;spot();show('home');lights();const next
 // Fetches the stage's flags ahead of time, so each one is ready when its round ends
 const flags=()=>G.rs.forEach(q=>{const F=FACTS[T[q.a].name];if(F)new Image().src=`flags/${F[0]}.svg`});
 // Sets up a stage: a day's, or a practice from its seed
-function deal5(day,s,sd,from){const q=day==null?from||blank():store(day).q[s];G={day,s,sd,rs:day==null?rounds(sd,draw5(s,sd+'five'),s):rounds(`day${day}-${s}`,dealt(day,s),s),res:q.res,cur:q.cur};if(!G.res.length&&!G.cur)slipped=false}
+function deal5(day,s,sd,from){const b=s=='b',q=day==null?from||blank():b?bstore(day):store(day).q[s];G={day,s,sd,rs:b?rounds(day==null?sd:`day${day}-b`,bonusDeal(S.b.k,day,sd),s):day==null?rounds(sd,draw5(s,sd+'five'),s):rounds(`day${day}-${s}`,dealt(day,s),s),res:q.res,cur:q.cur};if(!G.res.length&&!G.cur)slipped=false}
 function daily(s){deal5(today(),s);full(G)?end():(flags(),round())}
+// The day's bonus round, or while testing any theme at any time
+function bonus(day,k){if(!setBonus(k))return;deal5(day,'b',day==null?Math.random()+'':undefined);full(G)?bonusEnd():(flags(),round())}
 function practice(s){deal5(null,s,Math.random()+'');flags();round()}
 
 // Camera: centre x, y, width of circuit shown, and angle
@@ -333,17 +363,19 @@ function scene(i){stage(G.s);const q=G.rs[i],t=T[q.a],rev=q.kind=='back';show('p
   $('done').hidden=true;$('picks').hidden=false;$('lose').classList.remove('on');
   $('picks').innerHTML=q.opts.map((j,k)=>q.kind=='pick'?`<button data-j="${j}" aria-label="Outline ${k+1}">${turned(T[j],q.turns[k])}<small>${T[j].name}</small></button>`:`<button data-j="${j}">${T[j].name}<small>${T[j].place}</small></button>`).join('')}
 function round(){const i=G.res.length,q=G.rs[i],t=T[q.a],rev=q.kind=='back';scene(i);
-  const begin=()=>{$('ready').hidden=true;$('picks').classList.remove('off');if(q.kind=='pick'){$('stage').hidden=true;$('ask').hidden=false;$('ask').innerHTML=`<h2>${t.name}</h2><p>${t.place}</p>`;$('picks').classList.add('tiles')}if(!G.cur){G.cur={t0:Date.now(),no:[]};keep();if(!i)COUNT.start(G.day,G.s)}spot('run');for(const j of G.cur.no)strike(j);if(q.kind=='sector')sectors(q);tick()};
+  const begin=()=>{$('ready').hidden=true;$('picks').classList.remove('off');if(q.kind=='pick'){$('stage').hidden=true;$('ask').hidden=false;$('ask').innerHTML=`<h2>${t.name}</h2><p>${t.place}</p>`;$('picks').classList.add('tiles')}if(!G.cur){G.cur={t0:Date.now(),no:[]};keep();if(!i)G.s=='b'?bcount('started'):COUNT.start(G.day,G.s)}spot('run');for(const j of G.cur.no)strike(j);if(q.kind=='sector')sectors(q);tick()};
   meter(q,0,0);
   if(G.cur)return begin();
   spot('names');
-  $('ready').hidden=false;$('picks').classList.add('off');$('ready').children[0].textContent=`Q${G.s+1}, round ${i+1}`;$('ready').children[1].innerHTML=[label(q),KIND[q.kind][1]].filter(Boolean).join('<br>');if(rev){$('ready').children[0].textContent='REVERSE';$('ready').children[1].innerHTML=`Q${G.s+1}, round ${i+1}<br>${KIND.back[1]}`};if(LAP&&!i){$('ready').children[0].textContent=S[G.s].pole?`Pole time: ${S[G.s].cutoff} seconds`:`Beat ${S[G.s].cutoff} seconds`;$('ready').children[1].innerHTML=`${S[G.s].pole?'Beat it in total to take pole position':`in total to reach Q${G.s+2}`}.<br>Five circuits, starting now.`}const names=()=>{$('picks').classList.remove('off');later(begin,R.read*1000)};
+  $('ready').hidden=false;$('picks').classList.add('off');$('ready').children[0].textContent=G.s=='b'?`Bonus round, ${i+1} of ${G.rs.length}`:`Q${G.s+1}, round ${i+1}`;$('ready').children[1].innerHTML=[label(q),KIND[q.kind][1]].filter(Boolean).join('<br>');if(rev){$('ready').children[0].textContent='REVERSE';$('ready').children[1].innerHTML=`Q${G.s+1}, round ${i+1}<br>${KIND.back[1]}`};if(G.s=='b'&&!i){$('ready').children[0].textContent='Bonus round';$('ready').children[1].innerHTML=`${S.b.name}<br>${S.b.about}`}else if(LAP&&!i){$('ready').children[0].textContent=S[G.s].pole?`Pole time: ${S[G.s].cutoff} seconds`:`Beat ${S[G.s].cutoff} seconds`;$('ready').children[1].innerHTML=`${S[G.s].pole?'Beat it in total to take pole position':`in total to reach Q${G.s+2}`}.<br>Five circuits, starting now.`}const names=()=>{$('picks').classList.remove('off');later(begin,R.read*1000)};
   i&&G.rs[i-1].kind==q.kind?names():later(names,(LAP&&!i?R.goal:R.intro)*1000)}
 const setup=s=>{const x=S[s],laps=x.rounds.some(k=>k=='draw'||k=='back'),c=[...JSON.stringify([x,R.penalty,R.perStage,R.timeUp,R.limit,R.read,R.drawOut,R.zoomOut,R.zoomStart,R.sector])].reduce((h,c)=>(h*31+c.charCodeAt())%46656,7).toString(36);
   return [x.cutoff+' s cutoff',laps&&'laps '+[x.drawOut||R.drawOut].flat().join(', ')+' s',x.rounds.includes('zoom')&&'zoom '+(x.zoomOut||R.zoomOut)+' s','code '+c].filter(Boolean).join(', ')};
 const strike=j=>{const b=$('picks').querySelector(`[data-j="${j}"]`);b.classList.add('no');b.disabled=true};
 // The lap clock carries on from round to round, and the bar is the time left before the cutoff
-function lapClock(now,ended){const n=G.res.length,c=cut(G.s),over=now>=c,pace=now-c*n/N;$('pts').textContent=ended||!now?lapT(now):lapT(now).slice(0,-2);
+function lapClock(now,ended){const n=G.res.length;$('pts').textContent=ended||!now?lapT(now):lapT(now).slice(0,-2);
+  if(G.s=='b'){$('secs').className='';$('secs').innerHTML=`<small>Bonus round</small>${Math.min(n+!ended,G.rs.length)} of ${G.rs.length}`;$('bar').firstChild.style.transform=`scaleX(${1-n/G.rs.length})`;return}
+  const c=cut(G.s),over=now>=c,pace=now-c*n/N;
   const pole=S[G.s].pole,goal=pole?'for pole':`to reach Q${G.s+2}`,gap=(Math.abs(pace)/1000).toFixed(1)+(Math.abs(pace)<1e5?' s':''),target=S[G.s].cutoff.toFixed(1);
   $('secs').innerHTML=!ended?`<small>${pole?'Pole time':`To reach Q${G.s+2}, beat`}</small>${target}`:n<N?`<small>Pace ${goal}</small>${gap} ${pace<0?'ahead':'behind'}`:`<small>${pole?'Pole time':'Cutoff'} ${target}</small>${gap} ${pace<0?'under':pole?'off':'over'}`;$('secs').className=ended&&pace<0?'up':'';$('bar').firstChild.style.transform=`scaleX(${over?0:1-now/c})`}
 function meter(q,ms,miss){if(LAP)return lapClock(total(G)+ms+(fine(miss,had())+bought(G.cur||{}))*1000);
@@ -369,7 +401,7 @@ function factList(name){const F=FACTS[name],bank=BANK[name]||[],left=[['lap',`La
 let turns={};try{turns=JSON.parse(localStorage.getItem('trackmap-outline-facts'))||{}}catch{}
 const factAt=(a,n)=>{const l=factList(T[a].name);return l[(n+a)%l.length]},lastFact=a=>factAt(a,(turns[T[a].name]||1)-1);
 function nextFact(a){const name=T[a].name;turns[name]=(turns[name]||0)+1;try{localStorage.setItem('trackmap-outline-facts',JSON.stringify(turns))}catch{}return lastFact(a)}
-function answer(q,ms,pts,ok){cancelAnimationFrame(raf);G.res.push({pts,ms,miss:G.cur.no.length,...(G.cur.more?{more:G.cur.more}:{}),...(R.perStage?{had:had()}:{}),...(LAP&&!ok?{out:1}:{})});G.cur=null;keep();if(full(G))COUNT.end(G.day,G.s,total(G),beat(G,G.s),setup(G.s),G.res.map((r,i)=>[T[G.rs[i].a].name,G.rs[i].kind,Math.round(r.ms),r.miss,got(r)?0:1,r.more||0]));reveal(q,ms,pts,ok,nextFact);quickPop();spot('done')}
+function answer(q,ms,pts,ok){cancelAnimationFrame(raf);G.res.push({pts,ms,miss:G.cur.no.length,...(G.cur.more?{more:G.cur.more}:{}),...(R.perStage?{had:had()}:{}),...(LAP&&!ok?{out:1}:{})});G.cur=null;keep();if(full(G)&&G.s=='b')bcount('finished');else if(full(G))COUNT.end(G.day,G.s,total(G),beat(G,G.s),setup(G.s),G.res.map((r,i)=>[T[G.rs[i].a].name,G.rs[i].kind,Math.round(r.ms),r.miss,got(r)?0:1,r.more||0]));reveal(q,ms,pts,ok,nextFact);quickPop();spot('done')}
 // Shows the last answer's card once more, after a reload
 function again(){const i=G.res.length-1,r=G.res[i];scene(i);$('ready').hidden=true;reveal(G.rs[i],r.ms,r.pts,got(r),lastFact)}
 function reveal(q,ms,pts,ok,fact){if(q.kind=='sector')sectors(q);const t=T[q.a],from=pose(q,ms),f=fit(t,0),flip=from[4]||1;$('stage').hidden=false;$('ask').hidden=true;$('road').setAttribute('d',t.d);lights();if(LAP)lapClock(total(G),true);else{meter(q,ms,0);
@@ -381,7 +413,7 @@ function reveal(q,ms,pts,ok,fact){if(q.kind=='sector')sectors(q);const t=T[q.a],
   $('done').querySelector('p').innerHTML=`${pen||add?place.split(', ').pop():place}. `+(LAP?`<b>${ok?three(ms)+' s':'Out of time'}</b>${pen&&add?` + ${pen+add} s added`:pen?` + ${pen} s ${now.miss+(now.out||0)==1?'penalty':'penalties'}`:add?` + ${add} s for ${now.more>1?'sectors':'a sector'}`:''}`:ok?`<b>${secs(ms)} s</b>${wrong?', after a wrong answer':''}`:'<b>Out of points</b>');
   $('done').querySelector('h2').className=t.name.length>17?'long':'';$('flag').hidden=!F;$('card').className=F?'':'bare';$('fact').textContent=F&&BANK[t.name]?fact(q.a):'';
   if(F){const f=$('flag');f.src=`flags/${F[0]}.svg`;f.alt=F[1].split(', ').pop()+' flag';f.style.animation='none';void f.offsetWidth;f.style.animation=''}
-  $('next').textContent=G.res.length<N?'Next circuit':'See my result';$('next').focus({preventScroll:true});
+  $('next').textContent=!full(G)?'Next circuit':'See my result';$('next').focus({preventScroll:true});
   // Turn or zoom to the usual view, then run a lap in the round's colour
   const L=$('lap');L.setAttribute('d','');L.setAttribute('stroke',ok?stc():'#6c667c');L.setAttribute('stroke-width',6);
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches,s0=performance.now(),da=from[3]>180?360-from[3]:-from[3],go=n=>{const p=still?1:Math.min(1,(n-s0)/800),e=1-(1-p)**3,g=still?1:Math.min(1,Math.max(0,(n-s0-300)/1500));
@@ -394,15 +426,45 @@ const turned=(t,a)=>{const m=Math.max(...t.pts.map(v=>Math.hypot(...v)));return`
 const thumb=(t,c)=>`<svg viewBox="${-t.w/2} ${-t.h/2} ${t.w} ${t.h}" aria-hidden="true" style="overflow:visible;padding:4px"><path d="${t.d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
 // The stage's colour for a good round, white for a slow or shaky one, black for a miss
 const squares=(q,i)=>q.res.map(r=>({s:['🟨','🟩','🟪'][i],h:'⬜',z:'⬛'})[col(r)]).join('');
+// A result's rows, one for each circuit
+const rowsOf=(res,rs,i)=>res.map((r,k)=>{const q=rs[k],t=T[q.a];return`<li class="q${i+1}">${thumb(t,'#faf8ff')}<div><b>${t.name}</b><small>${[label(q,r.more),...(LAP?[r.out&&'Out of time',penalty(r)]:[r.pts?secs(r.ms)+' s':'Missed',r.pts&&r.miss&&'1 wrong'])].filter(Boolean).join(', ')}</small></div><em class="${col(r)}">${LAP?lapT(cost(r)):r.pts}</em></li>`}).join('');
+// The bonus round on the day's result: an offer once it's unlocked, and a padlock for those who went out before
+function bonusCard(q){const c=$('bonus');c.hidden=!B.length||!q;if(c.hidden)return;const need=R.bonus.unlock,last=S.length-1,over=full(q[last]),out=q.some((x,i)=>full(x)&&!beat(x,i)),yes=over&&(need!='pole'||beat(q[last],last)),t=B[theme(G.day)],b=bstore(G.day),day=G.day;
+  c.className=yes?'':'locked';c.hidden=!yes&&!out;if(c.hidden)return;
+  if(!yes)return c.innerHTML=`${LOCK}<p>Today’s bonus: <b>${t.name}</b>. ${need=='pole'?'Take pole':'Reach Q3'} to unlock it.</p>`;
+  const done=b.res.length==t.rounds.length;if(!done)bcount('offered');
+  c.innerHTML=`<h2>${done?`Bonus round: ${lapT(total(b))}`:'You’ve unlocked the bonus round'}</h2><p>${done?`Today’s was ${t.name}.`:`${t.name}. ${t.about} It has its own time, so your Q3 result is safe.`}</p><button class="${done?'out':'main'}" id="bgo">${done?'See my bonus round':begun(b)?'Carry on with the bonus round':'Play the bonus round'}</button>`;$('bgo').onclick=()=>bonus(day,theme(day))}
+const LOCK='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="1.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>',
+  THUMB=down=>`<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"${down?' style="transform:rotate(180deg)"':''}><path d="M2 10h4v11H2zM8 21h9.2a2.6 2.6 0 0 0 2.5-1.9l2-7A2.4 2.4 0 0 0 19.400 9H14.500l.8-4.200A2.300 2.300 0 0 0 11.200 3L8 9.500z"/></svg>`;
+// The bonus round's own result, with one tap to say whether it was any good
+function bonusEnd(){spot('end');stage('b');show('end');lights();const p=G.day==null,g=G,t=S.b;
+  $('score').className='score lap';$('score').innerHTML=`<div>${p?'Trying the bonus':`Daily #${G.day+1}, bonus`}<div class="big">${lapT(total(G))}</div></div><div>${t.name}</div>`;$('bonus').hidden=$('best').hidden=true;
+  const ask=vote=>{$('gate').hidden=false;$('gate').innerHTML=vote?`<h2>Thanks, that helps</h2>`:`<h2>Did you enjoy this?</h2><div class="votes"><button class="out" aria-label="Yes, thumb up">${THUMB()}</button><button class="out" aria-label="No, thumb down">${THUMB(1)}</button></div>`;
+    [...$('gate').querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{const v=i?'down':'up';if(!p){bsave({...bstore(g.day),vote:v});bcount(v)}ask(v)})};ask(!p&&bstore(G.day).vote);
+  $('rows').innerHTML=rowsOf(G.res,G.rs,2);$('text').hidden=$('share').hidden=p;$('fresh2').hidden=true;$('share').textContent='Share my time';$('share').className='main';
+  if(!p)$('text').textContent=[`TrackMap #${G.day+1} bonus: ${t.name}`,lapT(total(G)),`${squares(G,2)}${penalty(...G.res).replace(/^./,' $&')}`,'Can you beat me?',R.link&&R.link+'?m'].filter(Boolean).join('\n');
+  $('again').hidden=false;$('again').className=p?'main':'out';$('again').textContent=p?'Try it again':'Back to today’s result';$('again').onclick=p?()=>bonus(null,t.k):()=>daily(S.length-1);$('end').scrollTop=0}
+// The best answer of the day, once the player's run is over. It uses only today's answers, and leaves out any with a penalty or an extra sector if it can
+function bestCard(q){const c=$('best'),all=q?q.flatMap((x,i)=>{const rs=x.res.length?rounds(`day${G.day}-${i}`,dealt(G.day,i),i):[];return x.res.map((r,k)=>({r,i,k,q:rs[k]}))}):[],ok=all.filter(({r})=>got(r)&&!r.miss&&!r.more),from=ok.length?ok:all.filter(({r})=>got(r));
+  c.hidden=!LAP||!from.length;if(c.hidden)return;const b=from.reduce((m,x)=>cost(x.r)<cost(m.r)?x:m),t=T[b.q.a],day=G.day,mean=ok.reduce((a,x)=>a+x.r.ms,0)/ok.length,runs=q.map((x,i)=>({i,x})).filter(({x})=>full(x)),quick=runs.reduce((m,x)=>total(x.x)<total(m.x)?x:m,runs[0]);
+  const facts=[isLap(b.q)&&ok.length&&`You named it with ${Math.min(100,drawn(b.r.ms,b.i,b.k))}% of the lap drawn`,ok.length>2&&mean-b.r.ms>=100&&`${secs(mean-b.r.ms)} s quicker than your average clean answer today`,!ok.length&&`Including ${penalty(b.r).replace(/^(\d+-)/,'a $1')}`,runs.length>1&&`Your quickest stage was Q${quick.i+1}, in ${lapT(total(quick.x))}`].filter(Boolean).slice(0,2);
+  c.className='q'+(b.i+1);c.innerHTML=`${thumb(t,'var(--st)')}<small>Your best today</small><h2>${t.name}</h2><span class="t">${three(cost(b.r))} s in Q${b.i+1}</span><ul>${facts.map(f=>`<li>${f}</li>`).join('')}</ul>${b.q.a<TRACKS.length?`<button class="out">Read the story of ${the(t.name)}</button>`:''}`;
+  const go=c.querySelector('button');if(go)go.onclick=()=>story(b.q.a,day,b.i)}
+const the=n=>(/^(Red Bull Ring|Hungaroring|Madring|Las Vegas Strip|Circuit of the Americas)$/.test(n)?'the ':'')+n;
+// A circuit's story, from the result only. The stories are fetched the first time one is opened
+let fetched;const stories=()=>fetched||(fetched=new Promise((ok,no)=>{const x=document.createElement('script');x.src='stories.js';x.onload=()=>ok(STORIES);x.onerror=()=>{fetched=null;x.remove();no()};document.head.append(x)}));
+async function story(a,day,i){const t=T[a],g=G,b=$('best').querySelector('button');let w;try{w=(await stories())[t.name]}catch{b.textContent='The story didn’t load. Tap to try again';return}if(G!==g||$('end').hidden)return;
+  const at=$('end').scrollTop,back=()=>{show('end');$('end').scrollTop=at};show('story');stage(i);
+  const p=x=>x.map(l=>`<p>${l}</p>`).join('');$('story').firstChild.innerHTML=`<button class="out">Back to my result</button>${thumb(t,'var(--st)').replace('<svg','<svg class="pic"')}<h1>${t.name}</h1><dl>${w.figures.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${w.sectors.map(([h,...x])=>`<h2>${h}</h2>${p(x)}`).join('')}<div class="talk"><b>One to tell a friend</b><br>${w.talk}</div><button class="main">Back to my result</button>`;
+  $('story').querySelectorAll('button').forEach(b=>b.onclick=()=>{stage(g.s);back()});$('story').scrollTop=0;COUNT.story?.(day,t.name)}
 function end(){spot('end');stage(G.s);show('end');lights();const p=G.day==null,q=p?null:store(G.day).q,done=p?[]:q.map((_,i)=>i).filter(i=>full(q[i])),many=done.length>1,n=done.length,more=!p&&n<S.length,through=more&&open(q,n);
   $('score').className=(many?`score both n${n}`:'score')+(LAP?' lap':'');$('score').innerHTML=many?done.map(i=>`<div class="q${i+1}">Q${i+1}<div class="big two">${show1(total(q[i]))}</div>${LAP?`<small>${delta(total(q[i])-cut(i))}</small>`:''}</div>`).join(''):`<div>${p?'Practice':`Daily #${G.day+1}`}, Q${G.s+1}<div class="big">${show1(total(G))}</div></div><div>${LAP?gapTo(G,G.s).replace(/the (cutoff|pole time)/,`the ${S[G.s].cutoff}-second $1`):`out of ${MAXT}`}</div>`;
   const over=LAP&&!p&&!through?n-1:-1;$('gate').hidden=!more&&over<0;if(over>=0){const ok=beat(q[over],over);$('gate').innerHTML=S[over].pole?`<h2>${ok?'Pole position!':gapTo(q[over],over)}</h2><p>${ok?`You beat the ${S[over].cutoff}-second pole time by ${three(cut(over)-total(q[over]))}.`:`Your total was ${lapT(total(q[over]))}. The pole time was ${S[over].cutoff} seconds.`} There’s a new set tomorrow.</p>`
     :`<h2>Not through to Q${n+1} this time</h2><p>Your total was ${lapT(total(q[over]))}. You needed to beat ${S[over].cutoff} seconds. There’s a new set tomorrow.</p>`}else if(more)$('gate').innerHTML=through?`<h2>You’re through to Q${n+1}</h2><p>${LAP?`Now beat ${S[n].pole?`the ${S[n].cutoff}-second pole time`:`${S[n].cutoff} seconds to reach Q${n+2}`}. `:''}${S[n].about}</p><button class="main q${n+1}" id="up">${begun(q[n])?'Carry on with':'Play'} Q${n+1}</button>`:`<h2>Q${n+1} opens at ${S[n].opens}</h2><p>You were ${S[n].opens-total(q[n-1])} short in Q${n}. There’s a new set tomorrow.</p>`;
   if(through)$('up').onclick=()=>daily(n);
-  const rows=(res,rs,i)=>res.map((r,k)=>{const q=rs[k],t=T[q.a];return`<li class="q${i+1}">${thumb(t,'#faf8ff')}<div><b>${t.name}</b><small>${[label(q,r.more),...(LAP?[r.out&&'Out of time',penalty(r)]:[r.pts?secs(r.ms)+' s':'Missed',r.pts&&r.miss&&'1 wrong'])].filter(Boolean).join(', ')}</small></div><em class="${col(r)}">${LAP?lapT(cost(r)):r.pts}</em></li>`}).join('');
-  $('rows').innerHTML=p?rows(G.res,G.rs,G.s):[...done].reverse().map(i=>rows(q[i].res,rounds(`day${G.day}-${i}`,dealt(G.day,i),i),i)).join('');
+  $('rows').innerHTML=p?rowsOf(G.res,G.rs,G.s):[...done].reverse().map(i=>rowsOf(q[i].res,rounds(`day${G.day}-${i}`,dealt(G.day,i),i),i)).join('');
   if(!p)$('text').textContent=[`TrackMap #${G.day+1}`,...done.map(i=>LAP?`Q${i+1}: ${lapT(total(q[i]))}, ${gapTo(q[i],i)}\n${squares(q[i],i)}${penalty(...q[i].res).replace(/^./,' $&')}`:`Q${i+1} ${num(total(q[i]))} ${squares(q[i],i)}`),...[moment(q,G.day),'Can you beat me?',R.link&&R.link+'?m'].filter(Boolean)].join('\n');
-  $('text').hidden=$('share').hidden=p;$('fresh2').hidden=!RULES.testing||p;$('share').textContent=LAP?'Share my time':'Share my score';$('share').className=through?'out':'main';$('again').hidden=!p;$('again').textContent=`Practise Q${G.s+1} again`;$('again').onclick=()=>practice(G.s);$('end').scrollTop=0}
+  $('text').hidden=$('share').hidden=p;$('fresh2').hidden=!RULES.testing||p;$('share').textContent=LAP?'Share my time':'Share my score';$('share').className=through?'out':'main';bonusCard(q);bestCard(through?null:q);$('again').className='main';$('again').hidden=!p;$('again').textContent=`Practise Q${G.s+1} again`;$('again').onclick=()=>practice(G.s);$('end').scrollTop=0}
 $('fresh1').onclick=$('fresh2').onclick=fresh;
 // The phone's share sheet where the browser allows it, otherwise copy
 $('share').onclick=async()=>{const text=$('text').textContent,b=$('share');
@@ -410,10 +472,12 @@ $('share').onclick=async()=>{const text=$('text').textContent,b=$('share');
   if(can)try{await navigator.share({text});return COUNT.share(+text.match(/#(\d+)/)[1]-1)}catch(e){if(e.name=='AbortError')return}
   try{await navigator.clipboard.writeText(text);COUNT.share(+text.match(/#(\d+)/)[1]-1);b.textContent='Copied. Paste it to your mates'}catch{getSelection().selectAllChildren($('text'));b.textContent='Selected. Hold it to copy'}};
 // The pop-ups are worked out first, so the shared message can mention a new best
-function finish(){const list=stagePops();end();
+function finish(){if(G.s=='b'){bonusEnd();return pop(clean(G)?[['Three out of three','All right first time']]:[],true,true)}
+  const list=stagePops();end();
   pop(list,true,list.length||(G.day!=null&&beat(G,G.s)))} // getting through has its own card, so it only adds confetti
-$('next').onclick=()=>G.res.length<N?round():finish();
+$('next').onclick=()=>!full(G)?round():finish();
 for(const i of S.keys())$(`prac${i+1}`).onclick=()=>first(()=>practice(i));$('logo').onclick=home;
+$('tryb').hidden=!RULES.testing||!B.length;$('tryb').lastChild.innerHTML=B.map(t=>`<button class="out q3">${t.name}</button>`).join('');[...$('tryb').lastChild.children].forEach((b,k)=>b.onclick=()=>first(()=>bonus(null,k)));
 addEventListener('resize',()=>{if(!$('play').hidden&&!G.cur&&!$('done').hidden){const f=fit(T[G.rs[G.res.length-1].a],0);cam(f.x,f.y,f.w,0)}});
 // How it works: shown by itself the first time someone plays, and from the link on the home screen after that
 const HOW=LAP?[[`Name five circuits`,`Read the four names, then tap the right one as fast as you can when the outline appears.`],
@@ -426,7 +490,7 @@ const SEEN='trackmap-outline-intro';let seen=false;try{seen=!!localStorage.getIt
 function intro(go){spot();show('intro');stage(0);$('start').textContent=go?'Start':'Got it';$('start').onclick=()=>{seen=true;try{localStorage.setItem(SEEN,1)}catch{}(go||home)()};$('intro').scrollTop=0}
 const first=go=>seen?go():intro(go);
 $('howto').onclick=()=>intro();
-const counted=()=>{$('count').firstChild.textContent=COUNT.off?'Your plays aren’t being counted.':'We count plays, times and shares to improve the game. They’re totals, with no names.';$('countoff').textContent=COUNT.off?'Count my plays':'Don’t count mine'};
+const counted=()=>{$('count').firstChild.textContent=COUNT.off?'Your plays aren’t being counted.':'We count plays, times, shares and votes to improve the game. They’re totals, with no names.';$('countoff').textContent=COUNT.off?'Count my plays':'Don’t count mine'};
 $('countoff').onclick=()=>{COUNT.off=!COUNT.off;counted()};counted();
 if(!RULES.testing&&R.link){$('count').hidden=false;$('howto').textContent='How it works, and what we count'}
 // The logo's lap runs once, when the game opens

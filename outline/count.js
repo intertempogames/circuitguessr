@@ -6,7 +6,7 @@ const COUNT=(()=>{
   const read=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch{return null}},
     keep=d=>{try{localStorage.setItem(K,JSON.stringify(d));return true}catch{return false}},
     // d.sent holds what has gone for the day, so a reload never counts twice
-    once=(d,n,what)=>{if(d.day!==n){if(d.day>n)return false;d.day=n;d.sent=[];d.via=0}if(d.sent.includes(what))return false;d.sent.push(what);return true},
+    once=(d,n,what)=>{if(d.day!==n){if(d.day>n)return false;d.day=n;d.sent=[];d.via=0;d.pole=0}if(d.sent.includes(what))return false;d.sent.push(what);return true},
     send=(e,n,d,x={})=>{const b=JSON.stringify({e,n,first:d.first??n,prev:d.prev??null,days:d.days||0,via:d.via||0,...x});
       try{navigator.sendBeacon('/stats',b)||fetch('/stats',{method:'POST',body:b,keepalive:true}).catch(()=>{})}catch{}},
     go=(what,n,f)=>{if(!live||n==null)return;const d=read();if(!d||d.off)return;if(once(d,n,what)){const x=f&&f(d);if(keep(d))send(what.split(' ')[0],n,d,x)}};
@@ -17,9 +17,14 @@ const COUNT=(()=>{
       go('open',n,d=>{d.via=m?1:0})},
     // A stage's first clock has started. The day's first one also counts the player
     start(n,s){go('play',n,d=>{if(d.last!==n){d.prev=d.last??null;d.last=n;d.first??=n;d.days=(d.days||0)+1}});go('start '+s,n,()=>({s}))},
-    // A stage's fifth answer. rules: the settings it was played with. rounds: [circuit, kind, ms, wrong answers, ran out]
-    end(n,s,ms,through,rules,rounds){go('end '+s,n,()=>({s,ms:Math.round(ms),ok:through?1:0,rules,r:rounds}))},
+    // A stage's fifth answer. rules: the settings it was played with. rounds: [circuit, kind, ms, wrong answers, ran out, extra sectors shown]
+    end(n,s,ms,through,rules,rounds){go('end '+s,n,d=>{if(s==2)d.pole=through?1:0;return {s,ms:Math.round(ms),ok:through?1:0,rules,r:rounds}})},
     share(n){go('share',n)},
+    // The bonus round. type: its name, as the report shows it. step: offered, started, finished, up or down. Only a day's first vote counts.
+    // Whether the player took pole that day goes with it
+    bonus(n,type,step){go(step=='up'||step=='down'?'vote':'bonus '+step,n,d=>({e:'bonus',t:type,step,ok:d.pole||0}))},
+    // A circuit's full story was opened. Once a day for each circuit
+    story(n,name){go('story '+name,n,()=>({t:name}))},
     get off(){return !!read()?.off},
     set off(v){keep(v?{off:1}:{})}, // off also clears what the phone remembered
   };

@@ -45,3 +45,11 @@ The page notes where the player is (`trackmap-outline-spot`), so if it reloads b
 ## Extra sectors
 
 In single-sector rounds a stuck player can tap "Show another sector" for `RULES.sector` seconds, up to twice. It isn't a wrong answer, so it doesn't raise the penalties. The count is saved as `more` on the round, shown in the result and the shared message, and sent to the play counter as a sixth value for each round.
+
+## Bonus round
+
+Everyone who finishes Q3 is offered one (`RULES.bonus.unlock`: `'q3'`, `'pole'` or `''` for none). The themes are in `RULES.bonus.themes`, one a day in order. It's played as a stage called `b` and saved on its own, so it never touches the three stages. The thumb vote goes to the play counter. The home screen has buttons to try each theme while `RULES.testing` is true.
+
+## Your best today, and the stories
+
+When a player's run ends, `bestCard` shows their fastest clean answer, using today's answers only. Its button opens the circuit's story from `stories.js`, which holds the 27 current circuits and is fetched when first needed. Recheck the stories once a season.
