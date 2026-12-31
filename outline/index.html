@@ -122,7 +122,9 @@ const RULES={
   first:'2026-12-31',   // the day of daily #1
   scoring:'lap',        // 'lap': your five answers add up to one lap time, lower is better. 'points': the older scoring, out of 1,000
   // Lap times
-  penalty:10,           // seconds added for each wrong answer
+  penalty:[5,10],       // seconds added for a first wrong answer, and for each one after that
+  perStage:false,       // false: every circuit starts again at the first penalty. true: only the first wrong answer in a stage does
+  timeUp:10,            // seconds added for running out of time
   limit:30,             // a round ends after this many seconds, and running out of time adds a penalty too
   goodLap:10,           // a round of this many seconds or fewer, penalties included, counts as a good one
   // Points
@@ -137,11 +139,11 @@ const RULES={
   slow:{zoom:30,draw:30,back:30,sector:25,spin:25,mirror:25,pick:25}, // the same, for rounds that need longer
   zoomOut:15,           // seconds for the zoom-out to show the whole circuit, unless a stage sets its own
   zoomStart:.17,        // how much of the circuit shows at first
-  drawOut:15,           // seconds for the flying lap to finish, unless a stage sets its own
+  drawOut:8,            // seconds for the flying lap to finish, unless a stage sets its own
   spin:24,              // degrees a second for the rotating rounds
   good:100,             // a round with this many points or more counts as a good one
   quick:2,              // an answer within this many seconds gets a pop-up
-  quickLap:.27,         // the same, for a flying lap: the share of the lap drawn
+  quickLap:.4,          // the same, for a flying lap: the share of the lap drawn
   runs:[3,7,14,30,50,100,200,365], // days in a row that get a pop-up
   link:'',              // the game's public address, added to shared results once it has one
   // The stages. rounds: what each round is (back is a flying lap in reverse; also built but not in use: turned, spin, pick, mirror).
@@ -149,7 +151,7 @@ const RULES={
   // from: the list each round's circuit comes from. alike: wrong answers have similar shapes. opens: with points, the score needed in the stage before
   stages:[
     {rounds:['usual','usual','usual','usual','draw'],from:['now','now','now','now','now'],cutoff:42},
-    {rounds:['draw','draw','draw','back','back'],from:['now','now','now','now','now'],opens:700,cutoff:32,drawOut:9,
+    {rounds:['draw','draw','draw','back','back'],from:['now','now','now','now','now'],opens:700,cutoff:32,drawOut:5,
       about:'Five faster flying laps. The last two are in reverse.'},
     {rounds:['zoom','sector','zoom','sector','zoom'],from:['now','now','now','now','now'],alike:true,opens:700,cutoff:32,pole:true,zoomOut:8,
       about:'Quick zoom outs and single sectors, with lookalike answers.'},
@@ -224,15 +226,17 @@ let G=null,raf=0,timers=[];
 const blank=()=>({res:[],cur:null}),store=(day=today())=>{const s=load();return{day,q:S.map((_,i)=>s.day===day&&s.q[i]||blank())}};
 const keep=()=>{if(G&&G.day!=null){const {q}=store(G.day);q[G.s]={res:G.res,cur:G.cur};save({day:G.day,q})}};
 // What a round adds to the lap time, in thousandths of a second. out: ran out of time
-const cost=r=>r.ms+R.penalty*1000*(r.miss+(r.out?1:0)),got=r=>LAP?!r.out:r.pts>0;
-// Penalties in words: a wrong answer is one, and so is running out of time
-const pens=r=>r.miss+(r.out?1:0),penalty=n=>n==1?`${R.penalty}-second penalty`:`${n*R.penalty} seconds of penalties`;
+// miss: wrong answers on this circuit. had: wrong answers earlier in the stage, when those count
+const fine=(miss,had=0)=>{let t=0;for(let k=had;k<had+miss;k++)t+=R.penalty[k?1:0];return t},had=()=>R.perStage?G.res.reduce((a,r)=>a+r.miss,0):0;
+const fined=r=>fine(r.miss,r.had)+(r.out?R.timeUp:0),cost=r=>r.ms+fined(r)*1000,got=r=>LAP?!r.out:r.pts>0;
+// Penalties in words, for one round or several
+const penalty=(...res)=>{const n=res.reduce((a,r)=>a+r.miss+(r.out?1:0),0),t=res.reduce((a,r)=>a+fined(r),0);return n==1?`${t}-second penalty`:n?`${t} seconds of penalties`:''};
 const total=q=>q.res.reduce((a,b)=>a+(LAP?cost(b):b.pts),0),cut=i=>S[i].cutoff*1000, // the one place to change if the pole time becomes the day's fastest real time
   better=(a,b)=>LAP?a<b:a>b;
 const three=ms=>(ms/1000).toFixed(3),lapT=ms=>ms<6e4?three(ms):`${Math.floor(ms/6e4)}:${three(ms%6e4).padStart(6,'0')}`,delta=ms=>(ms<0?'−':'+')+three(Math.abs(ms)),show1=n=>LAP?lapT(n):num(n);
 const gapTo=(q,i)=>{const d=total(q)-cut(i);return S[i].pole&&d>=0?`${three(d)} off pole`:`${three(Math.abs(d))} ${d<0?'under':'over'} the ${S[i].pole?'pole time':'cutoff'}`};
 const full=q=>q.res.length==N,num=n=>n.toLocaleString('en-GB');
-const col=r=>!got(r)?'z':(LAP?cost(r)<=R.goodLap*1000:r.pts>=R.good)?'s':'h',stage=i=>$('app').className='q'+(i+1),stc=()=>getComputedStyle($('app')).getPropertyValue('--st');
+const col=r=>!got(r)?'z':(LAP?!r.miss&&cost(r)<=R.goodLap*1000:r.pts>=R.good)?'s':'h',stage=i=>$('app').className='q'+(i+1),stc=()=>getComputedStyle($('app')).getPropertyValue('--st');
 const secs=ms=>(ms/1000).toFixed(1);
 function worth(kind,ms,miss){const end=R.slow[kind]||R.time,f=Math.min(1,Math.max(0,(ms/1000-R.grace)/(end-R.grace)));return Math.max(0,Math.round(R.points-(R.points-R.least)*f)-R.wrong*miss)}
 // ---- Pop-ups. Nothing is collected: the phone only remembers a best score for each stage and the run of days ----
@@ -304,14 +308,14 @@ const strike=j=>{const b=$('picks').querySelector(`[data-j="${j}"]`);b.classList
 function lapClock(now,ended){const n=G.res.length,c=cut(G.s),over=now>=c,pace=now-c*n/N;$('pts').textContent=ended||!now?lapT(now):lapT(now).slice(0,-2);
   const pole=S[G.s].pole,goal=pole?'for pole':`to reach Q${G.s+2}`,gap=(Math.abs(pace)/1000).toFixed(1)+(Math.abs(pace)<1e5?' s':''),target=S[G.s].cutoff.toFixed(1);
   $('secs').innerHTML=!ended?`<small>${pole?'Pole time':`To reach Q${G.s+2}, beat`}</small>${target}`:n<N?`<small>Pace ${goal}</small>${gap} ${pace<0?'ahead':'behind'}`:`<small>${pole?'Pole time':'Cutoff'} ${target}</small>${gap} ${pace<0?'under':pole?'off':'over'}`;$('secs').className=ended&&pace<0?'up':'';$('bar').firstChild.style.transform=`scaleX(${over?0:1-now/c})`}
-function meter(q,ms,miss){if(LAP)return lapClock(total(G)+ms+miss*R.penalty*1000);
+function meter(q,ms,miss){if(LAP)return lapClock(total(G)+ms+fine(miss,had())*1000);
   const p=worth(q.kind,ms,miss);$('pts').innerHTML=`${p}<small>points</small>`;$('secs').textContent=secs(ms)+' s';const b=$('bar').firstChild;b.style.transform=`scaleX(${p/R.points})`}
 function tick(){const q=G.rs[G.res.length],ms=Date.now()-G.cur.t0;if(LAP&&ms>=R.limit*1000)return answer(q,R.limit*1000,0,false);meter(q,ms,G.cur.no.length);if(isLap(q)){startLine(T[q.a],fit(T[q.a],0).w);const o=part(q.kind=='back'?backwards(T[q.a]):T[q.a],q.from,ms/1000/lapSecs(G.s)),c=o.at(-1);$('road').setAttribute('d',line(o));const L=$('lap');L.setAttribute('d',`M${c[0]} ${c[1]}h.01`);L.setAttribute('stroke',stc());L.setAttribute('stroke-width',16)}
   if(q.kind!='pick')cam(...pose(q,ms));raf=requestAnimationFrame(tick)}
 $('picks').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!G?.cur)return;const q=G.rs[G.res.length],j=+b.dataset.j,ms=LAP?Math.min(R.limit*1000,Date.now()-G.cur.t0):Date.now()-G.cur.t0;
   if(j==q.a)return answer(q,ms,worth(q.kind,ms,G.cur.no.length),true);
   const was=worth(q.kind,ms,G.cur.no.length);G.cur.no.push(j);strike(j);const now=worth(q.kind,ms,G.cur.no.length);
-  const l=$('lose');l.textContent=LAP?penalty(1):'−'+(was-now);l.classList.remove('on');void l.offsetWidth;l.classList.add('on');
+  const l=$('lose');l.textContent=LAP?`${fine(1,had()+G.cur.no.length-1)}-second penalty`:'−'+(was-now);l.classList.remove('on');void l.offsetWidth;l.classList.add('on');
   if(!LAP&&!now)return answer(q,ms,0,false);keep()};
 // Every fact for a circuit, in an order that spreads out the kinds and avoids the same driver twice running
 function factList(name){const F=FACTS[name],bank=BANK[name]||[],left=[['lap',`Lap record: ${F[4]}, ${F[5]}, ${F[6]}`],...bank];
@@ -323,13 +327,13 @@ function factList(name){const F=FACTS[name],bank=BANK[name]||[],left=[['lap',`La
 // The phone counts how often each circuit has come up, so a returning circuit brings its next fact
 let turns={};try{turns=JSON.parse(localStorage.getItem('trackmap-outline-facts'))||{}}catch{}
 function nextFact(a){const name=T[a].name,l=factList(name),n=turns[name]||0;turns[name]=n+1;try{localStorage.setItem('trackmap-outline-facts',JSON.stringify(turns))}catch{}return l[(n+a)%l.length]}
-function answer(q,ms,pts,ok){cancelAnimationFrame(raf);$('stage').hidden=false;$('ask').hidden=true;$('road').setAttribute('d',T[q.a].d);const t=T[q.a],from=pose(q,ms),f=fit(t,0),flip=from[4]||1;G.res.push({pts,ms,miss:G.cur.no.length,...(LAP&&!ok?{out:1}:{})});G.cur=null;keep();lights();if(LAP)lapClock(total(G),true);else{meter(q,ms,0);
+function answer(q,ms,pts,ok){cancelAnimationFrame(raf);$('stage').hidden=false;$('ask').hidden=true;$('road').setAttribute('d',T[q.a].d);const t=T[q.a],from=pose(q,ms),f=fit(t,0),flip=from[4]||1;G.res.push({pts,ms,miss:G.cur.no.length,...(R.perStage?{had:had()}:{}),...(LAP&&!ok?{out:1}:{})});G.cur=null;keep();lights();if(LAP)lapClock(total(G),true);else{meter(q,ms,0);
   $('pts').innerHTML=`${pts}<small>points</small>`;$('bar').firstChild.style.transform=`scaleX(${pts/R.points})`}
   $('picks').hidden=true;$('done').hidden=false;$('done').querySelector('h2').textContent=t.name;$('map').setAttribute('aria-label','Outline of '+t.name);
   const wrong=G.res.at(-1).miss;
   const F=FACTS[t.name];
-  const fined=LAP&&pens(G.res.at(-1)),place=F?F[1]:t.place;
-  $('done').querySelector('p').innerHTML=`${fined?place.split(', ').pop():place}. `+(LAP?`<b>${ok?three(ms)+' s':'Out of time'}</b>${fined?` + ${fined*R.penalty} s ${fined==1?'penalty':'penalties'}`:''}`:ok?`<b>${secs(ms)} s</b>${wrong?', after a wrong answer':''}`:'<b>Out of points</b>');
+  const now=G.res.at(-1),pen=LAP&&fined(now),place=F?F[1]:t.place;
+  $('done').querySelector('p').innerHTML=`${pen?place.split(', ').pop():place}. `+(LAP?`<b>${ok?three(ms)+' s':'Out of time'}</b>${pen?` + ${pen} s ${now.miss+(now.out||0)==1?'penalty':'penalties'}`:''}`:ok?`<b>${secs(ms)} s</b>${wrong?', after a wrong answer':''}`:'<b>Out of points</b>');
   $('done').querySelector('h2').className=t.name.length>17?'long':'';$('flag').hidden=!F;$('card').className=F?'':'bare';$('fact').textContent=F?nextFact(q.a):'';
   if(F){const f=$('flag');f.src=`flags/${F[0]}.svg`;f.alt=F[1].split(', ').pop()+' flag';f.style.animation='none';void f.offsetWidth;f.style.animation=''}
   $('next').textContent=G.res.length<N?'Next circuit':'See my result';$('next').focus({preventScroll:true});
@@ -350,9 +354,9 @@ function end(){stage(G.s);show('end');lights();const p=G.day==null,q=p?null:stor
   const over=LAP&&!p&&!through?n-1:-1;$('gate').hidden=!more&&over<0;if(over>=0){const ok=beat(q[over],over);$('gate').innerHTML=S[over].pole?`<h2>${ok?'Pole position!':gapTo(q[over],over)}</h2><p>${ok?`You beat the ${S[over].cutoff}-second pole time by ${three(cut(over)-total(q[over]))}.`:`Your total was ${lapT(total(q[over]))}. The pole time was ${S[over].cutoff} seconds.`} There’s a new set tomorrow.</p>`
     :`<h2>Not through to Q${n+1} this time</h2><p>Your total was ${lapT(total(q[over]))}. You needed to beat ${S[over].cutoff} seconds. There’s a new set tomorrow.</p>`}else if(more)$('gate').innerHTML=through?`<h2>You’re through to Q${n+1}</h2><p>${LAP?`Now beat ${S[n].pole?`the ${S[n].cutoff}-second pole time`:`${S[n].cutoff} seconds to reach Q${n+2}`}. `:''}${S[n].about}</p><button class="main q${n+1}" id="up">${begun(q[n])?'Carry on with':'Play'} Q${n+1}</button>`:`<h2>Q${n+1} opens at ${S[n].opens}</h2><p>You were ${S[n].opens-total(q[n-1])} short in Q${n}. There’s a new set tomorrow.</p>`;
   if(through)$('up').onclick=()=>daily(n);
-  const rows=(res,rs,i)=>res.map((r,k)=>{const q=rs[k],t=T[q.a];return`<li class="q${i+1}">${thumb(t,'#faf8ff')}<div><b>${t.name}</b><small>${[label(q),...(LAP?[r.out&&'Out of time',pens(r)&&penalty(pens(r))]:[r.pts?secs(r.ms)+' s':'Missed',r.pts&&r.miss&&'1 wrong'])].filter(Boolean).join(', ')}</small></div><em class="${col(r)}">${LAP?lapT(cost(r)):r.pts}</em></li>`}).join('');
+  const rows=(res,rs,i)=>res.map((r,k)=>{const q=rs[k],t=T[q.a];return`<li class="q${i+1}">${thumb(t,'#faf8ff')}<div><b>${t.name}</b><small>${[label(q),...(LAP?[r.out&&'Out of time',penalty(r)]:[r.pts?secs(r.ms)+' s':'Missed',r.pts&&r.miss&&'1 wrong'])].filter(Boolean).join(', ')}</small></div><em class="${col(r)}">${LAP?lapT(cost(r)):r.pts}</em></li>`}).join('');
   $('rows').innerHTML=p?rows(G.res,G.rs,G.s):[...done].reverse().map(i=>rows(q[i].res,rounds(`day${G.day}-${i}`,dealt(G.day,i),i),i)).join('');
-  if(!p)$('text').textContent=[`TrackMap #${G.day+1}`,...done.map(i=>LAP?`Q${i+1}: ${lapT(total(q[i]))}, ${gapTo(q[i],i)}\n${squares(q[i],i)}${(n=>n?` ${penalty(n)}`:'')(q[i].res.reduce((a,r)=>a+pens(r),0))}`:`Q${i+1} ${num(total(q[i]))} ${squares(q[i],i)}`),...[moment(q,G.day),'Can you beat me?',R.link].filter(Boolean)].join('\n');
+  if(!p)$('text').textContent=[`TrackMap #${G.day+1}`,...done.map(i=>LAP?`Q${i+1}: ${lapT(total(q[i]))}, ${gapTo(q[i],i)}\n${squares(q[i],i)}${penalty(...q[i].res).replace(/^./,' $&')}`:`Q${i+1} ${num(total(q[i]))} ${squares(q[i],i)}`),...[moment(q,G.day),'Can you beat me?',R.link].filter(Boolean)].join('\n');
   $('text').hidden=$('share').hidden=p;$('fresh2').hidden=!RULES.testing||p;$('share').textContent=LAP?'Share my time':'Share my score';$('share').className=through?'out':'main';$('again').hidden=!p;$('again').textContent=`Practise Q${G.s+1} again`;$('again').onclick=()=>practice(G.s);$('end').scrollTop=0}
 $('fresh1').onclick=$('fresh2').onclick=fresh;
 // The phone's share sheet where the browser allows it, otherwise copy
@@ -368,7 +372,7 @@ for(const i of S.keys())$(`prac${i+1}`).onclick=()=>first(()=>practice(i));$('lo
 addEventListener('resize',()=>{if(!$('play').hidden&&!G.cur&&!$('done').hidden){const f=fit(T[G.rs[G.res.length-1].a],0);cam(f.x,f.y,f.w,0)}});
 // How it works: shown by itself the first time someone plays, and from the link on the home screen after that
 const HOW=LAP?[[`Name five circuits`,`Read the four names, then tap the right one as fast as you can when the outline appears.`],
-    [`Five answers, one total time`,`Every wrong answer is a ${penalty(1)}.`],[`Beat ${S[0].cutoff} seconds to reach Q2`,`Then beat ${S[1].cutoff} seconds in Q2 to reach Q3, and go for the pole time.`]]
+    [`Five answers, one total time`,`A wrong answer is a ${R.penalty[0]}-second penalty. Each one after that ${R.perStage?'':'on the same circuit '}is ${R.penalty[1]}.`],[`Beat ${S[0].cutoff} seconds to reach Q2`,`Then beat ${S[1].cutoff} seconds in Q2 to reach Q3, and go for the pole time.`]]
   :[[`Name five circuits`,`Read the four names, then tap the right one when the outline appears.`],[`Be quick`,`Each round starts at ${R.points} points and they soon drop. A wrong answer costs ${R.wrong}.`],[`Score ${S[1].opens} to reach Q2`,`Then score ${S[2].opens} in Q2 to reach Q3.`]];
 $('how').innerHTML=HOW.map(([h,t])=>`<li><b>${h}</b>${t}</li>`).join('');
 // An example: five answers adding up to less than the cutoff
