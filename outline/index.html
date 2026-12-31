@@ -490,7 +490,7 @@ const SEEN='trackmap-outline-intro';let seen=false;try{seen=!!localStorage.getIt
 function intro(go){spot();show('intro');stage(0);$('start').textContent=go?'Start':'Got it';$('start').onclick=()=>{seen=true;try{localStorage.setItem(SEEN,1)}catch{}(go||home)()};$('intro').scrollTop=0}
 const first=go=>seen?go():intro(go);
 $('howto').onclick=()=>intro();
-const counted=()=>{$('count').firstChild.textContent=COUNT.off?'Your plays aren’t being counted.':'We count plays, times, shares and votes to improve the game. They’re totals, with no names.';$('countoff').textContent=COUNT.off?'Count my plays':'Don’t count mine'};
+const counted=()=>{$('count').firstChild.textContent=COUNT.off?'Your plays aren’t being counted.':'We count what people play, their times, and what they share, vote on and read, to improve the game. They’re totals, with no names.';$('countoff').textContent=COUNT.off?'Count my plays':'Don’t count mine'};
 $('countoff').onclick=()=>{COUNT.off=!COUNT.off;counted()};counted();
 if(!RULES.testing&&R.link){$('count').hidden=false;$('howto').textContent='How it works, and what we count'}
 // The logo's lap runs once, when the game opens
