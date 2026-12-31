@@ -48,7 +48,7 @@ In single-sector rounds a stuck player can tap "Show another sector" for `RULES.
 
 ## Bonus round
 
-Everyone who finishes Q3 is offered one (`RULES.bonus.unlock`: `'q3'`, `'pole'` or `''` for none). The themes are in `RULES.bonus.themes`, one a day in order. It's played as a stage called `b` and saved on its own, so it never touches the three stages. The thumb vote goes to the play counter. The home screen has buttons to try each theme while `RULES.testing` is true.
+Everyone who finishes Q3 is offered one (`RULES.bonus.unlock`: `'q3'`, `'pole'` or `''` for none). The themes are in `RULES.bonus.themes`, one a day in order. It's played as a stage called `b` and saved on its own, so it never touches the three stages. Beating a theme's `target` (seconds) wins the gold stopwatch for that day only. The targets are estimates, meant for about one good player in three: tune them from the daily report. The day's bonus is saved with `target` and `hit`, so a league table can show the symbol later. The offer, result, hit and thumb vote go to the play counter. The home screen has buttons to try each theme while `RULES.testing` is true.
 
 ## Your best today, and the stories
 

@@ -20,9 +20,10 @@ const COUNT=(()=>{
     // A stage's fifth answer. rules: the settings it was played with. rounds: [circuit, kind, ms, wrong answers, ran out, extra sectors shown]
     end(n,s,ms,through,rules,rounds){go('end '+s,n,d=>{if(s==2)d.pole=through?1:0;return {s,ms:Math.round(ms),ok:through?1:0,rules,r:rounds}})},
     share(n){go('share',n)},
-    // The bonus round. type: its name, as the report shows it. step: offered, started, finished, up or down. Only a day's first vote counts.
+    // The bonus round. type: its name, as the report shows it. step: offered, started, finished, hit (beat the target), up or down.
+    // target: the time to beat, in seconds, with finished and hit. ms: the player's own time, with finished. Only a day's first vote counts.
     // Whether the player took pole that day goes with it
-    bonus(n,type,step){go(step=='up'||step=='down'?'vote':'bonus '+step,n,d=>({e:'bonus',t:type,step,ok:d.pole||0}))},
+    bonus(n,type,step,target,ms){go(step=='up'||step=='down'?'vote':'bonus '+step,n,d=>({e:'bonus',t:type,step,ok:d.pole||0,target:target??null,ms:ms==null?null:Math.round(ms)}))},
     // A circuit's full story was opened. Once a day for each circuit
     story(n,name){go('story '+name,n,()=>({t:name}))},
     get off(){return !!read()?.off},
