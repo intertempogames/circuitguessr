@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>TrackMap outline game</title>
-<meta name="claude:search" content="A daily motorsport quiz game: name the racing circuit from its outline, against the clock. Q1 has five rounds with four choices each, including a lap that draws itself, a single sector and a zoom out from a corner. High scores open Q2 and then Q3, where the circuits get rarer. Dark timing-screen look in purple, green and yellow, with a score to share, plus practice.">
+<meta name="claude:search" content="A daily motorsport quiz game: name the racing circuit from its outline, against the clock. Q1 has five rounds with four choices each. High scores open Q2, where every lap draws itself, and then Q3, with single sectors and zoom outs. Dark timing-screen look in purple, green and yellow, with a score to share, plus practice.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#15131c">
 <link rel="stylesheet" href="fonts/archivo.css">
@@ -99,6 +99,8 @@ const RULES={
   points:200,           // a round starts here
   wrong:100,            // lost for each wrong answer
   least:20,             // the clock never takes a round below this
+  intro:1.2,            // seconds the round's title shows on its own, when the kind of round changes
+  read:1,               // seconds to read the four names before the circuit appears and the clock starts
   grace:1,              // seconds before the points start to fall
   time:20,              // seconds until the points reach `least`
   slow:{zoom:30,draw:30,sector:25,spin:25,mirror:25,pick:25}, // the same, for rounds that need longer
@@ -111,13 +113,14 @@ const RULES={
   // The stages. rounds: what each round is (also built but not in use: turned, spin, pick, mirror).
   // from: the list each round's circuit comes from. alike: wrong answers have similar shapes. opens: the score needed in the stage before
   stages:[
-    {rounds:['usual','usual','zoom','sector','draw'],from:['now','now','now','now','now']},
-    {rounds:['full','zoom','sector','draw','draw'],from:['famous','now','now','now','famous'],opens:700,
-      about:'Five rounds mixing today’s circuits with famous names from elsewhere.'},
-    {rounds:['draw','zoom','draw','sector','draw'],from:['extra','extra','extra','extra','extra'],alike:true,opens:700,
-      about:'Five rounds on older and rarer circuits, with lookalike answers.'},
+    {rounds:['usual','usual','usual','usual','draw'],from:['now','now','now','now','now']},
+    {rounds:['draw','draw','draw','draw','draw'],from:['now','now','now','now','now'],opens:700,
+      about:'Five flying laps. Name each circuit before the lap is finished.'},
+    {rounds:['zoom','sector','zoom','sector','zoom'],from:['now','now','now','now','now'],alike:true,opens:700,
+      about:'Zoom outs and single sectors, with lookalike answers.'},
   ],
-  // The lists: now is TRACKS and extra is EXTRA, both in tracks.js. famous is picked from extra by name
+  // The lists: now is TRACKS and extra is EXTRA, both in tracks.js. famous is picked from extra by name.
+  // extra and famous aren't in use at the moment: they're ready for separate, harder challenges
   famous:['Imola','Mugello','Nürburgring','Hockenheim','Brands Hatch','Donington Park','Le Mans','Laguna Seca','Bathurst','Paul Ricard','Indianapolis','Magny-Cours'],
 };
 const SECTOR=['Sector 1','Sector 2','Sector 3'],label=q=>q.kind=='sector'?SECTOR[q.sec]+' only':KIND[q.kind][0];
@@ -138,13 +141,21 @@ const T=[...TRACKS,...EXTRA].map(([name,place,turn,d])=>{let x=0,y=0;const p=[];
 const rng=s=>{let h=1779033703;for(const c of s)h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const shuffle=(a,r)=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(r()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 const all=T.map((_,i)=>i),S=R.stages,LIST={now:all.slice(0,TRACKS.length),extra:all.slice(TRACKS.length),famous:R.famous.map(n=>T.findIndex(t=>t.name===n))},N=S[0].rounds.length;
-// Every circuit in a list comes up at most once in a run of days, and never two days running
+// The current circuits for every stage of a day. With 15 a day from 27, some must come back the next day: it takes the
+// ones seen longest ago, and moves each to the stage it has been in least, and not the one it was in last
+const NOW=S.map(x=>x.from.filter(l=>l=='now').length),plan={};
+function current(day){if(plan[day])return plan[day];const want=NOW.reduce((a,b)=>a+b,0),h=LIST.now.map(i=>({i,seen:-9,last:-1,n:S.map(()=>0)}));
+  for(let d=0;d<=day;d++){const r=rng('now'+d),pick=shuffle(h,r).sort((a,b)=>a.seen-b.seen).slice(0,want),out=S.map(()=>[]);
+    for(const c of shuffle(pick,r).sort((a,b)=>b.seen-a.seen)){const s=shuffle(S.keys(),r).filter(k=>out[k].length<NOW[k]).sort((a,b)=>c.n[a]*2+(c.last==a)*5-c.n[b]*2-(c.last==b)*5)[0];out[s].push(c.i);c.seen=d;c.last=s;c.n[s]++}
+    plan[d]=out.map(o=>shuffle(o,r))}
+  return plan[day]}
+// For the other lists: every circuit comes up at most once in a run of days, and never two days running
 function deal(list,n,day,tag){const CYCLE=Math.floor(LIST[list].length/n),deck=c=>shuffle(LIST[list],rng(`${tag}-${c}`)),c=Math.floor(day/CYCLE),k=day%CYCLE;let d=deck(0);
   for(let i=1;i<=c;i++){const y=d.slice((CYCLE-1)*n,CYCLE*n),e=deck(i);d=[...e.filter(j=>!y.includes(j)),...e.filter(j=>y.includes(j))]}
   return d.slice(k*n,k*n+n)}
 // A stage's circuits for the day, swapping out any that an earlier stage has already used
 function dealt(day,s){const f=S[s].from,used=[...Array(s).keys()].flatMap(i=>dealt(day,i)),out=[];
-  for(const l of new Set(f)){const n=f.filter(x=>x==l).length,got=deal(l,n,day,`deck${s}${s&&f.some(x=>x!=l)?l:''}`),spare=shuffle(LIST[l],rng(`spare${s}${l}${day}`)).filter(i=>!used.includes(i)&&!got.includes(i));
+  for(const l of new Set(f)){const n=f.filter(x=>x==l).length,got=l=='now'?current(day)[s]:deal(l,n,day,`deck${s}${l}`),spare=shuffle(LIST[l],rng(`spare${s}${l}${day}`)).filter(i=>!used.includes(i)&&!got.includes(i));
     const ok=got.map(i=>used.includes(i)?spare.pop():i);f.forEach((x,k)=>{if(x==l)out[k]=ok.shift()})}
   return out}
 const draw5=(s,seed)=>{const f=S[s].from,out=[];for(const l of new Set(f)){const d=shuffle(LIST[l],rng(seed+(s?l:'')));f.forEach((x,k)=>{if(x==l)out[k]=d.pop()})}return out};
@@ -160,11 +171,11 @@ const looks=T.map(t=>{let xx=0,yy=0,xy=0,A=0,L=0;t.pts.forEach((b,i)=>{const a=t
 const others=(a,l)=>LIST[l].filter(j=>j!==a),alike=(a,l)=>others(a,l).sort((i,j)=>gap(a,i)-gap(a,j)).slice(0,8),gap=(a,b)=>Math.hypot(looks[a][0]-looks[b][0],looks[a][1]-looks[b][1]);
 const SPINS=['spin','mirror'];
 function rounds(seed,five,s){const r=rng(seed);let sec=Math.floor(r()*3);return S[s].rounds.map((kind,i)=>{const a=five[i],c=corners(T[a]);
-  return{kind,a,opts:shuffle([a,...shuffle(S[s].alike?alike(a,S[s].from[i]):others(a,S[s].from[i]),r).slice(0,3)],r),turn:kind=='turned'||SPINS.includes(kind)?60+Math.round(r()*240):0,dir:r()<.5?-1:1,sec,from:kind=='sector'?sec/3:0,turns:[0,0,0,0].map(()=>60+Math.round(r()*240)),corner:c[Math.floor(r()*c.length)]}})}
+  return{kind,a,opts:shuffle([a,...shuffle(S[s].alike?alike(a,S[s].from[i]):others(a,S[s].from[i]),r).slice(0,3)],r),turn:kind=='turned'||SPINS.includes(kind)?60+Math.round(r()*240):0,dir:r()<.5?-1:1,sec:(sec+i)%3,from:kind=='sector'?(sec+i)%3/3:0,turns:[0,0,0,0].map(()=>60+Math.round(r()*240)),corner:c[Math.floor(r()*c.length)]}})}
 
 // ---- Saved play ----
-const KEY='trackmap-outline-4';let mem={};
-const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s)return s;const o=JSON.parse(localStorage.getItem('trackmap-outline-3'));return o?{day:o.day,q:[o.q[0]]}:mem}catch{return mem}},save=s=>{mem=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const KEY='trackmap-outline-5';let mem={};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s||mem}catch{return mem}},save=s=>{mem=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 const today=()=>{const n=new Date(),f=R.first.split('-');return Math.max(0,Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(f[0],f[1]-1,f[2]))/864e5))};
 
 let G=null,raf=0,timers=[];
@@ -211,7 +222,8 @@ function round(){stage(G.s);const i=G.res.length,q=G.rs[i],t=T[q.a];show('play')
   const begin=()=>{$('ready').hidden=true;$('picks').classList.remove('off');if(q.kind=='pick'){$('stage').hidden=true;$('ask').hidden=false;$('ask').innerHTML=`<h2>${t.name}</h2><p>${t.place}</p>`;$('picks').classList.add('tiles')}if(!G.cur){G.cur={t0:Date.now(),no:[]};keep()}for(const j of G.cur.no)strike(j);tick()};
   meter(q,0,0);
   if(G.cur)return begin();
-  $('ready').hidden=false;$('picks').classList.add('off');$('ready').children[0].textContent=`Q${G.s+1}, round ${i+1}`;$('ready').children[1].innerHTML=`${label(q)}<br>${KIND[q.kind][1]}`;later(begin,1400)}
+  $('ready').hidden=false;$('picks').classList.add('off');$('ready').children[0].textContent=`Q${G.s+1}, round ${i+1}`;$('ready').children[1].innerHTML=`${label(q)}<br>${KIND[q.kind][1]}`;const names=()=>{$('picks').classList.remove('off');later(begin,R.read*1000)};
+  i&&G.rs[i-1].kind==q.kind?names():later(names,R.intro*1000)}
 const strike=j=>{const b=$('picks').querySelector(`[data-j="${j}"]`);b.classList.add('no');b.disabled=true};
 function meter(q,ms,miss){const p=worth(q.kind,ms,miss);$('pts').innerHTML=`${p}<small>points</small>`;$('secs').textContent=secs(ms)+' s';const b=$('bar').firstChild;b.style.transform=`scaleX(${p/R.points})`}
 function tick(){const q=G.rs[G.res.length],ms=Date.now()-G.cur.t0;meter(q,ms,G.cur.no.length);if(q.kind=='draw'){startLine(T[q.a],fit(T[q.a],0).w);const o=part(T[q.a],q.from,ms/1000/R.drawOut),c=o.at(-1);$('road').setAttribute('d',line(o));const L=$('lap');L.setAttribute('d',`M${c[0]} ${c[1]}h.01`);L.setAttribute('stroke',stc());L.setAttribute('stroke-width',16)}
@@ -254,7 +266,7 @@ $('share').onclick=async()=>{const text=$('text').textContent,b=$('share');
 $('next').onclick=()=>G.res.length<N?round():end();
 for(const i of S.keys())$(`prac${i+1}`).onclick=()=>practice(i);$('logo').onclick=home;
 addEventListener('resize',()=>{if(!$('play').hidden&&!G.cur&&!$('done').hidden){const f=fit(T[G.rs[G.res.length-1].a],0);cam(f.x,f.y,f.w,0)}});
-$('how').innerHTML=[`<b>Q1 is for everyone.</b> Five rounds on today’s circuits. Name each one from four choices.`,`<b>Be quick.</b> Each round starts at ${R.points} points and the clock eats them.`,`<b>Be right.</b> A wrong answer costs ${R.wrong}.`,`<b>Score ${S[1].opens} to reach Q2</b>, and again for Q3. The circuits get rarer as you go.`].map(x=>`<li>${x}</li>`).join('');
+$('how').innerHTML=[`<b>Read the names first.</b> The circuit appears a second later and the clock starts.`,`<b>Be quick.</b> Each round starts at ${R.points} points and they soon drop.`,`<b>Be right.</b> A wrong answer costs ${R.wrong}.`,`<b>Score ${S[1].opens} to reach Q2</b>, which is all flying laps, and again for Q3.`].map(x=>`<li>${x}</li>`).join('');
 {const t=T.find(t=>t.name=='Suzuka'),k=Math.min(330/t.w,220/t.h);$('hero').innerHTML=`<g transform="translate(195 150) scale(${k})" fill="none" stroke-linejoin="round"><path d="${t.d}" stroke="#b975ff" stroke-width="${26/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${26/k}" stroke-dasharray="${9/k} ${9/k}"/><path d="${t.d}" stroke="#0c0b11" stroke-width="${19/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${1.6/k}" stroke-dasharray="${7/k} ${7/k}"/></g>`}
 home();
 }
