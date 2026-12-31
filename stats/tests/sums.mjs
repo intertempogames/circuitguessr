@@ -14,7 +14,7 @@ const names=['Monza','Suzuka','Spa-Francorchamps','Silverstone','Monaco','Interl
 const truth=[],people=[];
 for(let n=0;n<DAYS;n++){
   env.FIRST=new Date(Date.now()-n*864e5).toISOString().slice(0,10);
-  const t={players:0,fresh:0,share:0,via:0,viaNew:0,st:[0,0,0],fin:[0,0,0],ok:[0,0,0],sec:0,more:0,T:'',b:{offered:0,started:0,finished:0,up:0,down:0,upPole:0,downPole:0}};truth.push(t);
+  const t={players:0,fresh:0,share:0,via:0,viaNew:0,st:[0,0,0],fin:[0,0,0],ok:[0,0,0],sec:0,more:0,story:0,T:'',b:{offered:0,started:0,finished:0,up:0,down:0,upPole:0,downPole:0}};truth.push(t);
   for(let i=0;i<5+n/3;i++)people.push({open:phone(),keen:rnd()**1.7,skill:rnd(),on:[],born:n});
   for(const p of people){if(p.born<n&&rnd()>.03+p.keen*.75)continue;
     const via=rnd()<(p.born==n?.45:.05),c=p.open(via?'?m':'');c.open(true,n);if(via){t.via++;if(!p.on.length)t.viaNew++}
@@ -25,6 +25,7 @@ for(let n=0;n<DAYS;n++){
       const ms=r.reduce((a,x)=>a+x[2]+x[3]*5000,0),ok=rnd()<[.72,n<DAYS-9?.62:.45,.2][s]+p.skill*.15+(p.on.length>1?.08:-.05);
       if(s==2)r.forEach((x,k)=>{if(k%2){x[1]='sector';x[5]=rnd()<.3?1:0;t.sec++;t.more+=x[5]}else x[5]=0});c.end(n,s,ms,ok,SET(s,n),r);c.end(n,s,ms,ok,SET(s,n),r);t.fin[s]++;if(ok)t.ok[s]++;else if(s<2)break;
       if(s==2){const T=['Rotating circuits','Classic era circuits','UK club circuits','World circuits'][n%4],g=(k,again=k)=>{c.bonus(n,T,k);c.bonus(n,T,again);t.b[k]++;if(ok&&k=='up')t.b.upPole++;if(ok&&k=='down')t.b.downPole++};t.T=T;g('offered');if(rnd()<.8){g('started');if(rnd()<.9){g('finished');if(rnd()<.7)rnd()<[.8,.6,.35,.55][n%4]?g('up','down'):g('down','up')}}}}
+    if(rnd()<.3){const s=names[Math.floor(rnd()**2*names.length)];c.story(n,s);c.story(n,s);t.story++}
     if(rnd()<.24){c.share(n);c.share(n);t.share++}}
   for(const b of sent)assert.equal((await worker.fetch(new Request('https://x.test/stats',{method:'POST',body:b,headers:{origin:'https://x.test'}}),env)).status,204);
   sent=[];
@@ -40,11 +41,12 @@ assert.equal(x.sets.reduce((a,s)=>a+(s.fresh?.c||0)+(s.again?.c||0),0),truth.sli
 const day=x.bonus.find(y=>y.t==t.T);for(const k of ['offered','started','finished','up','down'])assert.equal(day?.[k+1]||0,t.b[k],k);
 const sum=(k,l)=>l.reduce((a,y)=>a+k(y),0),four=truth.slice(-28);
 for(const T of new Set(four.map(y=>y.T).filter(Boolean)))for(const k in t.b)assert.equal(x.bonus.find(y=>y.t==T)[k],sum(y=>y.T==T?y.b[k]:0,four),T+k);
+assert.deepEqual([sum(y=>y.today,x.stories),sum(y=>y.c,x.stories)],[t.story,sum(y=>y.story,four)]);
 assert.deepEqual([sum(y=>y.c,x.more),sum(y=>y.used,x.more)],[sum(y=>y.sec,four),sum(y=>y.more,four)]);
 assert.deepEqual(range(50,100),[40,60]);
 // Bad input is dropped, and the report needs its key
 const good={e:'play',n:5,first:5,prev:null,days:1,via:0};assert(check(good,5));
-for(const bad of [null,{},{...good,e:'x'},{...good,n:9},{...good,first:6},{...good,prev:5},{...good,days:99},{...good,e:'end',s:0},{...good,e:'bonus',t:'X',step:'maybe',ok:0},{...good,e:'bonus',t:'X',step:'up'},{...good,e:'bonus',t:'x'.repeat(41),step:'up'}])assert.equal(check(bad,5),null);
+for(const bad of [null,{},{...good,e:'x'},{...good,n:9},{...good,first:6},{...good,prev:5},{...good,days:99},{...good,e:'end',s:0},{...good,e:'story'},{...good,e:'bonus',t:'X',step:'maybe',ok:0},{...good,e:'bonus',t:'X',step:'up'},{...good,e:'bonus',t:'x'.repeat(41),step:'up'}])assert.equal(check(bad,5),null);
 const n0=rows(),get=p=>worker.fetch(new Request('https://x.test'+p),env);
 await worker.fetch(new Request('https://x.test/stats',{method:'POST',body:JSON.stringify({...good,n:d,first:d}),headers:{origin:'https://evil.test'}}),env);assert.equal(rows(),n0);
 assert.equal((await get('/stats/wrong-key-wrong-key-wrong')).status,404);assert.equal((await get('/stats')).status,404);assert.equal((await get('/stats/'+KEY)).headers.get('cache-control'),'no-store');

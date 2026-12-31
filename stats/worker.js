@@ -10,7 +10,7 @@ export const dayNo=(first,now=new Date())=>Math.round((Date.parse(new Intl.DateT
 
 // Only well-formed counts get in. Returns a row, or null
 export function check(b,today){
-  if(!b||!['open','play','start','end','share','bonus'].includes(b.e)||!int(b.n,0,99999)||Math.abs(b.n-today)>1)return null;
+  if(!b||!['open','play','start','end','share','bonus','story'].includes(b.e)||!int(b.n,0,99999)||Math.abs(b.n-today)>1)return null;
   if(!int(b.first,0,b.n)||!(b.prev===null||int(b.prev,b.first,b.n-1))||!int(b.days,0,b.n+1)||!int(b.via,0,1))return null;
   const row=[b.n,b.e,null,b.first,b.prev,b.days,b.via,null,null,null,null,null,null];
   if(b.e=='start'||b.e=='end'){if(!int(b.s,0,9))return null;row[2]=b.s}
@@ -20,6 +20,7 @@ export function check(b,today){
     row.splice(7,4,b.ms,b.ok,b.rules,J(b.r));
   }
   if(b.e=='bonus'){if(typeof b.t!='string'||!b.t||b.t.length>40||!['offered','started','finished','up','down'].includes(b.step))return null;if(!int(b.ok,0,1))return null;row[8]=b.ok;row[11]=b.t;row[12]=b.step}
+  if(b.e=='story'){if(typeof b.t!='string'||!b.t||b.t.length>40)return null;row[11]=b.t}
   return row;
 }
 async function take(req,env,today){

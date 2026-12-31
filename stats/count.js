@@ -23,6 +23,8 @@ const COUNT=(()=>{
     // The bonus round. type: its name, as the report shows it. step: offered, started, finished, up or down. Only a day's first vote counts.
     // Whether the player took pole that day goes with it
     bonus(n,type,step){go(step=='up'||step=='down'?'vote':'bonus '+step,n,d=>({e:'bonus',t:type,step,ok:d.pole||0}))},
+    // A circuit's full story was opened. Once a day for each circuit
+    story(n,name){go('story '+name,n,()=>({t:name}))},
     get off(){return !!read()?.off},
     set off(v){keep(v?{off:1}:{})}, // off also clears what the phone remembered
   };

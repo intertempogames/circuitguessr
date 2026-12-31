@@ -7,7 +7,7 @@ export function range(a,b){if(!b)return null;const z=1.96,p=a/b,d=1+z*z/b,m=(p+z
 export async function report(db,day,first,today){
   const q=async(sql,...a)=>(await db.prepare(sql).bind(...a).all()).results,one=async(...a)=>(await q(...a))[0];
   const wk=day-6;
-  const [days,open,share,funnel,next,week2,tune,medians,tracks,bonus,more]=await Promise.all([
+  const [days,open,share,funnel,next,week2,tune,medians,tracks,bonus,more,stories]=await Promise.all([
     q("SELECT n,COUNT(*) players,SUM(days=1) fresh FROM ev WHERE e='play' AND n BETWEEN ? AND ? GROUP BY n",day-13,day),
     one("SELECT COUNT(*) all_,COALESCE(SUM(via),0) via,COALESCE(SUM(via=1 AND days=0),0) viaNew FROM ev WHERE e='open' AND n=?",day),
     one("SELECT COALESCE(SUM(n=?1),0) today,COUNT(*) week FROM ev WHERE e='share' AND n BETWEEN ?2 AND ?1",day,wk),
@@ -23,6 +23,7 @@ export async function report(db,day,first,today){
     q("SELECT t,"+['offered','started','finished','up','down'].map(s=>`SUM(step='${s}') ${s},SUM(step='${s}' AND n=?1) ${s}1`).join()+",SUM(step='up' AND ok=1) upPole,SUM(step='down' AND ok=1) downPole FROM ev WHERE e='bonus' AND n BETWEEN ?2 AND ?1 GROUP BY t ORDER BY 1.0*SUM(step='up')/MAX(1,SUM(step IN('up','down'))) DESC,t",day,day-27),
     // Single-sector rounds where another sector was asked for
     q("SELECT json_extract(j.value,'$[0]') name,COUNT(*) c,SUM(json_extract(j.value,'$[5]')>0) used FROM ev,json_each(ev.r) j WHERE e='end' AND n BETWEEN ? AND ? AND json_extract(j.value,'$[1]')='sector' AND json_array_length(j.value)=6 GROUP BY name ORDER BY 1.0*used/c DESC,c DESC",day-27,day),
+    q("SELECT t name,COUNT(*) c,SUM(n=?1) today FROM ev WHERE e='story' AND n BETWEEN ?2 AND ?1 GROUP BY t ORDER BY c DESC,t",day,day-27),
   ]);
   const at=n=>days.find(d=>d.n==n)||{players:0,fresh:0},sets=[];
   for(const t of tune){let g=sets.find(x=>x.s==t.s&&x.rules==t.rules);if(!g)sets.push(g={s:t.s,rules:t.rules,a:t.a,b:t.b});
@@ -30,7 +31,7 @@ export async function report(db,day,first,today){
   sets.sort((x,y)=>x.s-y.s||y.b-x.b||y.a-x.a);
   return {day,today,date:new Date(Date.parse(first)+day*864e5),first,now:at(day),before:at(day-1),
     days:Array.from({length:14},(_,i)=>({...at(day-13+i),n:day-13+i})).filter(d=>d.n>=0),
-    open,share,funnel:[0,1,2].map(s=>funnel.find(f=>f.s==s)||{s,started:0,finished:0,through:0}),next,week2,sets,tracks,bonus,more};
+    open,share,funnel:[0,1,2].map(s=>funnel.find(f=>f.s==s)||{s,started:0,finished:0,through:0}),next,week2,sets,tracks,bonus,more,stories};
 }
 const date=(d,o={weekday:'long',day:'numeric',month:'long'})=>d.toLocaleDateString('en-GB',{...o,timeZone:'UTC'}),many=(n,w)=>`${n.toLocaleString('en-GB')} ${w}${n==1?'':'s'}`,sec=ms=>ms==null?'–':(ms/1000).toFixed(1)+' s',
   back=x=>x.fresh?`${x.back} of ${x.fresh} (${pc(x.back,x.fresh)}%)`:'nobody to count yet';
@@ -72,5 +73,6 @@ table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}th{text-
 <section><h2>Circuits this week</h2>${hard.length?`<h3>Hardest</h3>${list(hard)}${easy.length?`<h3>Easiest</h3>${list(easy)}`:''}`:'<p>Shown once a circuit has 10 answers.</p>'}</section>
 ${x.bonus.length?`<section><h2>Bonus rounds</h2><p>The last 4 weeks. For anyone who reaches Q3.</p><table><tr><th style="width:34%">Type</th><th style="width:26%">Played</th><th>Thumbs up</th></tr>${x.bonus.map(y=>{const v=y.up+y.down,r=range(y.up,v);return `<tr><td>${esc(y.t)}</td><td>${y.started} of ${y.offered}<small>${y.finished} finished</small></td><td>${v?`<b>${pc(y.up,v)}%</b> of ${v}<small>${v<FEW?'Too early to judge':`Likely ${r[0]} to ${r[1]}%`}<br>Took pole: ${y.upPole} up, ${y.downPole} down<br>No pole: ${y.up-y.upPole} up, ${y.down-y.downPole} down</small>`:'No votes yet'}</td></tr>`}).join('')}</table></section>`:''}
 ${x.more.length?`<section><h2>Asked for another sector</h2><p>Single-sector rounds, last 4 weeks.</p><table><tr><th>Circuit</th><th>Asked</th></tr>${x.more.slice(0,10).map(y=>`<tr><td>${esc(y.name)}</td><td><b>${pc(y.used,y.c)}%</b> of ${y.c}${y.c<FEW?'<small>Too early to judge</small>':''}</td></tr>`).join('')}</table></section>`:''}
+${x.stories.length?`<section><h2>Circuit stories opened</h2><p>${x.stories.reduce((a,y)=>a+y.today,0)} on this day, ${x.stories.reduce((a,y)=>a+y.c,0)} in the last 4 weeks. Each circuit counts once a day per player.</p><table><tr><th>Circuit</th><th>Opened, 4 weeks</th></tr>${x.stories.slice(0,10).map(y=>`<tr><td>${esc(y.name)}</td><td><b>${y.c}</b></td></tr>`).join('')}</table></section>`:''}
 <p class="k">Counts are totals, with no names or player IDs. One person on two devices counts as two players, and anyone who switches counting off isn’t here.</p></main></body></html>`;
 }

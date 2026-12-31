@@ -1,6 +1,6 @@
 # Counting plays and the daily report
 
-- `count.js` runs in the game. It sends small counts (opened, stage started, stage finished, shared, bonus round and its vote) for the daily only.
+- `count.js` runs in the game. It sends small counts (opened, stage started, stage finished, shared, bonus round and its vote, circuit story opened) for the daily only.
 - `worker.js` runs on Cloudflare, stores them in a D1 database and shows the report. `report.js` works out the report.
 - Nothing here is live. It starts counting only when the game has its own address, `RULES.testing` is false and the settings below are deployed.
 
@@ -27,6 +27,8 @@ The hooks are in `outline/index.html` on `claude/project-thread-mgjjnz`, with a 
 
 ## Bonus rounds and votes
 `COUNT.bonus(day, type, step)`: `type` is the name shown in the report, spelled the same every time; `step` is offered, started, finished, up or down. Each counts once a day per phone, and only the first vote. The counter adds whether the player took pole in Q3 that day, so votes can be split. A sixth item on each round in `COUNT.end` is the number of extra sectors shown.
+
+`COUNT.story(day, circuit)` counts a circuit's full story being opened, once a day per phone and circuit.
 
 ## Tests
 `node stats/tests/sums.mjs` checks the report against simulated players. `node stats/tests/play.cjs <game folder> <address>` plays the real game in a browser.
