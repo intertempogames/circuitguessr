@@ -13,3 +13,6 @@ Circuit shapes © OpenStreetMap contributors (ODbL). Archivo font under the SIL 
 
 ## Pop-ups
 Short pop-ups appear and go by themselves: a quick answer (`quick`, `quickLap`), and at the end of a stage up to two of five out of five, days in a row (`runs`) and a new personal best. Nothing is collected or shown as a list; the phone only remembers the best score for each stage and the run of days. The shared message carries the day's best moment.
+
+## Testing switch
+`testing: true` in `RULES` shows a "Play the daily again (testing)" button that deals the next set of circuits any time and counts each one as a new day. **Set it to `false` before anyone else plays.** Testing scores are kept apart, so nothing carries over.

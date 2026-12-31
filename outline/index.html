@@ -86,7 +86,7 @@ pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;f
 
 <main id="home" class="screen"><svg id="hero" viewBox="0 0 390 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div class="kerb"></div>
 <div class="pad"><h1>Name the circuit. Beat the clock.</h1>
-<button class="main" id="go"></button><div id="today"></div>
+<button class="main" id="go"></button><div id="today"></div><button class="out" id="fresh1">Play the daily again (testing)</button>
 <ul id="how"></ul><div class="pair"><button class="out q1" id="prac1">Practise Q1</button><button class="out q2" id="prac2">Practise Q2</button><button class="out q3" id="prac3">Practise Q3</button></div>
 <p class="fine">TrackMap is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA 1, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V. Circuit shapes © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></div></main>
 
@@ -98,7 +98,7 @@ pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;f
 </main>
 
 <main id="end" class="screen" hidden><div class="score" id="score"></div><div class="kerb"></div>
-<div class="pad"><section id="gate"></section><pre id="text"></pre><button class="main" id="share">Share my score</button><button class="main" id="again"></button><ul class="rows" id="rows"></ul></div></main>
+<div class="pad"><section id="gate"></section><pre id="text"></pre><button class="main" id="share">Share my score</button><button class="main" id="again"></button><button class="out" id="fresh2">Play the daily again (testing)</button><ul class="rows" id="rows"></ul></div></main>
 <div id="pops" role="status"></div>
 </div>
 <script src="tracks.js"></script>
@@ -106,6 +106,7 @@ pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;f
 {
 // ---- Settings: change these to tune the game ----
 const RULES={
+  testing:true,         // TESTING ONLY: shows a button that deals a fresh daily any time. Set to false before mates play
   first:'2026-12-31',   // the day of daily #1
   points:200,           // a round starts here
   wrong:100,            // lost for each wrong answer
@@ -188,9 +189,13 @@ function rounds(seed,five,s){const r=rng(seed);let sec=Math.floor(r()*3);return 
   return{kind,a,opts:shuffle([a,...shuffle(S[s].alike?alike(a,S[s].from[i]):others(a,S[s].from[i]),r).slice(0,3)],r),turn:kind=='turned'||SPINS.includes(kind)?60+Math.round(r()*240):0,dir:r()<.5?-1:1,sec:(sec+i)%3,from:kind=='sector'?(sec+i)%3/3:0,turns:[0,0,0,0].map(()=>60+Math.round(r()*240)),corner:c[Math.floor(r()*c.length)]}})}
 
 // ---- Saved play ----
-const KEY='trackmap-outline-5';let mem={};
+const TEST=RULES.testing?'-test':'',KEY='trackmap-outline-5'+TEST; // testing keeps its own scores, so nothing carries over when it is switched off
+let mem={};
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s||mem}catch{return mem}},save=s=>{mem=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
-const today=()=>{const n=new Date(),f=R.first.split('-');return Math.max(0,Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(f[0],f[1]-1,f[2]))/864e5))};
+// While testing, each fresh daily moves on to the next day's circuits
+let skip=1;try{skip=+localStorage.getItem('trackmap-outline-skip')||1}catch{}
+function fresh(){skip++;try{localStorage.setItem('trackmap-outline-skip',skip)}catch{}daily(0)}
+const today=()=>{const n=new Date(),f=R.first.split('-');return Math.max(0,Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(f[0],f[1]-1,f[2]))/864e5))+(RULES.testing?skip:0)};
 
 let G=null,raf=0,timers=[];
 // Saved: {day, q:[stage, stage]}, a stage being {res:[{pts,ms,miss}], cur:{t0,no:[]}|null}. G adds day (null for practice), s (0 for Q1, 1 for Q2) and rs, its rounds
@@ -201,7 +206,7 @@ const col=p=>p>=R.good?'s':p>0?'h':'z',stage=i=>$('app').className='q'+(i+1),stc
 const secs=ms=>(ms/1000).toFixed(1);
 function worth(kind,ms,miss){const end=R.slow[kind]||R.time,f=Math.min(1,Math.max(0,(ms/1000-R.grace)/(end-R.grace)));return Math.max(0,Math.round(R.points-(R.points-R.least)*f)-R.wrong*miss)}
 // ---- Pop-ups. Nothing is collected: the phone only remembers a best score for each stage and the run of days ----
-const PASS='trackmap-outline-best',recall=()=>{try{return JSON.parse(localStorage.getItem(PASS))||{}}catch{return {}}};
+const PASS='trackmap-outline-best'+TEST,recall=()=>{try{return JSON.parse(localStorage.getItem(PASS))||{}}catch{return {}}};
 function pop(list,low,party=low&&list.length){const b=$('pops');b.className=low?'low':'';b.innerHTML=list.map(([h,t])=>`<div><b>${h}</b>${t}</div>`).join('');
   if(party&&!matchMedia('(prefers-reduced-motion:reduce)').matches)b.insertAdjacentHTML('beforeend',Array.from({length:28},(_,i)=>`<i style="background:var(--${i%2?'st':'ink'});--x:${Math.round(Math.random()*360-180)}px;--y:${Math.round(Math.random()*420-90)}px;--r:${Math.round(Math.random()*900)}deg"></i>`).join(''))}
 $('pops').addEventListener('animationend',e=>e.target.remove());
@@ -228,7 +233,7 @@ function lights(){$('lights').hidden=!G||!$('home').hidden;if(G)$('lights').inne
 const open=(q,i)=>!i||full(q[i-1])&&total(q[i-1])>=S[i].opens&&open(q,i-1),last=q=>q.findLastIndex(full),begun=q=>q.res.length||q.cur;
 function home(){const {q}=store();G=null;show('home');lights();const next=q.findIndex((x,i)=>!full(x)&&open(q,i)),go=next<0?last(q):next;
   $('go').textContent=next<0?'See today’s result':`${begun(q[next])?'Carry on with':'Play'} today’s Q${next+1}`;stage(go);$('go').onclick=()=>daily(go);
-  $('today').innerHTML=q.map((x,i)=>`<div class="q${i+1} ${full(x)?'has':''}"><b>Q${i+1}</b><span>${full(x)?num(total(x)):!i?'For all':open(q,i)?'Open':`Needs ${S[i].opens}`}</span></div>`).join('')}
+  $('fresh1').hidden=!RULES.testing||!q.some(begun);$('today').innerHTML=q.map((x,i)=>`<div class="q${i+1} ${full(x)?'has':''}"><b>Q${i+1}</b><span>${full(x)?num(total(x)):!i?'For all':open(q,i)?'Open':`Needs ${S[i].opens}`}</span></div>`).join('')}
 function daily(s){const d=today(),{q}=store();G={day:d,s,rs:rounds(`day${d}-${s}`,dealt(d,s),s),res:q[s].res,cur:q[s].cur};full(G)?end():round()}
 function practice(s){const sd=Math.random()+'';G={day:null,s,rs:rounds(sd,draw5(s,sd+'five'),s),res:[],cur:null};round()}
 
@@ -292,7 +297,8 @@ function end(){stage(G.s);show('end');lights();const p=G.day==null,q=p?null:stor
   const rows=(res,rs,i)=>res.map((r,k)=>{const q=rs[k],t=T[q.a];return`<li class="q${i+1}">${thumb(t,'#faf8ff')}<div><b>${t.name}</b><small>${label(q)}, ${r.pts?secs(r.ms)+' s':'missed'}${r.pts&&r.miss?', 1 wrong':''}</small></div><em class="${col(r.pts)}">${r.pts}</em></li>`}).join('');
   $('rows').innerHTML=p?rows(G.res,G.rs,G.s):[...done].reverse().map(i=>rows(q[i].res,rounds(`day${G.day}-${i}`,dealt(G.day,i),i),i)).join('');
   if(!p)$('text').textContent=[`TrackMap #${G.day+1}`,...done.map(i=>`Q${i+1} ${num(total(q[i]))} ${squares(q[i],i)}`),...[moment(q,G.day),'Can you beat me?',R.link].filter(Boolean)].join('\n');
-  $('text').hidden=$('share').hidden=p;$('share').textContent='Share my score';$('share').className=through?'out':'main';$('again').hidden=!p;$('again').textContent=`Practise Q${G.s+1} again`;$('again').onclick=()=>practice(G.s);$('end').scrollTop=0}
+  $('text').hidden=$('share').hidden=p;$('fresh2').hidden=!RULES.testing||p;$('share').textContent='Share my score';$('share').className=through?'out':'main';$('again').hidden=!p;$('again').textContent=`Practise Q${G.s+1} again`;$('again').onclick=()=>practice(G.s);$('end').scrollTop=0}
+$('fresh1').onclick=$('fresh2').onclick=fresh;
 // The phone's share sheet where the browser allows it, otherwise copy
 $('share').onclick=async()=>{const text=$('text').textContent,b=$('share');
   let can=false;try{can=!!navigator.canShare?.({text})}catch{}
