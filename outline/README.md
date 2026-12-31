@@ -25,3 +25,6 @@ With `scoring:'lap'`, a stage's result is one lap time: the five answer times ad
 
 ## How it works
 A one-screen explanation shows the first time someone plays, then only from the "How it works" link on the home screen. The phone remembers it has been seen under `trackmap-outline-intro`.
+
+## Speeds
+`drawOut` and `zoomOut` are how long a flying lap or zoom out takes to finish. A stage can set its own: Q1's flying lap takes 15 s, Q2's take 9 s (rounds 4 and 5 are `back`, in reverse) and Q3's zoom outs take 8 s.

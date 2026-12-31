@@ -134,25 +134,25 @@ const RULES={
   read:2,               // seconds to read the four names before the circuit appears and the clock starts
   grace:1,              // seconds before the points start to fall
   time:20,              // seconds until the points reach `least`
-  slow:{zoom:30,draw:30,sector:25,spin:25,mirror:25,pick:25}, // the same, for rounds that need longer
-  zoomOut:15,           // seconds for the zoom-out to show the whole circuit
+  slow:{zoom:30,draw:30,back:30,sector:25,spin:25,mirror:25,pick:25}, // the same, for rounds that need longer
+  zoomOut:15,           // seconds for the zoom-out to show the whole circuit, unless a stage sets its own
   zoomStart:.17,        // how much of the circuit shows at first
-  drawOut:15,           // seconds for the flying lap to finish
+  drawOut:15,           // seconds for the flying lap to finish, unless a stage sets its own
   spin:24,              // degrees a second for the rotating rounds
   good:100,             // a round with this many points or more counts as a good one
   quick:2,              // an answer within this many seconds gets a pop-up
-  quickLap:4,           // the same, for a flying lap
+  quickLap:.27,         // the same, for a flying lap: the share of the lap drawn
   runs:[3,7,14,30,50,100,200,365], // days in a row that get a pop-up
   link:'',              // the game's public address, added to shared results once it has one
-  // The stages. rounds: what each round is (also built but not in use: turned, spin, pick, mirror).
+  // The stages. rounds: what each round is (back is a flying lap in reverse; also built but not in use: turned, spin, pick, mirror).
   // cutoff: the lap time to beat, in seconds, to go through
   // from: the list each round's circuit comes from. alike: wrong answers have similar shapes. opens: with points, the score needed in the stage before
   stages:[
     {rounds:['usual','usual','usual','usual','draw'],from:['now','now','now','now','now'],cutoff:42},
-    {rounds:['draw','draw','draw','draw','draw'],from:['now','now','now','now','now'],opens:700,cutoff:53,
-      about:'Five flying laps. Name each circuit before the lap is finished.'},
-    {rounds:['zoom','sector','zoom','sector','zoom'],from:['now','now','now','now','now'],alike:true,opens:700,cutoff:50,
-      about:'Zoom outs and single sectors, with lookalike answers.'},
+    {rounds:['draw','draw','draw','back','back'],from:['now','now','now','now','now'],opens:700,cutoff:32,drawOut:9,
+      about:'Five faster flying laps. The last two are in reverse.'},
+    {rounds:['zoom','sector','zoom','sector','zoom'],from:['now','now','now','now','now'],alike:true,opens:700,cutoff:32,zoomOut:8,
+      about:'Quick zoom outs and single sectors, with lookalike answers.'},
   ],
   // The lists: now is TRACKS and extra is EXTRA, both in tracks.js. famous is picked from extra by name.
   // extra and famous aren't in use at the moment: they're ready for separate, harder challenges
@@ -160,7 +160,7 @@ const RULES={
 };
 const SECTOR=['Sector 1','Sector 2','Sector 3'],label=q=>q.kind=='sector'?SECTOR[q.sec]+' only':KIND[q.kind][0];
 const KIND={full:['Full circuit','The whole lap in view.'],usual:['Usual view','Which circuit is this?'],turned:['Turned round','It isn’t the way you usually see it.'],zoom:['Zoom out','It starts on one corner.'],
-  spin:['Rotating','It won’t keep still.'],draw:['Flying lap','From the start line, the way they race it. Guess before it finishes.'],sector:['One sector','A third of the lap is all you get.'],pick:['Reversed','You get the name. Pick its outline.'],mirror:['Mirror image','It’s flipped, and it’s rotating.']};
+  spin:['Rotating','It won’t keep still.'],draw:['Flying lap','From the start line, the way they race it. Guess before it finishes.'],back:['Flying lap, in reverse','From the start line, but going backwards.'],sector:['One sector','A third of the lap is all you get.'],pick:['Reversed','You get the name. Pick its outline.'],mirror:['Mirror image','It’s flipped, and it’s rotating.']};
 
 const $=i=>document.getElementById(i),R=RULES,MAX=R.stages[0].rounds.length*R.points,MAXT=MAX.toLocaleString('en-GB'),LAP=R.scoring=='lap';
 // Rounds off each joint so the line stays smooth when it's zoomed in
@@ -204,6 +204,8 @@ function corners(t){const p=t.pts,L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]
 const looks=T.map(t=>{let xx=0,yy=0,xy=0,A=0,L=0;t.pts.forEach((b,i)=>{const a=t.pts.at(i-1),l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;L+=l;A+=(a[0]*b[1]-b[0]*a[1])/2;xx+=l*x*x;yy+=l*y*y;xy+=l*x*y});
   const m=(xx+yy)/2,d=Math.hypot((xx-yy)/2,xy);return[Math.sqrt((m-d)/(m+d)),3*Math.sqrt(Math.abs(A))/L]});
 const others=(a,l)=>LIST[l].filter(j=>j!==a),alike=(a,l)=>others(a,l).sort((i,j)=>gap(a,i)-gap(a,j)).slice(0,8),gap=(a,b)=>Math.hypot(looks[a][0]-looks[b][0],looks[a][1]-looks[b][1]);
+// Flying laps, forwards or backwards, and how long this round takes to show everything
+const isLap=q=>q.kind=='draw'||q.kind=='back',lapSecs=s=>S[s].drawOut||R.drawOut;
 const SPINS=['spin','mirror'];
 function rounds(seed,five,s){const r=rng(seed);let sec=Math.floor(r()*3);return S[s].rounds.map((kind,i)=>{const a=five[i],c=corners(T[a]);
   return{kind,a,opts:shuffle([a,...shuffle(S[s].alike?alike(a,S[s].from[i]):others(a,S[s].from[i]),r).slice(0,3)],r),turn:kind=='turned'||SPINS.includes(kind)?60+Math.round(r()*240):0,dir:r()<.5?-1:1,sec:(sec+i)%3,from:kind=='sector'?(sec+i)%3/3:0,turns:[0,0,0,0].map(()=>60+Math.round(r()*240)),corner:c[Math.floor(r()*c.length)]}})}
@@ -237,11 +239,11 @@ const PASS=`trackmap-outline-${LAP?'laps':'best'}`+TEST,recall=()=>{try{return J
 function pop(list,low,party=low&&list.length){const b=$('pops');b.className=low?'low':'';b.innerHTML=list.map(([h,t])=>`<div><b>${h}</b>${t}</div>`).join('');
   if(party&&!matchMedia('(prefers-reduced-motion:reduce)').matches)b.insertAdjacentHTML('beforeend',Array.from({length:28},(_,i)=>`<i style="background:var(--${i%2?'st':'ink'});--x:${Math.round(Math.random()*360-180)}px;--y:${Math.round(Math.random()*420-90)}px;--r:${Math.round(Math.random()*900)}deg"></i>`).join(''))}
 $('pops').addEventListener('animationend',e=>e.target.remove());
-const drawn=ms=>Math.max(1,Math.round(ms/10/R.drawOut)),clean=q=>full(q)&&q.res.every(r=>got(r)&&!r.miss);
+const drawn=(ms,s)=>Math.max(1,Math.round(ms/10/lapSecs(s))),clean=q=>full(q)&&q.res.every(r=>got(r)&&!r.miss);
 // A quick answer, but only when it beats the ones before it in the stage, so it stays special
-function quickPop(){const k=G.rs.map(q=>q.kind),i=G.res.length-1,r=G.res[i],lap=k[i]=='draw',lim=(lap?R.quickLap:R.quick)*1000;
-  if(!got(r)||r.miss||r.ms>lim||G.res.some((o,j)=>j<i&&(k[j]=='draw')==lap&&got(o)&&!o.miss&&o.ms<=r.ms))return;
-  pop([lap?['Flying!',`You only needed ${drawn(r.ms)}% of the lap`]:['Lightning!',`Named in ${secs(r.ms)} seconds`]])}
+function quickPop(){const i=G.res.length-1,r=G.res[i],lap=isLap(G.rs[i]),lim=(lap?R.quickLap*lapSecs(G.s):R.quick)*1000;
+  if(!got(r)||r.miss||r.ms>lim||G.res.some((o,j)=>j<i&&isLap(G.rs[j])==lap&&got(o)&&!o.miss&&o.ms<=r.ms))return;
+  pop([lap?['Flying!',`You only needed ${drawn(r.ms,G.s)}% of the lap`]:['Lightning!',`Named in ${secs(r.ms)} seconds`]])}
 // At the end of a stage: the best two of these
 function stagePops(){const out=[],mine=total(G),n=G.s+1;if(clean(G))out.push(['Five out of five',`All right first time in Q${n}`]);
   if(G.day!=null){const m=recall(),was=m.best?.[G.s];m.best=m.best||[];m.newBest=m.newBest||[];
@@ -251,8 +253,8 @@ function stagePops(){const out=[],mine=total(G),n=G.s+1;if(clean(G))out.push(['F
 }
   return out.slice(0,2)}
 // The day's best moment, for the shared message
-function moment(q,day){const m=recall(),c=q.findLastIndex(clean),each=lap=>q.flatMap((x,i)=>x.res.filter((r,k)=>got(r)&&!r.miss&&(S[i].rounds[k]=='draw')==lap).map(r=>r.ms)),lap=Math.min(...each(true)),fast=Math.min(...each(false));
-  return c>=0?`All five right first time in Q${c+1}`:m.last===day&&R.runs.includes(m.run)?`${m.run} days in a row`:m.newBest?.includes(day)?`New personal best in Q${m.newBest.lastIndexOf(day)+1}`:lap<=R.quickLap*1000?`Named a flying lap with ${drawn(lap)}% of it drawn`:fast<=R.quick*1000?`Fastest answer: ${secs(fast)} s`:''}
+function moment(q,day){const m=recall(),c=q.findLastIndex(clean),each=lap=>q.flatMap((x,i)=>x.res.filter((r,k)=>got(r)&&!r.miss&&isLap({kind:S[i].rounds[k]})==lap).map(r=>lap?drawn(r.ms,i):r.ms)),lap=Math.min(...each(true)),fast=Math.min(...each(false));
+  return c>=0?`All five right first time in Q${c+1}`:m.last===day&&R.runs.includes(m.run)?`${m.run} days in a row`:m.newBest?.includes(day)?`New personal best in Q${m.newBest.lastIndexOf(day)+1}`:lap<=R.quickLap*100?`Named a flying lap with ${lap}% of it drawn`:fast<=R.quick*1000?`Fastest answer: ${secs(fast)} s`:''}
 function show(id){$('pops').innerHTML='';for(const s of['home','intro','play','end'])$(s).hidden=s!=id;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[]}
 const later=(f,t)=>timers.push(setTimeout(f,t));
 function lights(){$('lights').hidden=!G||!$('home').hidden;if(G)$('lights').innerHTML=G.rs.map((_,i)=>`<i class="${G.res[i]?col(G.res[i]):i==G.res.length?'now':''}"></i>`).join('')}
@@ -272,12 +274,14 @@ function cam(x,y,w,a,flip=1){const b=$('stage').getBoundingClientRect(),k=1/w;$(
 // metres per pixel that fits the circuit at this angle
 function fit(t,a,pts=t.pts){const b=$('stage').getBoundingClientRect(),r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[x,y]of pts){const u=x*c-y*s,v=x*s+y*c;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)}
   const cx=(x0+x1)/2,cy=(y0+y1)/2;return{w:Math.max((x1-x0)/(b.width-48),(y1-y0)/(b.height-76)),x:cx*c+cy*s,y:-cx*s+cy*c}}
-function zoomAt(q,t,ms){const f=fit(t,0),b=$('stage').getBoundingClientRect(),w0=Math.max(t.w,t.h)*R.zoomStart/Math.min(b.width,b.height-40),p=Math.min(1,Math.max(0,ms/1000/R.zoomOut)),w=w0*(f.w/w0)**p,m=(w-w0)/(f.w-w0);
+function zoomAt(q,t,ms){const f=fit(t,0),b=$('stage').getBoundingClientRect(),w0=Math.max(t.w,t.h)*R.zoomStart/Math.min(b.width,b.height-40),p=Math.min(1,Math.max(0,ms/1000/(S[G.s].zoomOut||R.zoomOut))),w=w0*(f.w/w0)**p,m=(w-w0)/(f.w-w0);
   return[q.corner[0]+(f.x-q.corner[0])*m,q.corner[1]+(f.y-q.corner[1])*m,w,0]}
 // The part of the lap that starts `from` of the way round and covers `share` of it
 function part(t,from,share){const p=t.pts,n=p.length,l=t.l||(t.l=p.map((a,i)=>Math.hypot(p[(i+1)%n][0]-a[0],p[(i+1)%n][1]-a[1]))),tot=l.reduce((a,b)=>a+b),mix=(i,d)=>{const a=p[i],b=p[(i+1)%n],f=d/(l[i]||1);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
   let i=0,skip=tot*from;while(skip>l[i]&&i<n-1)skip-=l[i++];let left=tot*Math.min(1,share)+skip;const o=[mix(i,skip)];
   for(;;){if(l[i]>=left||o.length>2*n){o.push(mix(i,Math.min(left,l[i])));return o}left-=l[i];i=(i+1)%n;o.push(p[i])}}
+// The same lap from the same start line, driven the other way
+const backwards=t=>t.back||(t.back={pts:[t.pts[0],...t.pts.slice(1).reverse()]});
 function startLine(t,w){const[a,b]=t.pts,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=-(b[1]-a[1])/l*13*w,y=(b[0]-a[0])/l*13*w;$('line').setAttribute('d',line([[a[0]-x,a[1]-y],[a[0]+x,a[1]+y]]))}
 const line=o=>'M'+o.map(v=>v[0].toFixed(1)+' '+v[1].toFixed(1)).join('L');
 function pose(q,ms){const t=T[q.a];if(q.kind=='zoom')return zoomAt(q,t,ms);
@@ -286,7 +290,7 @@ function pose(q,ms){const t=T[q.a];if(q.kind=='zoom')return zoomAt(q,t,ms);
   if(q.kind=='pick'){const f=fit(t,0);return[f.x,f.y,f.w,0]}const f=fit(t,q.turn);return[f.x,f.y,f.w,q.turn]}
 
 function round(){stage(G.s);const i=G.res.length,q=G.rs[i],t=T[q.a];show('play');lights();
-  $('kind').textContent=label(q);$('road').setAttribute('d',q.kind=='draw'?'':q.kind=='sector'?line(part(t,q.from,1/3)):t.d);$('stage').hidden=false;$('ask').hidden=true;$('picks').className='';$('road').setAttribute('stroke-width',q.kind=='zoom'?9:6);$('lap').setAttribute('d','');$('line').setAttribute('d','');$('map').setAttribute('aria-label','Circuit outline to name');
+  $('kind').textContent=label(q);$('road').setAttribute('d',isLap(q)?'':q.kind=='sector'?line(part(t,q.from,1/3)):t.d);$('stage').hidden=false;$('ask').hidden=true;$('picks').className='';$('road').setAttribute('stroke-width',q.kind=='zoom'?9:6);$('lap').setAttribute('d','');$('line').setAttribute('d','');$('map').setAttribute('aria-label','Circuit outline to name');
   $('done').hidden=true;$('picks').hidden=false;$('lose').classList.remove('on');
   $('picks').innerHTML=q.opts.map((j,k)=>q.kind=='pick'?`<button data-j="${j}" aria-label="Outline ${k+1}">${turned(T[j],q.turns[k])}<small>${T[j].name}</small></button>`:`<button data-j="${j}">${T[j].name}<small>${T[j].place}</small></button>`).join('');
   const begin=()=>{$('ready').hidden=true;$('picks').classList.remove('off');if(q.kind=='pick'){$('stage').hidden=true;$('ask').hidden=false;$('ask').innerHTML=`<h2>${t.name}</h2><p>${t.place}</p>`;$('picks').classList.add('tiles')}if(!G.cur){G.cur={t0:Date.now(),no:[]};keep()}for(const j of G.cur.no)strike(j);tick()};
@@ -298,10 +302,10 @@ const strike=j=>{const b=$('picks').querySelector(`[data-j="${j}"]`);b.classList
 // The lap clock carries on from round to round, and the bar is the time left before the cutoff
 function lapClock(now,ended){const n=G.res.length,c=cut(G.s),over=now>=c,pace=now-c*n/N;$('pts').textContent=ended||!now?lapT(now):lapT(now).slice(0,-2);
   const goal=S[G.s+1]?`reach Q${G.s+2}`:'beat Q3',gap=(Math.abs(pace)/1000).toFixed(1)+(Math.abs(pace)<1e5?' s':'');
-  $('secs').innerHTML=!ended?`<small>To ${goal}, beat</small>${S[G.s].cutoff.toFixed(1)}`:n<N?`<small>Pace to ${goal}</small>${gap} ${pace<0?'ahead':'behind'}`:`<small>Cutoff ${S[G.s].cutoff.toFixed(1)}</small>${gap} ${pace<0?'under':'over'}`;$('secs').className=ended&&pace<0?'up':'';$('bar').firstChild.style.transform=`scaleX(${over?0:1-now/c})`}
+  $('secs').innerHTML=!ended?`<small>${S[G.s+1]?`To ${goal}, beat`:'Time to beat'}</small>${S[G.s].cutoff.toFixed(1)}`:n<N?`<small>Pace to ${goal}</small>${gap} ${pace<0?'ahead':'behind'}`:`<small>Cutoff ${S[G.s].cutoff.toFixed(1)}</small>${gap} ${pace<0?'under':'over'}`;$('secs').className=ended&&pace<0?'up':'';$('bar').firstChild.style.transform=`scaleX(${over?0:1-now/c})`}
 function meter(q,ms,miss){if(LAP)return lapClock(total(G)+ms+miss*R.penalty*1000);
   const p=worth(q.kind,ms,miss);$('pts').innerHTML=`${p}<small>points</small>`;$('secs').textContent=secs(ms)+' s';const b=$('bar').firstChild;b.style.transform=`scaleX(${p/R.points})`}
-function tick(){const q=G.rs[G.res.length],ms=Date.now()-G.cur.t0;if(LAP&&ms>=R.limit*1000)return answer(q,R.limit*1000,0,false);meter(q,ms,G.cur.no.length);if(q.kind=='draw'){startLine(T[q.a],fit(T[q.a],0).w);const o=part(T[q.a],q.from,ms/1000/R.drawOut),c=o.at(-1);$('road').setAttribute('d',line(o));const L=$('lap');L.setAttribute('d',`M${c[0]} ${c[1]}h.01`);L.setAttribute('stroke',stc());L.setAttribute('stroke-width',16)}
+function tick(){const q=G.rs[G.res.length],ms=Date.now()-G.cur.t0;if(LAP&&ms>=R.limit*1000)return answer(q,R.limit*1000,0,false);meter(q,ms,G.cur.no.length);if(isLap(q)){startLine(T[q.a],fit(T[q.a],0).w);const o=part(q.kind=='back'?backwards(T[q.a]):T[q.a],q.from,ms/1000/lapSecs(G.s)),c=o.at(-1);$('road').setAttribute('d',line(o));const L=$('lap');L.setAttribute('d',`M${c[0]} ${c[1]}h.01`);L.setAttribute('stroke',stc());L.setAttribute('stroke-width',16)}
   if(q.kind!='pick')cam(...pose(q,ms));raf=requestAnimationFrame(tick)}
 $('picks').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!G?.cur)return;const q=G.rs[G.res.length],j=+b.dataset.j,ms=LAP?Math.min(R.limit*1000,Date.now()-G.cur.t0):Date.now()-G.cur.t0;
   if(j==q.a)return answer(q,ms,worth(q.kind,ms,G.cur.no.length),true);
