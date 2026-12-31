@@ -469,7 +469,7 @@ const sumOf=ps=>ps.reduce((t,p,i)=>t+p*MULT[i],0),sum=()=>sumOf(state.res.map(r=
 const fmt=n=>n.toLocaleString('en-GB');
 const far=(r,i)=>i<BONUS?(r.d<1?'under 1 km':fmt(Math.round(r.d))+' km'):(r.d<10?'spot on':fmt(Math.round(r.d))+' m');
 const plain=s=>s.replace(/^the /,''),cap=s=>s[0].toUpperCase()+s.slice(1);
-const save=()=>{if(mode==='daily')store.set('ttt-day',state)};
+const save=()=>{if(mode==='daily')store.set('ttt-day',{...state,ids:set.rounds.map(t=>t.id)})};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nice=(d,o={weekday:'long',day:'numeric',month:'long'})=>new Intl.DateTimeFormat('en-GB',{...o,timeZone:'UTC'}).format(new Date(d+'T12:00Z')).replace(',','');
 const OSM='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';
@@ -597,7 +597,10 @@ $('sample').onclick=()=>{rival={day:today,p:[97,60,88,35,79],nick:'Tom K',sample
 // ---------- today ----------
 function heroArt(){const r='d="M50 118 L22 55 A33 33 0 1 1 78 55 L50 118" fill="none"';
   return`<svg viewBox="0 0 390 288" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-400" width="1190" height="372" fill="#2B2440"/><path d="M-400 262Q120 200 790 262V372H-400Z" fill="#15131C"/><g transform="translate(17 -6) scale(3.55)"><path ${r} stroke="#FAF8FF" stroke-width="23"/><path ${r} stroke="#B975FF" stroke-width="23" stroke-dasharray="4 4"/><path ${r} stroke="#0D0B13" stroke-width="19"/><path ${r} stroke="#FAF8FF" stroke-dasharray="5 5"/><g transform="translate(20 27) rotate(-62)"><rect x="-5" y="-2.6" width="10" height="5.2" rx="1.6" fill="#FAF8FF"/><rect x="-1" y="-2" width="3" height="4" rx=".8" fill="#0D0B13"/></g></g><image href="icons/globe-small.webp" x="130" y="54" width="129" height="129"/></svg>`}
-function daily(){mode='daily';set=dailySet(today);const s=store.get('ttt-day',null);state=s?.date===today&&s.v===4?s:{v:4,date:today,res:[]}}
+function daily(){mode='daily';set=dailySet(today);const s=store.get('ttt-day',null);state={v:4,date:today,res:[]};
+  // Rounds already played keep the questions they were played with, even if new questions have changed today's five since.
+  const had=s?.date===today&&s.v===4&&s.ids?.map(id=>ASK.find(t=>t.id===id));
+  if(had&&had.length===5&&had.every(Boolean)){state=s;if(s.res.length)set={...set,rounds:had}}}
 function home(){
   daily();if(state.res.length>=5){if(!stats.days[today])count();return result()}
   show('today',streak()?`${streak()}-day streak`:dayNo>0?'Day '+dayNo:'Preview');
@@ -672,7 +675,7 @@ async function restore(key){
     const s=r.data;if(s&&typeof s==='object'){const days={...stats.days,...s.days},found=[...new Set([...s.found||[],...stats.found])].filter(g=>GARAGE.includes(g)),later=s.last>(stats.last||'')?s:stats;
       Object.assign(stats,{days,found,best:Math.max(stats.best,+s.best||0),last:later.last,streak:+later.streak||0,safety:later.safety});store.set('ttt-stats',stats);
       // If today's five were already played on the other phone, they can't be played again here
-      const t=days[today];if(t&&!(store.get('ttt-day',null)?.date===today&&store.get('ttt-day',null).res.length>=5)){const q=dailySet(today).rounds;store.set('ttt-day',{v:4,date:today,counted:true,finds:[],res:t.p.map(p=>({p,d:p?Math.round(20-700*Math.log(p/100)):9999})),bonus:t.c==null?undefined:{p:t.c,d:Math.round(25-250*Math.log(Math.max(1,t.c)/100))}})}}
+      const t=days[today];if(t&&!(store.get('ttt-day',null)?.date===today&&store.get('ttt-day',null).res.length>=5)){const q=dailySet(today).rounds;store.set('ttt-day',{v:4,date:today,ids:q.map(t=>t.id),counted:true,finds:[],res:t.p.map(p=>({p,d:p?Math.round(20-700*Math.log(p/100)):9999})),bonus:t.c==null?undefined:{p:t.c,d:Math.round(25-250*Math.log(Math.max(1,t.c)/100))}})}}
     you()}catch(e){el.querySelector('.err').textContent=e.message;a.disabled=false}}}
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ukDate()!==today&&(!$('play').hidden?mode==='practice':true))location.reload()});
