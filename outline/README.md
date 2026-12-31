@@ -9,7 +9,7 @@ Name the circuit from its outline, against the clock. A trial, separate from the
 
 Start lines: `TRACKS` read from the official circuit maps; `EXTRA` from OpenStreetMap, using the middle of the pit lane where no start line is mapped.
 
-Circuit shapes © OpenStreetMap contributors (ODbL). Archivo font under the SIL Open Font License (`fonts/OFL.txt`).
+Circuit shapes © OpenStreetMap contributors (ODbL). Barlow Condensed font under the SIL Open Font License (`fonts/OFL.txt`).
 
 ## Pop-ups
 Short pop-ups appear and go by themselves: a quick answer (`quick`, `quickLap`), and at the end of a stage up to two of five out of five, days in a row (`runs`) and a new personal best. Nothing is collected or shown as a list; the phone only remembers the best score for each stage and the run of days. The shared message carries the day's best moment.
