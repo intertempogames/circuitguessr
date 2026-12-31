@@ -32,13 +32,18 @@ header{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;paddin
 /* Home */
 #hero{flex:1 1 200px;min-height:170px;max-height:380px;background:#2b2440;display:block;width:100%}
 #home h1{font-size:34px}
-#how{list-style:none;padding:0;display:grid;gap:7px;color:var(--mute)}#how b{color:var(--ink)}
+#howto{align-self:center;min-height:44px;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+/* How it works */
+#intro .pad{margin:auto 0;gap:20px}#intro h1{font-size:34px}
+#how{list-style:none;padding:0;display:grid;gap:16px;color:var(--mute);line-height:1.35}#how b{display:block;color:var(--ink);font-size:20px;line-height:1.2;margin-bottom:3px}
+#demo{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}#demo div{display:flex;gap:3px;position:relative;margin:4px 0 6px}#demo i{font-style:normal;background:var(--st);color:var(--on);padding:9px 0;text-align:center;min-width:0}#demo u{flex:1;border-right:4px solid var(--ink);background:var(--deep)}#demo p{display:flex;justify-content:space-between}#demo span{color:var(--mute)}
+@media(max-height:620px){#intro .pad{gap:12px}#intro h1{font-size:28px}#how{gap:10px;font-size:15px}#how b{font-size:18px}}
 /* Round */
 #play{overflow:hidden}
 #clock{flex:none;display:grid;grid-template-columns:1fr auto;align-items:end;gap:0 12px;padding:4px 20px 8px}
-#pts{font-size:46px;font-variant-numeric:tabular-nums}#pts small{font-size:16px;font-weight:700;font-stretch:100%;letter-spacing:0;color:var(--mute);margin-left:6px}
-#secs{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.5}
-#secs small{display:block;font-size:13px;color:var(--mute);line-height:1.2}#secs{text-align:right;line-height:1.25}#secs.up{color:var(--st)}
+#pts{font-size:42px;font-variant-numeric:tabular-nums}#pts small{font-size:16px;font-weight:700;font-stretch:100%;letter-spacing:0;color:var(--mute);margin-left:6px}
+#secs{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.5}
+#clock>div{min-width:0}#clock #tot,#secs small{display:block;font-weight:700;font-size:13px;color:var(--mute);line-height:1.2}#secs{text-align:right;line-height:1.25;white-space:nowrap}#secs.up{color:var(--st)}
 #bar{grid-column:1/-1;height:8px;background:var(--deep)}#bar i{display:block;height:8px;width:100%;background:var(--st);transform-origin:0 0}
 #stage{flex:1;min-height:0;position:relative;background:var(--deep);overflow:hidden}
 #stage svg{position:absolute;inset:0;width:100%;height:100%}
@@ -83,7 +88,7 @@ header{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;paddin
 pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;font:500 16px/1.5 Archivo,Arial,sans-serif;-webkit-user-select:text;user-select:text}
 @media(max-width:359px){#today .has span{font-size:14px;line-height:1.3}#done h2{font-size:18px}#done h2.long{font-size:16px}#done p{font-size:13px}#card{column-gap:9px}#flag{width:36px;height:27px}#done #fact{margin-top:4px;font-size:12.3px}#picks button{font-size:15px;padding:4px 6px}#picks small{font-size:13px}}
 @media(max-height:620px){#picks,#done{height:148px;padding-top:10px;padding-bottom:10px}#pts{font-size:36px}#hero{min-height:120px}}
-@media(max-width:359px){#pts{font-size:31px}#secs{font-size:19px}}
+@media(max-width:359px){#pts{font-size:31px}#secs{font-size:17px}}
 @media(prefers-reduced-motion:reduce){#lose.on{animation-timing-function:step-end}}
 </style></head><body>
 <div id="app">
@@ -92,11 +97,13 @@ pre{white-space:pre-wrap;background:var(--deep);border-radius:6px;padding:12px;f
 <main id="home" class="screen"><svg id="hero" viewBox="0 0 390 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div class="kerb"></div>
 <div class="pad"><h1>Name the circuit. Beat the clock.</h1>
 <button class="main" id="go"></button><div id="today"></div><button class="out" id="fresh1">Play the daily again (testing)</button>
-<ul id="how"></ul><div class="pair"><button class="out q1" id="prac1">Practise Q1</button><button class="out q2" id="prac2">Practise Q2</button><button class="out q3" id="prac3">Practise Q3</button></div>
+<button id="howto">How it works</button><div class="pair"><button class="out q1" id="prac1">Practise Q1</button><button class="out q2" id="prac2">Practise Q2</button><button class="out q3" id="prac3">Practise Q3</button></div>
 <p class="fine">TrackMap is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA 1, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V. Circuit shapes © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></div></main>
 
+<main id="intro" class="screen" hidden><div class="pad"><h1>How it works</h1><ol id="how"></ol><div id="demo" aria-hidden="true"></div><button class="main" id="start"></button></div></main>
+
 <main id="play" class="screen" hidden>
-<div id="clock"><div id="pts" class="big"></div><div id="secs"></div><div id="bar"><i></i></div></div>
+<div id="clock"><div><small id="tot">Total time</small><div id="pts" class="big"></div></div><div id="secs"></div><div id="bar"><i></i></div></div>
 <div id="stage"><svg id="map" role="img" aria-label="Circuit outline"><g id="cam"><path id="road" fill="none" stroke="#faf8ff" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path id="line" fill="none" stroke="#faf8ff" stroke-width="4" vector-effect="non-scaling-stroke"/><path id="lap" fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g></svg><div id="kind"></div><div id="lose" class="big" aria-hidden="true"></div><div id="ready"><h2></h2><p></p></div></div>
 <div id="ask" hidden></div><div id="picks"></div>
 <div id="done" hidden><div aria-live="polite" id="card"><img id="flag" alt="" width="52" height="39"><h2></h2><p></p><p id="fact"></p></div><button class="main" id="next"></button></div>
@@ -123,6 +130,7 @@ const RULES={
   wrong:100,            // lost for each wrong answer
   least:20,             // the clock never takes a round below this
   intro:1.2,            // seconds the round's title shows on its own, when the kind of round changes
+  goal:1.8,             // the same, before a stage's first round, to read the time to beat
   read:2,               // seconds to read the four names before the circuit appears and the clock starts
   grace:1,              // seconds before the points start to fall
   time:20,              // seconds until the points reach `least`
@@ -243,15 +251,15 @@ function stagePops(){const out=[],mine=total(G),n=G.s+1;if(clean(G))out.push(['F
 // The day's best moment, for the shared message
 function moment(q,day){const m=recall(),c=q.findLastIndex(clean),each=lap=>q.flatMap((x,i)=>x.res.filter((r,k)=>got(r)&&!r.miss&&(S[i].rounds[k]=='draw')==lap).map(r=>r.ms)),lap=Math.min(...each(true)),fast=Math.min(...each(false));
   return c>=0?`All five right first time in Q${c+1}`:m.last===day&&R.runs.includes(m.run)?`${m.run} days in a row`:m.newBest?.includes(day)?`New personal best in Q${m.newBest.lastIndexOf(day)+1}`:lap<=R.quickLap*1000?`Named a flying lap with ${drawn(lap)}% of it drawn`:fast<=R.quick*1000?`Fastest answer: ${secs(fast)} s`:''}
-function show(id){$('pops').innerHTML='';for(const s of['home','play','end'])$(s).hidden=s!=id;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[]}
+function show(id){$('pops').innerHTML='';for(const s of['home','intro','play','end'])$(s).hidden=s!=id;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[]}
 const later=(f,t)=>timers.push(setTimeout(f,t));
 function lights(){$('lights').hidden=!G||!$('home').hidden;if(G)$('lights').innerHTML=G.rs.map((_,i)=>`<i class="${G.res[i]?col(G.res[i]):i==G.res.length?'now':''}"></i>`).join('')}
 
 // beat: good enough in stage i to go through
 const beat=(x,i)=>full(x)&&(LAP?total(x)<cut(i):!!S[i+1]&&total(x)>=S[i+1].opens),open=(q,i)=>!i||beat(q[i-1],i-1)&&open(q,i-1),last=q=>q.findLastIndex(full),begun=q=>q.res.length||q.cur;
 function home(){const {q}=store();G=null;show('home');lights();const next=q.findIndex((x,i)=>!full(x)&&open(q,i)),go=next<0?last(q):next;
-  $('go').textContent=next<0?'See today’s result':`${begun(q[next])?'Carry on with':'Play'} today’s Q${next+1}`;stage(go);$('go').onclick=()=>daily(go);
-  $('fresh1').hidden=!RULES.testing||!LAP&&!q.some(begun);$('today').innerHTML=q.map((x,i)=>`<div class="q${i+1} ${full(x)?'has':''}"><b>Q${i+1}</b><span>${full(x)?show1(total(x)):!i?'For all':open(q,i)?'Open':LAP?`Beat Q${i}`:`Needs ${S[i].opens}`}</span></div>`).join('')}
+  $('go').textContent=next<0?'See today’s result':`${begun(q[next])?'Carry on with':'Play'} today’s Q${next+1}`;stage(go);$('go').onclick=()=>first(()=>daily(go));
+  $('fresh1').hidden=!RULES.testing||!LAP&&!q.some(begun);$('today').innerHTML=q.map((x,i)=>`<div class="q${i+1} ${full(x)?'has':''}"><b>Q${i+1}</b><span>${full(x)?show1(total(x)):LAP?open(q,i)?`Beat ${S[i].cutoff} s`:'Locked':!i?'For all':open(q,i)?'Open':`Needs ${S[i].opens}`}</span></div>`).join('')}
 // Fetches the stage's flags ahead of time, so each one is ready when its round ends
 const flags=()=>G.rs.forEach(q=>{const F=FACTS[T[q.a].name];if(F)new Image().src=`flags/${F[0]}.svg`});
 function daily(s){const d=today(),{q}=store();G={day:d,s,rs:rounds(`day${d}-${s}`,dealt(d,s),s),res:q[s].res,cur:q[s].cur};full(G)?end():(flags(),round())}
@@ -282,12 +290,13 @@ function round(){stage(G.s);const i=G.res.length,q=G.rs[i],t=T[q.a];show('play')
   const begin=()=>{$('ready').hidden=true;$('picks').classList.remove('off');if(q.kind=='pick'){$('stage').hidden=true;$('ask').hidden=false;$('ask').innerHTML=`<h2>${t.name}</h2><p>${t.place}</p>`;$('picks').classList.add('tiles')}if(!G.cur){G.cur={t0:Date.now(),no:[]};keep()}for(const j of G.cur.no)strike(j);tick()};
   meter(q,0,0);
   if(G.cur)return begin();
-  $('ready').hidden=false;$('picks').classList.add('off');$('ready').children[0].textContent=`Q${G.s+1}, round ${i+1}`;$('ready').children[1].innerHTML=`${label(q)}<br>${KIND[q.kind][1]}`;const names=()=>{$('picks').classList.remove('off');later(begin,R.read*1000)};
-  i&&G.rs[i-1].kind==q.kind?names():later(names,R.intro*1000)}
+  $('ready').hidden=false;$('picks').classList.add('off');$('ready').children[0].textContent=`Q${G.s+1}, round ${i+1}`;$('ready').children[1].innerHTML=`${label(q)}<br>${KIND[q.kind][1]}`;if(LAP&&!i){$('ready').children[0].textContent=`Beat ${S[G.s].cutoff} seconds`;$('ready').children[1].innerHTML=`in total ${S[G.s+1]?`to reach Q${G.s+2}`:'to finish Q3 under the cutoff'}.<br>Five circuits, starting now.`}const names=()=>{$('picks').classList.remove('off');later(begin,R.read*1000)};
+  i&&G.rs[i-1].kind==q.kind?names():later(names,(LAP&&!i?R.goal:R.intro)*1000)}
 const strike=j=>{const b=$('picks').querySelector(`[data-j="${j}"]`);b.classList.add('no');b.disabled=true};
 // The lap clock carries on from round to round, and the bar is the time left before the cutoff
 function lapClock(now,ended){const n=G.res.length,c=cut(G.s),over=now>=c,pace=now-c*n/N;$('pts').textContent=ended||!now?lapT(now):lapT(now).slice(0,-2);
-  $('secs').innerHTML=ended?`<small>${n<N?'Cutoff pace':'Cutoff'}</small>${delta(pace)}`:`<small>Cutoff</small>${lapT(c)}`;$('secs').className=ended&&pace<0?'up':'';$('bar').firstChild.style.transform=`scaleX(${over?0:1-now/c})`}
+  const goal=S[G.s+1]?`reach Q${G.s+2}`:'beat Q3',gap=(Math.abs(pace)/1000).toFixed(1)+(Math.abs(pace)<1e5?' s':'');
+  $('secs').innerHTML=!ended?`<small>To ${goal}, beat</small>${S[G.s].cutoff.toFixed(1)}`:n<N?`<small>Pace to ${goal}</small>${gap} ${pace<0?'ahead':'behind'}`:`<small>Cutoff ${S[G.s].cutoff.toFixed(1)}</small>${gap} ${pace<0?'under':'over'}`;$('secs').className=ended&&pace<0?'up':'';$('bar').firstChild.style.transform=`scaleX(${over?0:1-now/c})`}
 function meter(q,ms,miss){if(LAP)return lapClock(total(G)+ms+miss*R.penalty*1000);
   const p=worth(q.kind,ms,miss);$('pts').innerHTML=`${p}<small>points</small>`;$('secs').textContent=secs(ms)+' s';const b=$('bar').firstChild;b.style.transform=`scaleX(${p/R.points})`}
 function tick(){const q=G.rs[G.res.length],ms=Date.now()-G.cur.t0;if(LAP&&ms>=R.limit*1000)return answer(q,R.limit*1000,0,false);meter(q,ms,G.cur.no.length);if(q.kind=='draw'){startLine(T[q.a],fit(T[q.a],0).w);const o=part(T[q.a],q.from,ms/1000/R.drawOut),c=o.at(-1);$('road').setAttribute('d',line(o));const L=$('lap');L.setAttribute('d',`M${c[0]} ${c[1]}h.01`);L.setAttribute('stroke',stc());L.setAttribute('stroke-width',16)}
@@ -320,8 +329,8 @@ const thumb=(t,c)=>`<svg viewBox="${-t.w/2} ${-t.h/2} ${t.w} ${t.h}" aria-hidden
 // The stage's colour for a good round, white for a slow or shaky one, black for a miss
 const squares=(q,i)=>q.res.map(r=>({s:['🟨','🟩','🟪'][i],h:'⬜',z:'⬛'})[col(r)]).join('');
 function end(){stage(G.s);show('end');lights();const p=G.day==null,q=p?null:store(G.day).q,done=p?[]:q.map((_,i)=>i).filter(i=>full(q[i])),many=done.length>1,n=done.length,more=!p&&n<S.length,through=more&&open(q,n);
-  $('score').className=(many?`score both n${n}`:'score')+(LAP?' lap':'');$('score').innerHTML=many?done.map(i=>`<div class="q${i+1}">Q${i+1}<div class="big two">${show1(total(q[i]))}</div>${LAP?`<small>${delta(total(q[i])-cut(i))}</small>`:''}</div>`).join(''):`<div>${p?'Practice':`Daily #${G.day+1}`}, Q${G.s+1}<div class="big">${show1(total(G))}</div></div><div>${LAP?gapTo(G,G.s):`out of ${MAXT}`}</div>`;
-  const over=LAP&&!p&&!through?n-1:-1;$('gate').hidden=!more&&over<0;if(over>=0){const ok=beat(q[over],over);$('gate').innerHTML=`<h2>${ok?'You beat every cutoff today':more?`Not through to Q${n+1} this time`:`Over the Q${n} cutoff this time`}</h2><p>${ok?'':`The cutoff was ${lapT(cut(over))}${more?`, and beating it opens Q${n+1}`:''}. `}There’s a new set tomorrow.</p>`}else if(more)$('gate').innerHTML=through?`<h2>You’re through to Q${n+1}</h2><p>${S[n].about}</p><button class="main q${n+1}" id="up">${begun(q[n])?'Carry on with':'Play'} Q${n+1}</button>`:`<h2>Q${n+1} opens at ${S[n].opens}</h2><p>You were ${S[n].opens-total(q[n-1])} short in Q${n}. There’s a new set tomorrow.</p>`;
+  $('score').className=(many?`score both n${n}`:'score')+(LAP?' lap':'');$('score').innerHTML=many?done.map(i=>`<div class="q${i+1}">Q${i+1}<div class="big two">${show1(total(q[i]))}</div>${LAP?`<small>${delta(total(q[i])-cut(i))}</small>`:''}</div>`).join(''):`<div>${p?'Practice':`Daily #${G.day+1}`}, Q${G.s+1}<div class="big">${show1(total(G))}</div></div><div>${LAP?gapTo(G,G.s).replace('the cutoff',`the ${S[G.s].cutoff}-second cutoff`):`out of ${MAXT}`}</div>`;
+  const over=LAP&&!p&&!through?n-1:-1;$('gate').hidden=!more&&over<0;if(over>=0){const ok=beat(q[over],over);$('gate').innerHTML=`<h2>${ok?'You beat every cutoff today':more?`Not through to Q${n+1} this time`:`Over the Q${n} cutoff this time`}</h2><p>${ok?'':`Your total was ${lapT(total(q[over]))}. You needed to beat ${S[over].cutoff} seconds. `}There’s a new set tomorrow.</p>`}else if(more)$('gate').innerHTML=through?`<h2>You’re through to Q${n+1}</h2><p>${LAP?`Now beat ${S[n].cutoff} seconds${S[n+1]?` to reach Q${n+2}`:''}. `:''}${S[n].about}</p><button class="main q${n+1}" id="up">${begun(q[n])?'Carry on with':'Play'} Q${n+1}</button>`:`<h2>Q${n+1} opens at ${S[n].opens}</h2><p>You were ${S[n].opens-total(q[n-1])} short in Q${n}. There’s a new set tomorrow.</p>`;
   if(through)$('up').onclick=()=>daily(n);
   const rows=(res,rs,i)=>res.map((r,k)=>{const q=rs[k],t=T[q.a];return`<li class="q${i+1}">${thumb(t,'#faf8ff')}<div><b>${t.name}</b><small>${label(q)}${LAP?`${r.miss?`, ${r.miss} wrong`:''}${r.out?', out of time':''}`:`, ${r.pts?secs(r.ms)+' s':'missed'}${r.pts&&r.miss?', 1 wrong':''}`}</small></div><em class="${col(r)}">${LAP?lapT(cost(r)):r.pts}</em></li>`}).join('');
   $('rows').innerHTML=p?rows(G.res,G.rs,G.s):[...done].reverse().map(i=>rows(q[i].res,rounds(`day${G.day}-${i}`,dealt(G.day,i),i),i)).join('');
@@ -337,9 +346,19 @@ $('share').onclick=async()=>{const text=$('text').textContent,b=$('share');
 function finish(){const list=stagePops();end();
   pop(list,true,list.length||(G.day!=null&&beat(G,G.s)))} // getting through has its own card, so it only adds confetti
 $('next').onclick=()=>G.res.length<N?round():finish();
-for(const i of S.keys())$(`prac${i+1}`).onclick=()=>practice(i);$('logo').onclick=home;
+for(const i of S.keys())$(`prac${i+1}`).onclick=()=>first(()=>practice(i));$('logo').onclick=home;
 addEventListener('resize',()=>{if(!$('play').hidden&&!G.cur&&!$('done').hidden){const f=fit(T[G.rs[G.res.length-1].a],0);cam(f.x,f.y,f.w,0)}});
-$('how').innerHTML=[`<b>Read the names first.</b> The circuit appears two seconds later and the clock starts.`,...(LAP?[`<b>Set a lap time.</b> Your five answers add up to one lap.`,`<b>Be right.</b> A wrong answer adds a ${R.penalty}-second penalty.`,`<b>Beat the ${R.stages[0].cutoff}-second cutoff to reach Q2</b>, which is all flying laps, and then Q3.`]:[`<b>Be quick.</b> Each round starts at ${R.points} points and they soon drop.`,`<b>Be right.</b> A wrong answer costs ${R.wrong}.`,`<b>Score ${S[1].opens} to reach Q2</b>, which is all flying laps, and again for Q3.`])].map(x=>`<li>${x}</li>`).join('');
+// How it works: shown by itself the first time someone plays, and from the link on the home screen after that
+const HOW=LAP?[[`Name five circuits`,`Read the four names, then tap the right one as fast as you can when the outline appears.`],
+    [`Five answers, one total time`,`A wrong guess adds ${R.penalty} seconds.`],[`Beat ${S[0].cutoff} seconds to reach Q2`,`Then beat ${S[1].cutoff} seconds in Q2 to reach Q3.`]]
+  :[[`Name five circuits`,`Read the four names, then tap the right one when the outline appears.`],[`Be quick`,`Each round starts at ${R.points} points and they soon drop. A wrong answer costs ${R.wrong}.`],[`Score ${S[1].opens} to reach Q2`,`Then score ${S[2].opens} in Q2 to reach Q3.`]];
+$('how').innerHTML=HOW.map(([h,t])=>`<li><b>${h}</b>${t}</li>`).join('');
+// An example: five answers adding up to less than the cutoff
+if(LAP){const eg=[.15,.2,.12,.17,.19].map(x=>Math.round(x*S[0].cutoff*10)/10);$('demo').innerHTML=`<p><span>For example</span><span>Beat ${S[0].cutoff}</span></p><div>${eg.map(x=>`<i style="flex:0 1 ${x/S[0].cutoff*100}%">${x.toFixed(1)}</i>`).join('')}<u></u></div><p>Total ${eg.reduce((a,b)=>a+b).toFixed(1)}: through to Q2</p>`}
+const SEEN='trackmap-outline-intro';let seen=false;try{seen=!!localStorage.getItem(SEEN)}catch{}
+function intro(go){show('intro');$('start').textContent=go?'Start':'Got it';$('start').onclick=()=>{seen=true;try{localStorage.setItem(SEEN,1)}catch{}(go||home)()};$('intro').scrollTop=0}
+const first=go=>seen?go():intro(go);
+$('howto').onclick=()=>intro();
 {const t=T.find(t=>t.name=='Suzuka'),k=Math.min(330/t.w,220/t.h);$('hero').innerHTML=`<g transform="translate(195 150) scale(${k})" fill="none" stroke-linejoin="round"><path d="${t.d}" stroke="#b975ff" stroke-width="${26/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${26/k}" stroke-dasharray="${9/k} ${9/k}"/><path d="${t.d}" stroke="#0c0b11" stroke-width="${19/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${1.6/k}" stroke-dasharray="${7/k} ${7/k}"/></g>`}
 home();
 }

@@ -22,3 +22,6 @@ With `scoring:'lap'`, a stage's result is one lap time: the five answer times ad
 
 ## Flags and facts
 `facts.js` holds the flag, place, last winner and race lap record for each current circuit. Update it after each race. A round shows the winner one day and the lap record another. The flags in `flags/` are from flag-icons (MIT, see `flags/LICENSE`).
+
+## How it works
+A one-screen explanation shows the first time someone plays, then only from the "How it works" link on the home screen. The phone remembers it has been seen under `trackmap-outline-intro`.
