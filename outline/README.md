@@ -41,3 +41,7 @@ The page notes where the player is (`trackmap-outline-spot`), so if it reloads b
 `logo/` holds AB's chosen symbol, "Hot lap" (31 December 2026), from the brand kit. The home screen draws it once, when the game opens. `share-preview.png` is for `og:image` once there is a public address; the 192, 512 and maskable icons are for a web manifest then.
 
 `count.js` is a copy of `stats/count.js` on branch `claude/project-thread-7d2po0`, whose README explains the counting. It does nothing, and its notice on "How it works" stays hidden, until `RULES.testing` is false and `RULES.link` is set. `RULES.first` must then equal `FIRST` in the Worker's settings.
+
+## Extra sectors
+
+In single-sector rounds a stuck player can tap "Show another sector" for `RULES.sector` seconds, up to twice. It isn't a wrong answer, so it doesn't raise the penalties. The count is saved as `more` on the round, shown in the result and the shared message, and sent to the play counter as a sixth value for each round.
