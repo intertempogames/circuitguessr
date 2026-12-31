@@ -31,7 +31,7 @@ The hooks are in `outline/index.html` on `claude/project-thread-mgjjnz`, with a 
 `COUNT.story(day, circuit)` counts a circuit's full story being opened, once a day per phone and circuit.
 
 ## Tests
-`node stats/tests/sums.mjs` checks the report against simulated players. `node stats/tests/play.cjs <game folder> <address>` plays the real game in a browser.
+`node stats/tests/bonus.cjs <address> <key>` plays Q3, the bonus round, the vote and a story in the real game. `node stats/tests/sums.mjs` checks the report against simulated players. `node stats/tests/play.cjs <address> <key>` plays the real game in a browser.
 
 ## Limits
 One person on two devices, or who clears their browser, counts as two. Cloudflare's free plan allows 100,000 stored rows a day, and a player uses up to about 13 rows and index entries for each, so roughly 3,800 daily players if every one of them reached the bonus round, and more in practice. Past that, counting stops until midnight UTC and the game carries on. Someone determined could send false counts, so don't build a league on these numbers.
