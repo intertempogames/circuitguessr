@@ -100,7 +100,7 @@ const RULES={
   wrong:100,            // lost for each wrong answer
   least:20,             // the clock never takes a round below this
   intro:1.2,            // seconds the round's title shows on its own, when the kind of round changes
-  read:1,               // seconds to read the four names before the circuit appears and the clock starts
+  read:2,               // seconds to read the four names before the circuit appears and the clock starts
   grace:1,              // seconds before the points start to fall
   time:20,              // seconds until the points reach `least`
   slow:{zoom:30,draw:30,sector:25,spin:25,mirror:25,pick:25}, // the same, for rounds that need longer
@@ -266,7 +266,7 @@ $('share').onclick=async()=>{const text=$('text').textContent,b=$('share');
 $('next').onclick=()=>G.res.length<N?round():end();
 for(const i of S.keys())$(`prac${i+1}`).onclick=()=>practice(i);$('logo').onclick=home;
 addEventListener('resize',()=>{if(!$('play').hidden&&!G.cur&&!$('done').hidden){const f=fit(T[G.rs[G.res.length-1].a],0);cam(f.x,f.y,f.w,0)}});
-$('how').innerHTML=[`<b>Read the names first.</b> The circuit appears a second later and the clock starts.`,`<b>Be quick.</b> Each round starts at ${R.points} points and they soon drop.`,`<b>Be right.</b> A wrong answer costs ${R.wrong}.`,`<b>Score ${S[1].opens} to reach Q2</b>, which is all flying laps, and again for Q3.`].map(x=>`<li>${x}</li>`).join('');
+$('how').innerHTML=[`<b>Read the names first.</b> The circuit appears two seconds later and the clock starts.`,`<b>Be quick.</b> Each round starts at ${R.points} points and they soon drop.`,`<b>Be right.</b> A wrong answer costs ${R.wrong}.`,`<b>Score ${S[1].opens} to reach Q2</b>, which is all flying laps, and again for Q3.`].map(x=>`<li>${x}</li>`).join('');
 {const t=T.find(t=>t.name=='Suzuka'),k=Math.min(330/t.w,220/t.h);$('hero').innerHTML=`<g transform="translate(195 150) scale(${k})" fill="none" stroke-linejoin="round"><path d="${t.d}" stroke="#b975ff" stroke-width="${26/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${26/k}" stroke-dasharray="${9/k} ${9/k}"/><path d="${t.d}" stroke="#0c0b11" stroke-width="${19/k}"/><path d="${t.d}" stroke="#faf8ff" stroke-width="${1.6/k}" stroke-dasharray="${7/k} ${7/k}"/></g>`}
 home();
 }
