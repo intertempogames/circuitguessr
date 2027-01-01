@@ -12,7 +12,7 @@ Start lines: `TRACKS` read from the official circuit maps; `EXTRA` from OpenStre
 Circuit shapes © OpenStreetMap contributors (ODbL). Barlow Condensed font under the SIL Open Font License (`fonts/OFL.txt`).
 
 ## Pop-ups
-Short pop-ups appear and go by themselves: a quick answer (`quick`, `quickLap`), and at the end of a stage up to two of five out of five, days in a row (`runs`) and a new personal best. Nothing is collected or shown as a list; the phone only remembers the best score for each stage and the run of days. The shared message carries the day's best moment.
+Short pop-ups appear and go by themselves: a quick answer (`quick`, `quickLap`), and at the end of a stage up to two of five out of five, days in a row (`runs`) and a new personal best. Nothing is collected or shown as a list; the phone only remembers the best score for each stage and the run of days.
 
 ## Testing switch
 `testing: true` in `RULES` shows a "Play the daily again (testing)" button that deals the next set of circuits any time and counts each one as a new day. **Set it to `false` before anyone else plays.** Testing scores are kept apart, so nothing carries over.
@@ -61,3 +61,7 @@ One table for the day (`gridCard`, `board`), kept by `../server/grid.js`. Furthe
 The phone sends each answer's time, wrong answers, extra sectors and time-outs, and the server works out the totals, so `RULE` in `grid.js` must match `RULES` here: `node server/tests/grid.mjs` checks that. Results that break the rules or are too quick to be real are refused, and a stage can't be sent again with a better time. Someone determined could still send a believable made-up time. While `testing` is true every replay has a grid of its own, away from the real days.
 
 To add separate groups of mates later, keep the results as they are and add a list of who is in each group. The grid hides itself where there's no server, such as inside Claude.
+
+## The shared message
+
+Three lines (`shareDay`, and `bonusEnd` for the bonus round): how it went, a time for each stage, and the link. AB asked for it to be as short as MapTap's.
