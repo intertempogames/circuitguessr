@@ -239,18 +239,27 @@ const shuffle=(a,seed)=>{const r=rng(seed);return a.map(x=>[r(),x]).sort((p,q)=>
 // The pack is two fixed halves, each shuffled on its own, so the last few of one pack can't open the next.
 const deal=(a,n,seed)=>{const k=n%a.length,half=Math.ceil(a.length/2),all=shuffle(a,seed),part=k<half?all.slice(0,half):all.slice(half);
   return shuffle(part,seed+Math.floor(n/a.length)+(k<half?'x':'y'))[k<half?k:k-half]};
+// Deals day by day from the first day. Each round picks at random from the third of its questions that have waited longest,
+// skipping any place or person already used that day, so nothing comes back until most of the others have had a turn.
+// It also avoids places used in the last six days and people used in the last two, where it can.
 function pickSet(n,seed){
-  const used=new Set(),[track,corner]=pickCorner(n,seed);
-  // Takes card i from the shuffled pack for a level. If its answer has already come up today, takes the card that's furthest from its own turn.
-  const take=(level,i,key)=>{
-    const p=ASK.filter(t=>t.daily&&t.level===level),at=j=>j<0?null:deal(p,j,seed+key);let q=at(i);
-    if(used.has(q.at)){const gap=t=>{let d=1;while(d<p.length&&at(i+d)!==t&&at(i-d)!==t)d++;return d};
-      q=p.filter(t=>!used.has(t.at)).sort((s,t)=>gap(t)-gap(s))[0]}
-    used.add(q.at);return q};
-  // Round 5 takes turns: an obscure circuit one day, a second trivia question the next. So trivia uses three cards every two days.
-  const pair=Math.floor(n/2),odd=n%2,people=take('people',n,'p160'),quiz=take('trivia',pair*3+odd,'q');
-  const last=odd?take('trivia',pair*3+2,'q'):take(3,pair,'c'),mid=take(2,n,'b'),easy=take(1,n,'a');
-  return{title:'',rounds:[easy,people,mid,quiz,last],track,corner};
+  const last=new Map(),pool=(...levels)=>ASK.filter(t=>t.daily&&levels.includes(t.level));
+  const find=pool(1,2),people=pool('people'),driver=pool('driver'),moment=pool('moment'),calendar=pool('calendar'),obscure=pool(3);
+  let rounds;
+  for(let d=0;d<=n;d++){
+    const used=new Set(),r=rng(seed+'mix'+d),clash=t=>used.has(t.at)||(t.who&&used.has('who '+t.who)),recent=(k,days)=>d-(last.get(k)??-99)<=days;
+    const take=p=>{
+      const free=p.filter(t=>!clash(t)),fresh=free.filter(t=>!recent('at '+t.at,6)&&!(t.who&&recent('who '+t.who,2)));
+      const wait=(fresh.length?fresh:free.length?free:p).map(t=>[last.get(t.id)??-1,r(),t]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+      const q=wait[Math.floor(r()*Math.ceil(wait.length/3))][2];
+      last.set(q.id,d);last.set('at '+q.at,d);used.add(q.at);if(q.who){last.set('who '+q.who,d);used.add('who '+q.who)}return q};
+    // One circuit to find, then people, a driver's milestone, a moment, and records or the calendar. Every seventh day the circuit
+    // is an obscure one, moves to the last round, and a second people question opens. The smallest packs pick first, as they have least choice.
+    const far=d%7===6,end=take(far?obscure:calendar.length?calendar:moment),v=take(driver),m=take(moment),w=take(people),open=take(far?people:find);
+    rounds=[open,w,v,m,end];
+  }
+  const [track,corner]=pickCorner(n,seed);
+  return{title:'',rounds,track,corner};
 }
 function pickCorner(n,seed){const names=Object.keys(LAPS),track=deal(names,n,seed+'d');return[track,deal(Object.keys(LAPS[track].corners),Math.floor(n/names.length),seed+track)]}
 function dailySet(day){
@@ -460,7 +469,7 @@ const sumOf=ps=>ps.reduce((t,p,i)=>t+p*MULT[i],0),sum=()=>sumOf(state.res.map(r=
 const fmt=n=>n.toLocaleString('en-GB');
 const far=(r,i)=>i<BONUS?(r.d<1?'under 1 km':fmt(Math.round(r.d))+' km'):(r.d<10?'spot on':fmt(Math.round(r.d))+' m');
 const plain=s=>s.replace(/^the /,''),cap=s=>s[0].toUpperCase()+s.slice(1);
-const save=()=>{if(mode==='daily')store.set('ttt-day',state)};
+const save=()=>{if(mode==='daily')store.set('ttt-day',{...state,ids:set.rounds.map(t=>t.id)})};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nice=(d,o={weekday:'long',day:'numeric',month:'long'})=>new Intl.DateTimeFormat('en-GB',{...o,timeZone:'UTC'}).format(new Date(d+'T12:00Z')).replace(',','');
 const OSM='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';
@@ -532,7 +541,7 @@ function result(){
   $('rdate').textContent=daily?set.title||nice(today):mode==='practice'?'Practice':nice(rival.day);$('score').textContent=fmt(total);
   $('rank').textContent=total>=900?'Pole position':total>=750?'On the podium':total>=550?'Quick lap, tidy finish':total>=300?'Solid midfield run':total>0?'Back of the grid':'Did not finish';
   let walks=false;$('res').innerHTML='';
-  state.res.forEach((r,i)=>{const t=set.rounds[i],w=WALKS[t.at],e=document.createElement(w?'button':'div'),name=t.level==='people'||t.kind==='Trivia'?plain(t.name):short(t.name);
+  state.res.forEach((r,i)=>{const t=set.rounds[i],w=WALKS[t.at],e=document.createElement(w?'button':'div'),name=![1,2,3,'zoom'].includes(t.level)?plain(t.name):short(t.name);
     e.innerHTML=`<span>${esc(cap(name))}</span><i><u class="b${band(r.p)}" style="width:${r.p}%"></u></i><b>${r.p*MULT[i]}</b>`;e.setAttribute('aria-label',`${cap(name)}, ${r.p*MULT[i]} points, ${far(r,i)} away${w?'. Open its track walk':''}`);
     if(w){walks=true;e.onclick=()=>openWalk(t.at)}$('res').append(e)});
   $('wnote').hidden=!walks;
@@ -578,7 +587,7 @@ function landing(){
   const[a,b]=$('challenge').querySelectorAll('button');
   a.onclick=()=>{if(now){daily();begin(state.res.length)}else{mode='challenge';set=dailySet(rival.day);state={res:[]};begin(0)}};b.onclick=()=>{rival=null;home()}}
 function compare(mine){
-  const a=sumOf(mine),b=sumOf(rival.p),w=a-b,who=rival.nick,names=dailySet(rival.day).rounds.map(t=>t.level==='people'||t.kind==='Trivia'?cap(plain(t.name)):short(t.name));show('challenge',nice(rival.day,{weekday:'short',day:'numeric',month:'short'}));
+  const a=sumOf(mine),b=sumOf(rival.p),w=a-b,who=rival.nick,names=dailySet(rival.day).rounds.map(t=>![1,2,3,'zoom'].includes(t.level)?cap(plain(t.name)):short(t.name));show('challenge',nice(rival.day,{weekday:'short',day:'numeric',month:'short'}));
   $('challenge').innerHTML=`<div class="pad"><h1 style="font-size:34px">${w>0?`You beat ${esc(who==='Your mate'?'your mate':who)} by ${fmt(w)}`:w<0?`${esc(who)} wins by ${fmt(-w)}`:`Dead heat with ${esc(who==='Your mate'?'your mate':who)}`}</h1><div class="pair"><div>You<span class="big">${fmt(a)}</span></div><div>${esc(who)}<span class="big">${fmt(b)}</span></div></div></div><div class="kerb"></div><div class="pad grow"><div class="vs">${mine.map((p,i)=>`<div><b class="${p>rival.p[i]?'me':''}">${p*MULT[i]}</b><span>${esc(names[i])}</span><b class="${p<rival.p[i]?'them':''}">${rival.p[i]*MULT[i]}</b></div>`).join('')}</div>${rival.sample?'<p class="quiet">Tom K is made up, so you can see how a challenge ends.</p>':''}<div class="end"><button class="main">${w>0?'Send it back':'Challenge someone else'}</button><p class="quiet" aria-live="polite" hidden></p><pre hidden></pre><button class="main alt">${rival.day===today?'See your full result':'Go to today’s five'}</button></div></div>`;
   const c=$('challenge'),[s,t]=c.querySelectorAll('button'),day=rival.day;s.onclick=()=>share.send(share.challenge(day,mine),c.querySelector('.end p'),c.querySelector('pre'));
   t.onclick=()=>{if(day!==today)rival=null;home()}}
@@ -588,7 +597,10 @@ $('sample').onclick=()=>{rival={day:today,p:[97,60,88,35,79],nick:'Tom K',sample
 // ---------- today ----------
 function heroArt(){const r='d="M50 118 L22 55 A33 33 0 1 1 78 55 L50 118" fill="none"';
   return`<svg viewBox="0 0 390 288" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-400" width="1190" height="372" fill="#2B2440"/><path d="M-400 262Q120 200 790 262V372H-400Z" fill="#15131C"/><g transform="translate(17 -6) scale(3.55)"><path ${r} stroke="#FAF8FF" stroke-width="23"/><path ${r} stroke="#B975FF" stroke-width="23" stroke-dasharray="4 4"/><path ${r} stroke="#0D0B13" stroke-width="19"/><path ${r} stroke="#FAF8FF" stroke-dasharray="5 5"/><g transform="translate(20 27) rotate(-62)"><rect x="-5" y="-2.6" width="10" height="5.2" rx="1.6" fill="#FAF8FF"/><rect x="-1" y="-2" width="3" height="4" rx=".8" fill="#0D0B13"/></g></g><image href="icons/globe-small.webp" x="130" y="54" width="129" height="129"/></svg>`}
-function daily(){mode='daily';set=dailySet(today);const s=store.get('ttt-day',null);state=s?.date===today&&s.v===4?s:{v:4,date:today,res:[]}}
+function daily(){mode='daily';set=dailySet(today);const s=store.get('ttt-day',null);state={v:4,date:today,res:[]};
+  // Rounds already played keep the questions they were played with, even if new questions have changed today's five since.
+  const had=s?.date===today&&s.v===4&&s.ids?.map(id=>ASK.find(t=>t.id===id));
+  if(had&&had.length===5&&had.every(Boolean)){state=s;if(s.res.length)set={...set,rounds:had}}}
 function home(){
   daily();if(state.res.length>=5){if(!stats.days[today])count();return result()}
   show('today',streak()?`${streak()}-day streak`:dayNo>0?'Day '+dayNo:'Preview');
@@ -599,7 +611,7 @@ function homeLeague(){const l=League.list[0],p=l&&placing(l);$('hleague').innerH
 $('hleague').onclick=()=>league();$('rleague').onclick=()=>league();
 $('begin').onclick=()=>{begin(state.res.length);cv.focus({preventScroll:true})};
 $('bonus').onclick=()=>begin(BONUS);
-const practice=()=>{mode='practice';set=pickSet(Math.floor(Math.random()*1e6),'practice');state={res:[]};begin(0)};
+const practice=()=>{mode='practice';set=pickSet(Math.floor(Math.random()*30),'practice'+Math.random());state={res:[]};begin(0)};
 const closeups=()=>{const pool=ASK.filter(t=>t.zoom),n=store.get('ttt-close',0);store.set('ttt-close',n+1);
   const pack=[0,1,2,3,4].map(i=>deal(pool,n*5+i,'close')),rounds=[...new Set([...pack,...pool])].slice(0,5);
   mode='practice';set={...pickSet(n,'close'),rounds,close:true};state={res:[]};begin(0)};
@@ -663,7 +675,7 @@ async function restore(key){
     const s=r.data;if(s&&typeof s==='object'){const days={...stats.days,...s.days},found=[...new Set([...s.found||[],...stats.found])].filter(g=>GARAGE.includes(g)),later=s.last>(stats.last||'')?s:stats;
       Object.assign(stats,{days,found,best:Math.max(stats.best,+s.best||0),last:later.last,streak:+later.streak||0,safety:later.safety});store.set('ttt-stats',stats);
       // If today's five were already played on the other phone, they can't be played again here
-      const t=days[today];if(t&&!(store.get('ttt-day',null)?.date===today&&store.get('ttt-day',null).res.length>=5)){const q=dailySet(today).rounds;store.set('ttt-day',{v:4,date:today,counted:true,finds:[],res:t.p.map(p=>({p,d:p?Math.round(20-700*Math.log(p/100)):9999})),bonus:t.c==null?undefined:{p:t.c,d:Math.round(25-250*Math.log(Math.max(1,t.c)/100))}})}}
+      const t=days[today];if(t&&!(store.get('ttt-day',null)?.date===today&&store.get('ttt-day',null).res.length>=5)){const q=dailySet(today).rounds;store.set('ttt-day',{v:4,date:today,ids:q.map(t=>t.id),counted:true,finds:[],res:t.p.map(p=>({p,d:p?Math.round(20-700*Math.log(p/100)):9999})),bonus:t.c==null?undefined:{p:t.c,d:Math.round(25-250*Math.log(Math.max(1,t.c)/100))}})}}
     you()}catch(e){el.querySelector('.err').textContent=e.message;a.disabled=false}}}
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ukDate()!==today&&(!$('play').hidden?mode==='practice':true))location.reload()});
