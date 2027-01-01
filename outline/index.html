@@ -500,7 +500,7 @@ const thumb=(t,c)=>`<svg viewBox="${-t.w/2} ${-t.h/2} ${t.w} ${t.h}" aria-hidden
 const MARK={0:'🟨',1:'🟩',2:'🟪',b:'🟧'},brief=ms=>LAP?lapT(ms).slice(0,-2):num(ms),message=(head,line)=>[head,line,R.link&&R.link+'?m'].filter(Boolean).join('\n');
 function shareDay(q,done,day){const i=done.at(-1),gap=total(q[i])-cut(i),won=full(q[S.length-1])&&B.length&&bstore(day).hit;
   const how=!LAP?'':S[i].pole?(gap<0?`beat the pole time by ${near(-gap)}`:`${near(gap)} off the pole time`):beat(q[i],i)?`through to Q${i+2}`:`out in Q${i+1}`;
-  return message(`TrackMap #${day+1}${how&&': '+how}`,done.map(k=>`${MARK[k]} ${brief(total(q[k]))}`).join('  ')+(won?'  ⏱️':''))}
+  return message(`TrackMap #${day+1}${how&&': '+how}`,done.map(k=>`${MARK[k]}Q${k+1}: ${brief(total(q[k]))}`).join(' ')+(won?' ⏱️':''))}
 // A result's rows, one for each circuit
 const rowsOf=(res,rs,i)=>res.map((r,k)=>{const q=rs[k],t=T[q.a];return`<li class="${tint(i)}">${thumb(t,'#faf8ff')}<div><b>${t.name}</b><small>${[label(q,r.more),...(LAP?[r.out&&'Out of time',penalty(r)]:[r.pts?secs(r.ms)+' s':'Missed',r.pts&&r.miss&&'1 wrong'])].filter(Boolean).join(', ')}</small></div><em class="${col(r)}">${LAP?lapT(cost(r)):r.pts}</em></li>`}).join('');
 // The bonus round on the day's result: an offer once it's unlocked, and a padlock for those who went out before
